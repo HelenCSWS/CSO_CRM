@@ -15,3 +15,18 @@ const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 
 document.getElementById('cp_from').value = toDateInputValue(firstDayOfMonth);
 document.getElementById('cp_to').value = toDateInputValue(today);
+
+//$('#csws_products').select2({
+//    placeholder: '-- Select Product --',
+//    allowClear: true,
+//    width: '300px'
+//});
+
+document.getElementById('view_report').addEventListener('click', function () {
+    const fromDate = document.getElementById('cp_from').value;
+    const toDate = document.getElementById('cp_to').value;
+    const estateId = document.getElementById('csws_products').value || 0;
+
+    window.location.href =
+        `/Reports/DownloadSalesReport?estate_id=${estateId}&fromDate=${fromDate}&toDate=${toDate}`;
+});   

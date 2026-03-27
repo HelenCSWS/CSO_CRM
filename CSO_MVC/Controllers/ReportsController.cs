@@ -1,9 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using CSO_MVC.BAL;
 
 namespace CSO_MVC.Controllers
 {
     public class ReportsController : Controller
     {
+        private readonly BAL_Reports _balReports = new BAL_Reports();
+
         public IActionResult Index()
         {
             return View();
@@ -11,7 +15,28 @@ namespace CSO_MVC.Controllers
 
         public IActionResult SalesReports()
         {
+            var products = _balReports.GetCSWSProductBrand();
+
+            ViewBag.CSWSProducts = new SelectList(products, "EstateId", "EstateName");
+
             return View();
+        }
+
+        public IActionResult DownloadSalesReport(int estate_id, string fromDate, string toDate)
+        {
+            if (!DateTime.TryParse(fromDate, out var from))
+                from = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+
+            if (!DateTime.TryParse(toDate, out var to))
+                to = DateTime.Today;
+
+            var fileBytes = _balReports.GetCSWSProductsSalesReport(estate_id, from, to);
+            //var fileName = $"SalesReport_{from:yyyyMMdd}_{to:yyyyMMdd}.xlsx";
+            var fileName = $"CSWS Products Sales Summary Report";
+
+            return File(fileBytes,
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                fileName);
         }
     }
 }
