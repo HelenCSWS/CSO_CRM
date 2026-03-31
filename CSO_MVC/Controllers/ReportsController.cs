@@ -31,12 +31,42 @@ namespace CSO_MVC.Controllers
                 to = DateTime.Today;
 
             var fileBytes = _balReports.GetCSWSProductsSalesReport(estate_id, from, to);
-            //var fileName = $"SalesReport_{from:yyyyMMdd}_{to:yyyyMMdd}.xlsx";
-            var fileName = $"CSWS Products Sales Summary Report";
+            var fileName = "CS Sales Summary Report.xlsx";
 
             return File(fileBytes,
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 fileName);
+        }
+
+        public IActionResult DownloadSalesReport_org(int estate_id, string fromDate, string toDate)
+        {
+            if (!DateTime.TryParse(fromDate, out var from))
+                from = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+
+            if (!DateTime.TryParse(toDate, out var to))
+                to = DateTime.Today;
+
+            var fileBytes = _balReports.GetCSWSProductsSalesReport(estate_id, from, to);
+            var fileName = "CSWS Products Sales Summary Report.xlsx";
+
+            return File(fileBytes,
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                fileName);
+        }
+
+        // Called from SalesReports view to load orders into BAL and return a simple JSON result
+        [HttpGet]
+        public IActionResult CreateOrders(int estate_id, string fromDate, string toDate)
+        {
+            if (!DateTime.TryParse(fromDate, out var from))
+                from = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+
+            if (!DateTime.TryParse(toDate, out var to))
+                to = DateTime.Today;
+
+            var rows = _balReports.GetCSWSProductsOrders(estate_id, from, to);
+
+            return Json(new { success = true, count = rows?.Count ?? 0 });
         }
     }
 }

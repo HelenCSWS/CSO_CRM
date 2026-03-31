@@ -29,4 +29,21 @@ document.getElementById('view_report').addEventListener('click', function () {
 
     window.location.href =
         `/Reports/DownloadSalesReport?estate_id=${estateId}&fromDate=${fromDate}&toDate=${toDate}`;
-});   
+});
+
+document.getElementById('create_report').addEventListener('click', function () {
+    const fromDate = document.getElementById('cp_from').value;
+    const toDate = document.getElementById('cp_to').value;
+    const estateId = document.getElementById('csws_products').value || 0;
+
+    fetch(`/Reports/CreateOrders?estate_id=${estateId}&fromDate=${fromDate}&toDate=${toDate}`)
+        .then(r => r.json())
+        .then(data => {
+            if (data && data.success) {
+                alert(`Orders loaded: ${data.count}`);
+            } else {
+                alert('Failed to load orders');
+            }
+        })
+        .catch(() => alert('Request error'));
+});
