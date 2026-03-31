@@ -16,6 +16,11 @@ namespace CSO_MVC.BAL
             return _dalReports.GetCSWSProductBrand();
         }
 
+        public List<int> GetMarketSalePeriod(int province, int? year = null)
+        {
+            return _dalReports.GetMarketSalePeriod(province, year);
+        }
+
         public List<CSWSProductOrderDetail> GetCSWSProductsOrders(int estate_id, DateTime fromDate, DateTime toDate)
         {
             var rows = _dalReports.GetCSWSProductsOrders(estate_id, fromDate, toDate);
@@ -43,8 +48,8 @@ namespace CSO_MVC.BAL
             titleCell.Style.Font.FontName = "Arial";
             titleCell.Style.Font.FontSize = 10;
             titleCell.Style.Font.Bold = true;
-            titleCell.Style.Font.FontColor = XLColor.White;
-            titleCell.Style.Fill.BackgroundColor = XLColor.Black;
+            titleCell.Style.Font.FontColor = XLColor.Black;
+            titleCell.Style.Fill.BackgroundColor = XLColor.White;
             titleCell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Left;
             titleCell.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
             ws.Row(1).Height = 35;
@@ -66,8 +71,8 @@ namespace CSO_MVC.BAL
                 hCell.Style.Font.FontName = "Arial";
                 hCell.Style.Font.FontSize = 10;
                 hCell.Style.Font.Bold = true;
-                hCell.Style.Font.FontColor = XLColor.Silver;
-                hCell.Style.Fill.BackgroundColor = XLColor.Black;
+                hCell.Style.Font.FontColor = XLColor.Black;
+                hCell.Style.Fill.BackgroundColor = XLColor.Gainsboro;
                 hCell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
                 hCell.Style.Alignment.Horizontal = leftAligned[i]
                     ? XLAlignmentHorizontalValues.Left
@@ -443,8 +448,8 @@ namespace CSO_MVC.BAL
                 cell.Style.Font.FontName = "Arial";
                 cell.Style.Font.FontSize = 10;
                 cell.Style.Font.Bold = true;
-                cell.Style.Font.FontColor = XLColor.Silver;
-                cell.Style.Fill.BackgroundColor = XLColor.Black;
+                cell.Style.Font.FontColor = XLColor.Black;
+                cell.Style.Fill.BackgroundColor = XLColor.Gainsboro;
                 cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
                 cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
                 cell.Style.Alignment.Vertical = XLAlignmentVerticalValues.Bottom;

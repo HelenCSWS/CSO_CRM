@@ -32,6 +32,44 @@ WHERE billing_address_country = 'CSWS Products' AND deleted = 0";
 
             return result;
         }
+
+        public List<int> GetMarketSalePeriod(int province, int? year = null)
+        {
+            var result = new List<int>();
+
+            string sql;
+            if (year == null)
+            {
+                sql = @"SELECT DISTINCT YEAR(sale_date) AS val
+FROM ssds_sales
+WHERE province_id = @provinceId
+ORDER BY val";
+            }
+            else
+            {
+                sql = @"SELECT DISTINCT MONTH(sale_date) AS val
+FROM ssds_sales
+WHERE province_id = @provinceId
+  AND YEAR(sale_date) = @year
+ORDER BY val";
+            }
+
+            using var conn = _dbConnector.GetConnection();
+            conn.Open();
+            using var cmd = new MySqlCommand(sql, conn);
+            cmd.Parameters.AddWithValue("@provinceId", province);
+            if (year != null)
+                cmd.Parameters.AddWithValue("@year", year.Value);
+
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                if (!reader.IsDBNull(0))
+                    result.Add(Convert.ToInt32(reader["val"]));
+            }
+
+            return result;
+        }
         public List<CSWSProductOrderDetail> GetCSWSProductsOrders(int estate_id, DateTime from, DateTime to)
         {
             var result = new List<CSWSProductOrderDetail>();
@@ -52,25 +90,25 @@ WHERE billing_address_country = 'CSWS Products' AND deleted = 0";
             var datePeriod = " and (delivery_date >= @fromDate and delivery_date <= @toDate)";
 
             var sql = $@"SELECT delivery_date, p.province_id, p.province_name, p.short_name,
-IFNULL(user_id, 0) AS user_id, IFNULL(user_name, 'Un Assigned') AS user_name,
-customer_name, licensee_number, customer_Address, invoice_number,
-SUM(ot.ordered_quantity) AS units_sold,
-SUM(ot.ordered_quantity * ot.price_per_unit) AS price,
-SUM(ot.ordered_quantity * ot.promotion_price) AS prom_price,
-SUM(ot.ordered_quantity * ot.price_winery) AS wholesale,
-payt.caption AS payType, co.estate_id, co.estate_name,
-SUM(ot.ordered_quantity * ot.commission) AS bonus,
-SUM(ot.cost_per_unit * ot.ordered_quantity) AS cost,
-SUM(ROUND((ot.ordered_quantity * (ot.price_per_unit - ot.cost_per_unit - ot.commission)) * 0.35, 2)) AS profit,
-SUM(ROUND((ot.ordered_quantity * (ot.promotion_price - ot.cost_per_unit)) * 0.35 - ot.commission, 2)) AS prom_profit
-FROM cs_product_orders co
-JOIN cs_product_order_items ot ON co.order_id = ot.order_id
-JOIN lkup_payment_types payt ON co.lkup_payment_type_id = payt.lkup_payment_type_id
-JOIN lkup_provinces p ON co.province_id = p.province_id
-JOIN cs_products cp ON ot.product_id = cp.cs_product_id
-WHERE co.deleted = 0 AND ot.deleted = 0" + estateFilter + datePeriod + offConsientProduct + @"
-GROUP BY co.order_id
-ORDER BY province_id, user_name, estate_id, delivery_date";
+                        IFNULL(user_id, 0) AS user_id, IFNULL(user_name, 'Un Assigned') AS user_name,
+                        customer_name, licensee_number, customer_Address, invoice_number,
+                        SUM(ot.ordered_quantity) AS units_sold,
+                        SUM(ot.ordered_quantity * ot.price_per_unit) AS price,
+                        SUM(ot.ordered_quantity * ot.promotion_price) AS prom_price,
+                        SUM(ot.ordered_quantity * ot.price_winery) AS wholesale,
+                        payt.caption AS payType, co.estate_id, co.estate_name,
+                        SUM(ot.ordered_quantity * ot.commission) AS bonus,
+                        SUM(ot.cost_per_unit * ot.ordered_quantity) AS cost,
+                        SUM(ROUND((ot.ordered_quantity * (ot.price_per_unit - ot.cost_per_unit - ot.commission)) * 0.35, 2)) AS profit,
+                        SUM(ROUND((ot.ordered_quantity * (ot.promotion_price - ot.cost_per_unit)) * 0.35 - ot.commission, 2)) AS prom_profit
+                        FROM cs_product_orders co
+                        JOIN cs_product_order_items ot ON co.order_id = ot.order_id
+                        JOIN lkup_payment_types payt ON co.lkup_payment_type_id = payt.lkup_payment_type_id
+                        JOIN lkup_provinces p ON co.province_id = p.province_id
+                        JOIN cs_products cp ON ot.product_id = cp.cs_product_id
+                        WHERE co.deleted = 0 AND ot.deleted = 0" + estateFilter + datePeriod + offConsientProduct + @"
+                        GROUP BY co.order_id
+                        ORDER BY province_id, user_name, estate_id, delivery_date";
 
             using var conn = _dbConnector.GetConnection();
             conn.Open();

@@ -3,6 +3,159 @@
     margin-bottom:30px;
 }
 
-label[for="cpto"] {
-    margin-left: 20px;
+/* left margin for the "To" label */
+label[for="cp_to"] {
+    margin-left: 10px;
+}
+
+.report-filters {
+    display: block;
+    margin-bottom: 12px;
+    width: 736px;
+}
+
+/* Place actions to the right and align with the To date control */
+.filters-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.filters-row {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.filters-row .date-range {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.filters-row .report-actions {
+    margin-left: auto; /* push actions to the far right of the row */
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.actions-row {
+    display: flex;
+    justify-content: flex-end; /* right align buttons under the filters */
+}
+
+.report-filters .filter-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.report-filters .products select {
+    min-width: 220px;
+}
+
+.report-filters .date-range input[type="date"] {
+    min-width: 160px;
+}
+
+/* Styled products combo and date inputs */
+.report-filters label {
+    font-weight: 500;
+    margin-right: 2px;
+}
+
+.report-filters .products select {
+    border: 1px solid #c8c8c8;
+    border-radius: 8px;
+    padding: 6px 10px;
+    height: 36px;
+    background: #fff;
+    box-sizing: border-box;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+}
+
+.report-filters .date-range input[type="date"] {
+    border: 1px solid #c8c8c8;
+    border-radius: 8px;
+    padding: 6px 10px;
+    height: 36px;
+    background: #fff;
+    box-sizing: border-box;
+}
+
+.report-filters .products select:focus,
+.report-filters .date-range input[type="date"]:focus {
+    outline: none;
+    border-color: #7aa7ff;
+    box-shadow: 0 0 0 3px rgba(122,167,255,0.12);
+}
+
+.report-actions {
+    margin-top: 65px;
+    display: flex;
+    gap: 8px;
+}
+
+/* Rounded buttons with a thin border for the sales report actions */
+.report-actions button {
+    border: 1px solid #c8c8c8; /* thin border */
+    border-radius: 20px; /* rounded */
+    padding: 6px 14px;
+    background: #ffffff;
+    color: #222;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    transition: background .12s ease, border-color .12s ease, transform .06s ease;
+}
+
+.report-actions button:hover {
+    background: #f6f6f6;
+    border-color: #a8a8a8;
+}
+
+.report-actions button:active {
+    transform: translateY(1px);
+}
+
+.report-actions button:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(100, 150, 255, 0.12);
+}
+
+/* Market Sales Report filters */
+.sales-market-filter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.drp-base {
+    border: 1px solid #c8c8c8;
+    border-radius: 5px;
+    padding: 6px 10px;
+    height: 36px;
+    background: #fff;
+    box-sizing: border-box;
+}
+
+.drp-sale-date {
+    width: 100px; /* keep combo width static for year/month */
+}
+
+.drp-report-type {
+    width: 200px; /* wider for report type */
+}
+
+/* Remove gray background for market dropdowns (use transparent to match page background) */
+.sales-market-filter .drp-base,
+.sales-market-filter select {
+    background: transparent;
+    border-radius: 8px; /* more rounded */
+    border: 0.8px solid #c8c8c8; /* thinner border */
+    padding: 6px 10px;
 }

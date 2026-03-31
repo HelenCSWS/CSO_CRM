@@ -10,11 +10,56 @@ function toDateInputValue(date) {
     return `${year}-${month}-${day}`;
 }
 
-const today = new Date();
-const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+// Only set default dates when SalesReports view is loaded (inputs exist)
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('reports.js: DOMContentLoaded');
+    var cpFromEl = document.getElementById('cp_from');
+    var cpToEl = document.getElementById('cp_to');
+    if (cpFromEl && cpToEl) {
+        console.log('reports.js: SalesReports inputs found, setting default dates');
+        const today = new Date();
+        const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+        cpFromEl.value = toDateInputValue(firstDayOfMonth);
+        cpToEl.value = toDateInputValue(today);
+        // register buttons only on SalesReports view
+        var viewBtn = document.getElementById('view_report');
+        if (viewBtn) {
+            console.log('reports.js: registering view_report click handler');
+            viewBtn.addEventListener('click', function () {
+                console.log('reports.js: view_report clicked');
+                const fromDate = document.getElementById('cp_from').value;
+                const toDate = document.getElementById('cp_to').value;
+                const estateId = document.getElementById('csws_products').value || 0;
 
-document.getElementById('cp_from').value = toDateInputValue(firstDayOfMonth);
-document.getElementById('cp_to').value = toDateInputValue(today);
+                window.location.href =
+                    `/Reports/DownloadSalesReport?estate_id=${estateId}&fromDate=${fromDate}&toDate=${toDate}`;
+            });
+        }
+
+        var createBtn = document.getElementById('create_report');
+        if (createBtn) {
+            console.log('reports.js: registering create_report click handler');
+            createBtn.addEventListener('click', function () {
+                console.log('reports.js: create_report clicked');
+                const fromDate = document.getElementById('cp_from').value;
+                const toDate = document.getElementById('cp_to').value;
+                const estateId = document.getElementById('csws_products').value || 0;
+
+                fetch(`/Reports/CreateOrders?estate_id=${estateId}&fromDate=${fromDate}&toDate=${toDate}`)
+                    .then(r => r.json())
+                    .then(data => {
+                        console.log('reports.js: CreateOrders response', data);
+                        if (data && data.success) {
+                            alert(`Orders loaded: ${data.count}`);
+                        } else {
+                            alert('Failed to load orders');
+                        }
+                    })
+                    .catch((err) => { console.error('reports.js: CreateOrders fetch error', err); alert('Request error'); });
+            });
+        }
+    }
+});
 
 //$('#csws_products').select2({
 //    placeholder: '-- Select Product --',
@@ -22,28 +67,104 @@ document.getElementById('cp_to').value = toDateInputValue(today);
 //    width: '300px'
 //});
 
-document.getElementById('view_report').addEventListener('click', function () {
-    const fromDate = document.getElementById('cp_from').value;
-    const toDate = document.getElementById('cp_to').value;
-    const estateId = document.getElementById('csws_products').value || 0;
+// view/create handlers are registered on DOMContentLoaded only when SalesReports inputs exist
 
-    window.location.href =
-        `/Reports/DownloadSalesReport?estate_id=${estateId}&fromDate=${fromDate}&toDate=${toDate}`;
-});
 
-document.getElementById('create_report').addEventListener('click', function () {
-    const fromDate = document.getElementById('cp_from').value;
-    const toDate = document.getElementById('cp_to').value;
-    const estateId = document.getElementById('csws_products').value || 0;
+// --- Merged market period script (previously in report.js) ---
+$(function() {
+    var $province = $('#province_id');
+    var $year = $('#sale_year');
+    var $month = $('#sale_month');
+    var $reportType = $('#report_type');
 
-    fetch(`/Reports/CreateOrders?estate_id=${estateId}&fromDate=${fromDate}&toDate=${toDate}`)
-        .then(r => r.json())
-        .then(data => {
-            if (data && data.success) {
-                alert(`Orders loaded: ${data.count}`);
-            } else {
-                alert('Failed to load orders');
-            }
-        })
-        .catch(() => alert('Request error'));
+    function populateYears(provinceId) {
+        console.log('reports.js: populateYears for province', provinceId);
+        $year.empty();
+        $month.empty();
+        $.getJSON('/Reports/GetMarketSalePeriod', { provinceId: provinceId })
+
+            .done(function (years) {
+                console.log('reports.js: GetMarketSalePeriod years response', years);
+                // Normalize to numbers
+                var now = new Date();
+                var currentYearNum = now.getFullYear();
+                years = (years || []).map(function(v){ return Number(v); }).filter(function(n){ return !isNaN(n); });
+
+                // sort descending (newer to older)
+                years.sort(function(a,b){ return b - a; });
+
+                // append options in sorted order
+                $.each(years, function(i, y) { $year.append($('<option/>').val(y).text(y)); });
+
+                // choose selected year: prefer current year if available, otherwise pick newest available
+                var selectedYear;
+                if (years.indexOf(currentYearNum) !== -1) selectedYear = currentYearNum;
+                else if (years.length > 0) selectedYear = years[0];
+                else selectedYear = currentYearNum; // fallback
+
+                $year.val(String(selectedYear));
+
+                // load months for the selected year
+                populateMonths(provinceId, String(selectedYear));
+            });
+    }
+
+    function populateReportTypes(provinceId) {
+        if (!$reportType || $reportType.length === 0) return;
+        $reportType.empty();
+        var pid = String(provinceId);
+        if (pid === '1') {
+            $reportType.append($('<option/>').val('1').text('Licensee Stores'));
+            $reportType.append($('<option/>').val('2').text('BCLDB Stores'));
+            $reportType.append($('<option/>').val('3').text('BCLDB and Regular'));
+        } else if (pid === '2') {
+            $reportType.append($('<option/>').val('1').text('Alberta Licensee'));
+        } else {
+            // leave empty or add a default placeholder
+            $reportType.append($('<option/>').val('').text(''));
+        }
+    }
+
+    function populateMonths(provinceId, year) {
+        console.log('reports.js: populateMonths for province,year', provinceId, year);
+        $month.empty();
+        if (!year) return;
+        $.getJSON('/Reports/GetMarketSalePeriod', { provinceId: provinceId, year: year })
+            .done(function(months) {
+                console.log('reports.js: GetMarketSalePeriod months response', months);
+                $.each(months, function(i, m) { $month.append($('<option/>').val(m).text(m)); });
+
+                // choose default month:
+                // - if selected year is current year -> default to current month (if available)
+                // - otherwise default to January (1) if available, else first available month
+                var now = new Date();
+                var currentYear = String(now.getFullYear());
+                var currentMonth = String(now.getMonth() + 1);
+
+                if (String(year) === currentYear) {
+                    if ($month.find('option[value="' + currentMonth + '"]').length) {
+                        $month.val(currentMonth);
+                    } else if ($month.find('option').length) {
+                        // fallback to first available month
+                        $month.val($month.find('option').first().val());
+                    }
+                } else {
+                    if ($month.find('option[value="1"]').length) {
+                        $month.val('1');
+                    } else if ($month.find('option').length) {
+                        $month.val($month.find('option').first().val());
+                    }
+                }
+            });
+    }
+
+    $province.on('change', function() { var pid = $(this).val(); populateYears(pid); populateReportTypes(pid); });
+    $year.on('change', function() { populateMonths($province.val(), $(this).val()); });
+
+    // initial load
+    if ($province.length) {
+        var initialPid = $province.val();
+        populateYears(initialPid);
+        populateReportTypes(initialPid);
+    }
 });

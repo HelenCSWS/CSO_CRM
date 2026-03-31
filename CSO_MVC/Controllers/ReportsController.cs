@@ -22,6 +22,19 @@ namespace CSO_MVC.Controllers
             return View();
         }
 
+        public IActionResult MarketSalesReport()
+        {
+            return View();
+        }
+
+        // Returns JSON array of years (or months if year provided) for a province
+        [HttpGet]
+        public IActionResult GetMarketSalePeriod(int provinceId, int? year)
+        {
+            var list = _balReports.GetMarketSalePeriod(provinceId, year);
+            return Json(list);
+        }
+
         public IActionResult DownloadSalesReport(int estate_id, string fromDate, string toDate)
         {
             if (!DateTime.TryParse(fromDate, out var from))
