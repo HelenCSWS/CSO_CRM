@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using CSO_MVC.BAL;
+using CSO_MVC.BAL_EXCEL;
 
 namespace CSO_MVC.Controllers
 {
@@ -80,6 +81,40 @@ namespace CSO_MVC.Controllers
             var rows = _balReports.GetCSWSProductsOrders(estate_id, from, to);
 
             return Json(new { success = true, count = rows?.Count ?? 0 });
+        }
+
+        // Download Market Sales Report Excel
+        [HttpGet]
+        public IActionResult DownloadMarketSalesReport(
+            int sale_year, int sale_month, int report_type, int province_id)
+        {
+            // Map UI report_type + province to commissionTypeID
+            // BC (1): 1=Licensee, 2=BCLDB, 3=BCLDB and Regular
+            // Alberta (2): always commissionTypeID 4
+            int commissionTypeID = province_id == 2 ? 4 : report_type;
+
+            var excel = new excelTeamSalesSummeryReports();
+            var fileBytes = excel.GenerateReport(
+                sale_month, sale_year, commissionTypeID, province_id);
+
+            string storeType = commissionTypeID switch
+            {
+                1 => "All Stores",
+                2 => "BCLDB",
+                3 => "BCLDB and All Stores",
+                4 => "Alberta Stores",
+                _ => ""
+            };
+            string monthName = System.Globalization.CultureInfo
+                .CurrentCulture.DateTimeFormat.GetMonthName(sale_month);
+
+            string fileName = commissionTypeID == 2
+                ? $"All sales through {storeType} stores for {monthName} - {sale_year}.xlsx"
+                : $"All consultants - {storeType} - {monthName} - {sale_year}.xlsx";
+
+            return File(fileBytes,
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                fileName);
         }
     }
 }

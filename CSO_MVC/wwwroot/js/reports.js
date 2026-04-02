@@ -167,4 +167,24 @@ $(function() {
         populateYears(initialPid);
         populateReportTypes(initialPid);
     }
+
+    // ── View Report button → download Market Sales Excel ──
+    $('#view_sales_report').on('click', function () {
+        var provinceId = $province.val();
+        var saleYear = $year.val();
+        var saleMonth = $month.val();
+        var reportType = $reportType.val();
+
+        if (!saleYear || !saleMonth || !reportType) {
+            alert('Please select year, month and report type.');
+            return;
+        }
+
+        window.location.href =
+            '/Reports/DownloadMarketSalesReport' +
+            '?sale_year=' + saleYear +
+            '&sale_month=' + saleMonth +
+            '&report_type=' + reportType +
+            '&province_id=' + provinceId;
+    });
 });

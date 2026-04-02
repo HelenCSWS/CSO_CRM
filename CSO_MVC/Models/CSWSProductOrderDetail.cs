@@ -19,7 +19,7 @@ namespace CSO_MVC.Models
         public string PayType { get; set; } = string.Empty;
         public int EstateId { get; set; }
         public string EstateName { get; set; } = string.Empty;
-        public decimal Bonus { get; set; }
+        public decimal Bonus { get; set; }                                                                                                                                                                                                                  
         public decimal Cost { get; set; }
         public decimal Profit { get; set; }
         public decimal PromProfit { get; set; }

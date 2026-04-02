@@ -272,13 +272,6 @@ class excelSalesReportByNewRule
       		  
     function _writeSalesData(&$workbook, & $sp, & $row, $salesDetails)
     {
-     //  $picEmpty = $sp->addPictureString("0");
-       // $picNumber = $sp->addPictureString("#,##0.00");
-       // $picCurrency = "$#,##0.00;[Red]-$#,##0.00";
-        
-       // $currency_format->setNumFormat($picCurrency);
-       // $picPercent = $sp->addPictureString("0%");
-        
         
         $fm = & $workbook->addFormat(array('fontfamily'=>'Verdana', 'size'=>10, 'border'=>1));
         $arialNormalBorder = $fm;
@@ -344,7 +337,6 @@ class excelSalesReportByNewRule
                  	$sameCM =false;
                     $customer_id = $sale["customer_id"];
                     
-                    //if not first customer print totals
                     
                     if (!$firstRow && !$sameCM)
                     {
@@ -516,28 +508,7 @@ class excelSalesReportByNewRule
 
 		$summarys = $reportData["summary_details"];;
 		$summary_real_cases = $reportData["summary_real_cases"];
-		/*Array ( [0] => Array ( [user_id] => 6 [level_id] => 0 [caption] => Level 0 [min_cases] => 0.00 [max_cases] => 0.00 [commission_rate] => 0.00 [total_cases] => 0.00 [commission_amount] => 0.0000 [bonus] => 0.0 ) [1] => Array ( [user_id] => 6 [level_id] => 1 [caption] => Level 1 [min_cases] => 181.00 [max_cases] => 205.00 [commission_rate] => 15.00 [total_cases] => 0.00 [commission_amount] => 0.0000 [bonus] => 0.0 ) [2] => Array ( [user_id] => 6 [level_id] => 2 [caption] => Level 2 [min_cases] => 206.00 [max_cases] => 225.00 [commission_rate] => 20.00 [total_cases] => 0.00 [commission_amount] => 0.0000 [bonus] => 0.0 ) [3] => Array ( [user_id] => 6 [level_id] => 3 [caption] => Level 3 [min_cases] => 226.00 [max_cases] => 1000.00 [commission_rate] => 25.00 [total_cases] => 327.52 [commission_amount] => 800.7864 [bonus] => 0.0 ) )
 		
-		
-		 Array ( [0] => Array ( [user_id] => 6 [total_cases] => 532.52 [total_units] => 6677 [total_canadian_profit] => 1172.76 [total_international_profit] => 4034.84 [total_profit] => 5207.60 [avg_profit_per_case] => 9.78 [total_canadian_cases] => 154.50 [total_international_cases] => 378.02 [total_sales] => 41950.63 [total_retail] => 113318.65 ) )	
-*/
-	
-			/*
-			Array ( [0] => Array ( [user_id] => 44 [level_number] => 1 [caption] => Level 1 [target_price] => 50000.00 [total_sales] => 59964.33 [commission_amount] => [bonus] => 250.00 ) [1] => Array ( [user_id] => 44 [level_number] => 2 [caption] => Level 2 [target_price] => 60000.00 [total_sales] => 0 [commission_amount] => [bonus] => 0 ) [2] => Array ( [user_id] => 44 [level_number] => 3 [caption] => Level 3 [target_price] => 70000.00 [total_sales] => 0 [commission_amount] => [bonus] => 0 ) [3] => Array ( [user_id] => 44 [level_number] => 4 [caption] => Level 4 [target_price] => 80000.00 [total_sales] => 0 [commission_amount] => [bonus] => 0 ) [4] => Array ( [user_id] => 44 [level_number] => 5 [caption] => Level 5 [target_price] => 90000.00 [total_sales] => 0 [commission_amount] => [bonus] => 0 ) )			
-
-    [0] => Array		
-        (		
-            [user_id] => 40		
-            [level_number] => 1		
-            [caption] => Level 1		
-            [target_price] => 500.00		
-            [total_cases] => 526.83		
-            [level_end_cases] => 500.00		
-            [commission_amount] => 		
-            [bonus] => 500.00		
-        )		
-
-			*/
 		
 			//Commission 
 			$totalBonus=0;
@@ -573,12 +544,7 @@ class excelSalesReportByNewRule
 				}
 				else if($this->commissionTypeID==1 && $nIndex>0)
 				{
-				 /*	/*Array ( [0] => Array ( [user_id] => 6 [level_id] => 0 [caption] => Level 0 [min_cases] => 0.00 [max_cases] => 0.00 [commission_rate] => 0.00 [total_cases] => 0.00 [commission_amount] => 0.0000 [bonus] => 0.0 ) 
-				 [1] => Array ( [user_id] => 6 [level_id] => 1 [caption] => Level 1 [min_cases] => 181.00 [max_cases] => 205.00 [commission_rate] => 15.00 [total_cases] => 0.00 [commission_amount] => 0.0000 [bonus] => 0.0 ) 
-				 [2] => Array ( [user_id] => 6 [level_id] => 2 [caption] => Level 2 [min_cases] => 206.00 [max_cases] => 225.00 [commission_rate] => 20.00 [total_cases] => 0.00 [commission_amount] => 0.0000 [bonus] => 0.0 ) 
-				 [3] => Array ( [user_id] => 6 [level_id] => 3 [caption] => Level 3 [min_cases] => 226.00 [max_cases] => 1000.00 [commission_rate] => 25.00 [total_cases] => 327.52 [commission_amount] => 800.7864 [bonus] => 0.0 ) )
-		*/
-
+		
 				 	$bonus =$commission["commission_amount"];
 				 	$levelInfo = $commission["caption"].": ".$commission["min_cases"];
 				 	$level_cases=$commission["total_cases"];
@@ -610,16 +576,7 @@ class excelSalesReportByNewRule
 						       	
 			$this->_writeRow($sp, $values, $row, $arialNormalTopBorderBold,"A", "F");
 			
-			
-			/* type 2 :   Array ( [0] => Array ( [user_id] => 44 [total_cases] => 935.37 [total_units] => 11284 [total_canadian_profit] => 0.00 [total_international_profit] => 9684.00 [total_profit] => 9684.00 [avg_profit_per_case] => 10.35 [total_canadian_cases] => 0.00 [total_international_cases] => 935.37 [total_sales] => 59964.33 [total_retail] => 167277.36 ) )	
-*/
-
-/*type 3:    Array ( [0] => Array ( [user_id] => 43 [total_cases] => 383.54 [total_units] => 4627 [total_canadian_profit] => 0.00 [total_international_profit] => 3878.20 [total_profit] => 3878.20 [avg_profit_per_case] => 10.11 [total_canadian_cases] => 0.00 [total_international_cases] => 383.54 [total_sales] => 23777.56 [total_retail] => 66936.73 ) 
-[1] => Array ( [user_id] => 43 [total_cases] => 331.09 [total_units] => 3746 [total_canadian_profit] => 764.28 [total_international_profit] => 2598.20 [total_profit] => 3362.48 [avg_profit_per_case] => 10.16 [total_canadian_cases] => 67.33 [total_international_cases] => 263.76 [total_sales] => 22900.77 [total_retail] => 61151.46 ) )	
-*/
-
-	/*type1:   Array ( [0] => Array ( [user_id] => 6 [total_cases] => 532.52 [total_units] => 6677 [total_canadian_profit] => 1172.76 [total_international_profit] => 4034.84 [total_profit] => 5207.60 [avg_profit_per_case] => 9.78 [total_canadian_cases] => 154.50 [total_international_cases] => 378.02 [total_sales] => 41950.63 [total_retail] => 113318.65 ) )	
-*/			
+		
 			//Summary
 			$row=$startRow;
 			
@@ -629,8 +586,6 @@ class excelSalesReportByNewRule
 			$real_totalIntCases = $summary_real_cases[0]['total_international_real_cases'];
 			
 			//		$summary_real_cases = $reportData["summary_real_cases"];
-
-	
 			
 			$totalWH = $summarys[0]['total_sales'];
 			$totalRT = $summarys[0]['total_retail'];
@@ -645,16 +600,10 @@ class excelSalesReportByNewRule
 			$rowRT="";
 	
 			
-	
-			
 			//Summary information
 			
 			if($this->commissionTypeID==4||$this->commissionTypeID==2||$this->commissionTypeID==1)
 			{
-				//$totalCases = $totalIntCases;
-
-				
-				
 				
 				if($this->commissionTypeID==1)
 				{
@@ -671,11 +620,7 @@ class excelSalesReportByNewRule
 			{
 				$totalIntProfit=$totalIntProfit+ $summarys[1]['total_international_profit'];
 				$totalIntCases=$totalIntCases+ $summarys[1]['total_international_cases'];
-			//	$real_totalIntCases=$real_totalIntCases+ $summarys[1]['total_international_real_cases'];
-			//	$totalCACases=$totalCACases+$summarys[0]['total_canadian_cases'];
-			//	$totalCAProfit=$totalCAProfit+$summarys[0]['total_canadian_profit'];
-				
-				
+			
 				
 				$avgProfit =($avgProfit+$summarys[1]['avg_profit_per_case'])/2;
 				
@@ -699,16 +644,7 @@ class excelSalesReportByNewRule
 							array("data"=>$totalRT,"format"=>$arialNormalCurrency)						
 						       	);
 						       	
-						    
-				/*	$values = array(array("data"=>"Total CND profit:","format"=>$arialNormalBoldLeft),
-							array("data"=>$totalCAProfit,"format"=>$arialNormalCurrency), 					
-							array("data"=>"Total CND sold:","format"=>$arialNormalBoldLeft), 
-							array("data"=>$totalCACases,"format"=>$arialNormalNumber), 
-							array("data"=>$totalCACases,"format"=>$arialNormalNumber),
-							array("data"=>$totalWH,"format"=>$arialNormalCurrency), 
-							
-							array("data"=>$totalRT,"format"=>$arialNormalCurrency)						
-						       	);*/
+			
 			
 					$this->_writeRow($sp, $values, $row, null,"F", "M");
 					$row++;
@@ -770,33 +706,7 @@ class excelSalesReportByNewRule
 						
 						       	);
 			$this->_writeRow($sp, $values, $row, $arialNormalTopBorderBold,"F", "H");
-			
-				
-		/*	 comment out the target with new team commission rules
-		//target information 
-			if($this->commissionTypeID==1 || $this->commissionTypeID==3)
-			{
-				$row+2;
-				
-				
-				$minInTarget= $this->targetInfo[0]["target_cases_intl"]." cases International wine";
-                $minCaTarget= $this->targetInfo[0]["target_cases_ca"]." cases Canadian wine";
-                //(& $sp, $value, $row, $col, $format=null)
-                
-              
-						       	
-				$this->_writeCell($sp, array("data"=>"Minimum Target"),$row, "A", $columnHeaderLeft);
-				$row++;
-				if($this->commissionTypeID==1 )
-				{
-					$this->_writeCell($sp, array("data"=>$minInTarget),$row, "A", $arialNormalLeft);
-					$row++;
-				}
-				$this->_writeCell($sp, array("data"=>$minCaTarget),$row, "A", $arialNormalLeft);
-	                
-
-                
-			}*/
+		
         
 	}
     function _writeSpecialCommissionData(&$workbook, & $sp, & $row, $reportData,$sheetType)
@@ -915,10 +825,6 @@ class excelSalesReportByNewRule
 				$totalWH =$totalWH +$summarys[1]['total_sales'];
 				$totalRT =$totalRT +$summarys[1]['total_retail'];
 				
-			
-				
-			
-
 			}
 		
 			if($this->commissionTypeID==1||$this->commissionTypeID==3)
@@ -937,10 +843,6 @@ class excelSalesReportByNewRule
 			 
 				
 			$totalCases = $totalCACases+$totalIntCases;
-				
-				
-			
-		
 
 			$totalProfit=$totalCAProfit+$totalIntProfit;
 			
@@ -999,8 +901,6 @@ class excelSalesReportByNewRule
 				$minInTarget= $this->targetInfo[0]["target_cases_intl"]." cases International wine";
                 $minCaTarget= $this->targetInfo[0]["target_cases_ca"]." cases Canadian wine";
                 //(& $sp, $value, $row, $col, $format=null)
-                
-              
 						       	
 				$this->_writeCell($sp, array("data"=>"Minimum Target"),$row, "A", $columnHeaderLeft);
 				$row++;
@@ -1035,9 +935,7 @@ class excelSalesReportByNewRule
         $sp->mergeCells($row, $this->columns["A"]["index"], $row, $this->columns["C"]["index"]);
 		$row++;
 
-      //  $sp->mergeCells($row, $this->columns["A"]["index"], $row, $this->columns["C"]["index"]);
-      //  $this->_writeCell($sp, array("data"=>"Generated on: " . date("M, Y")), $row, "A", $arialBoldUnderlined); 
-      //  $row++;
+  
 		
     }
    
@@ -1075,10 +973,6 @@ class excelSalesReportByNewRule
                'left'=>1,'right'=>1,
                 'top'=>1, 'bottom'=>1));       
         $columnHeaderRight = $fm;
-        
-//        $sp->setRow($row, 20); 
-        
-//       Licensee#	Customer		Store type	City	Address
 
 		if($headerType ==1) // customer :  Licensee#	Customer		Store type	City	Address
 		{
@@ -1144,9 +1038,6 @@ class excelSalesReportByNewRule
                 'top'=>0, 'bottom'=>0));       
         $columnHeaderRight = $fm;
         
-//        $sp->setRow($row, 20); 
-        
-//       Licensee#	Customer		Store type	City	Address
 
 	 	if($commissionType==1)// BC regular stores
 		{
