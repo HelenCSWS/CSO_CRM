@@ -254,12 +254,12 @@ namespace CSO_MVC.BAL_EXCEL
                 SetLeft(ws, row, 5,
                     ToTitleCase(sale["country"]?.ToString() ?? ""));
                 SetNum(ws, row, 6, Dec(sale, "bottles_sold"));
-                SetCurr(ws, row, 7, Dec(sale, "profit_per_bottle"));
-                SetCurr(ws, row, 8, Dec(sale, "total_profit"));
-                SetNumDecimal(ws, row, 9, Dec(sale, "cases_sold")); // <-- decimal
-                SetNumDecimal(ws, row, 10, Dec(sale, "cases")); // <-- decimal
-                SetCurr(ws, row, 11, Dec(sale, "total_sales"));
-                SetCurr(ws, row, 12, Dec(sale, "rt_sales"));
+                //SetCurr(ws, row, 7, Dec(sale, "profit_per_bottle")); // Profit/btl (G)
+                //SetCurr(ws, row, 8, Dec(sale, "total_profit"));      // Total profit (H)
+                SetNumDecimal(ws, row, 7, Dec(sale, "cases_sold")); // <-- G: Case value (if that's the intended mapping)
+                SetNumDecimal(ws, row, 8, Dec(sale, "cases"));      // <-- H: Cases sold
+                SetCurr(ws, row, 9, Dec(sale, "total_sales"));      // <-- I: Whole sale
+                SetCurr(ws, row, 10, Dec(sale, "rt_sales"));        // <-- J: Retail sales
                 row++;
             }
 
@@ -284,12 +284,11 @@ namespace CSO_MVC.BAL_EXCEL
             SetTopBorderBoldNumDecimal(ws, row, 5, 0); // label cell, keep as 0
             SetTopBorderBoldNumDecimal(ws, row, 6, totalBottles);
             SetTopBorder(ws, row, 7, "");
-            SetTopBorderBoldCurr(ws, row, 8, totalProfit);
-            SetTopBorderBoldNumDecimal(ws, row, 9, totalCases);
-            SetTopBorderBoldNumDecimal(ws, row, 10, totalRLCases);
-            SetTopBorderBoldCurr(ws, row, 11, totalSales);
-            SetTopBorderBoldCurr(ws, row, 12, totalRTSales);
-
+            //SetTopBorderBoldCurr(ws, row, 8, totalProfit); // Total profit (H)
+            SetTopBorderBoldNumDecimal(ws, row, 7, totalCases);      // G: Case value (if that's the intended mapping)
+            SetTopBorderBoldNumDecimal(ws, row, 8, totalRLCases);    // H: Cases sold
+            SetTopBorderBoldCurr(ws, row, 9, totalSales);            // I: Whole sale
+            SetTopBorderBoldCurr(ws, row, 10, totalRTSales);         // J: Retail sales
             // Red font for totals (matching PHP)
             for (int c = 5; c <= 12; c++)
                 ws.Cell(row, c).Style.Font.FontColor = XLColor.Red;
@@ -304,12 +303,7 @@ namespace CSO_MVC.BAL_EXCEL
         {
             row++;
             WriteCommissionColumnHeaders(ws, ref row, commissionTypeID);
-
-            // Save starting row – summary (cols F–L) is written
-            // side-by-side with commission details (cols A–E)
             int startRow = row;
-
-            // ── Commission detail rows (cols A–E) ──
             decimal totalBonus = 0;
             decimal bonus = 0;
             if (reportData.CommissionDetails != null)
@@ -352,85 +346,49 @@ namespace CSO_MVC.BAL_EXCEL
                 }
             }
 
-            // Sub-total row (cols A–E)
-            StyleTopBorderBold(ws.Cell(row, 1));
-            StyleTopBorderBold(ws.Cell(row, 2));
-            var stCell = ws.Cell(row, 3);
-            stCell.Value = "Sub Total";
-            StyleTopBorderBold(stCell);
-            SetTopBorderBoldCurr(ws, row, 4, totalBonus);
-
-            // ── Summary section (cols F–L, starting at startRow) ──
+            // Summary section (A–E)
             row = startRow;
 
             if (reportData.SummaryDetails.Rows.Count > 0)
             {
                 var summary = reportData.SummaryDetails.Rows[0];
-                decimal totalIntProfit =
-                    Dec(summary, "total_international_profit");
-                decimal totalIntCases =
-                    Dec(summary, "total_international_cases");
-                decimal realTotalIntCases =
-                    reportData.SummaryRealCases.Rows.Count > 0
-                        ? Dec(reportData.SummaryRealCases.Rows[0],
-                              "total_international_real_cases")
-                        : 0;
+                decimal totalIntCases = Dec(summary, "total_international_cases");
+                decimal realTotalIntCases = reportData.SummaryRealCases.Rows.Count > 0
+                    ? Dec(reportData.SummaryRealCases.Rows[0], "total_international_real_cases")
+                    : 0;
                 decimal totalWH = Dec(summary, "total_sales");
                 decimal totalRT = Dec(summary, "total_retail");
-                decimal avgProfit = Dec(summary, "avg_profit_per_case");
-                decimal totalCACases =
-                    Dec(summary, "total_canadian_cases");
-                decimal totalCAProfit =
-                    Dec(summary, "total_canadian_profit");
+                decimal totalCACases = Dec(summary, "total_canadian_cases");
                 decimal rowWH = 0, rowRT = 0;
-
-                if (commissionTypeID == 1 || commissionTypeID == 2
-                    || commissionTypeID == 4)
+                if (commissionTypeID == 1 || commissionTypeID == 2 || commissionTypeID == 4)
                 {
                     if (commissionTypeID != 1)
                     { rowWH = totalWH; rowRT = totalRT; }
                 }
-                else if (commissionTypeID == 3
-                         && reportData.SummaryDetails.Rows.Count > 1)
+                else if (commissionTypeID == 3 && reportData.SummaryDetails.Rows.Count > 1)
                 {
                     var s1 = reportData.SummaryDetails.Rows[1];
-                    totalIntProfit +=
-                        Dec(s1, "total_international_profit");
-                    totalIntCases +=
-                        Dec(s1, "total_international_cases");
-                    avgProfit =
-                        (avgProfit + Dec(s1, "avg_profit_per_case")) / 2;
+                    totalIntCases += Dec(s1, "total_international_cases");
                     totalWH += Dec(s1, "total_sales");
                     totalRT += Dec(s1, "total_retail");
                 }
-
                 // CND row
                 if (commissionTypeID == 1 || commissionTypeID == 3)
                 {
-                    SetBoldLeft(ws, row, 6, "Total CND profit:");
-                    SetCurr(ws, row, 7, totalCAProfit);
-                    SetBoldLeft(ws, row, 8, "Total CND sold:");
-                    SetNumDecimal(ws, row, 9, totalCACases); // <-- decimal
-                    SetNumDecimal(ws, row, 10, totalCACases); // <-- decimal
-                    SetCurr(ws, row, 11, totalWH);
-                    SetCurr(ws, row, 12, totalRT);
+                    SetBoldLeft(ws, row, 1, "Total CND sold:");
+                    SetNumDecimal(ws, row, 2, totalCACases);
+                    SetNumDecimal(ws, row, 3, totalCACases);
+                    SetCurr(ws, row, 4, totalWH);
+                    SetCurr(ws, row, 5, totalRT);
                     row++;
                 }
-
-                decimal totalCases = totalCACases + totalIntCases;
-                decimal totalRealCases = totalCACases + realTotalIntCases;
-                decimal totalProfit = totalCAProfit + totalIntProfit;
-
                 // International row
-                SetBoldLeft(ws, row, 6, "Total Inter profit:");
-                SetCurr(ws, row, 7, totalIntProfit);
-                SetBoldLeft(ws, row, 8, "Total Inter sold:");
-                SetNumDecimal(ws, row, 9, totalIntCases); // <-- decimal
-                SetNumDecimal(ws, row, 10, realTotalIntCases); // <-- decimal
-                SetCurr(ws, row, 11, rowWH);
-                SetCurr(ws, row, 12, rowRT);
+                SetBoldLeft(ws, row, 1, "Total Inter sold:");
+                SetNumDecimal(ws, row, 2, totalIntCases);
+                SetNumDecimal(ws, row, 3, realTotalIntCases);
+                SetCurr(ws, row, 4, rowWH);
+                SetCurr(ws, row, 5, rowRT);
                 row++;
-
                 if (commissionTypeID == 2 || commissionTypeID == 4)
                 {
                     row++;
@@ -438,26 +396,12 @@ namespace CSO_MVC.BAL_EXCEL
                 else if (commissionTypeID == 3 || commissionTypeID == 1)
                 {
                     // Total row with top border
-                    SetTopBorderBoldLeft(ws, row, 6, "Total profit:");
-                    SetTopBorderBoldCurr(ws, row, 7, totalProfit);
-                    SetTopBorderBoldLeft(ws, row, 8, "Total cs sold:");
-                    SetTopBorderBoldNumDecimal(ws, row, 9, totalCases); // <-- decimal
-                    SetTopBorderBoldNumDecimal(ws, row, 10, totalRealCases); // <-- decimal
+                    SetTopBorderBoldLeft(ws, row, 1, "Total cs sold:");
+                    SetTopBorderBoldNumDecimal(ws, row, 2, totalCACases + totalIntCases);
+                    SetTopBorderBoldNumDecimal(ws, row, 3, totalCACases + realTotalIntCases);
                     row++;
                     row++;
                 }
-
-                // Commission + Avg profit
-                SetBoldLeft(ws, row, 6, "Commission:");
-                SetCurr(ws, row, 7, totalBonus);
-                SetBoldLeft(ws, row, 8, "Avg profit:");
-                SetCurr(ws, row, 9, avgProfit);
-                row++;
-
-                // Net profit
-                decimal netProfit = totalProfit - totalBonus;
-                SetTopBorderBoldLeft(ws, row, 6, "Net profit:");
-                SetTopBorderBoldCurr(ws, row, 7, netProfit);
             }
 
             // ── Target information ──
@@ -509,7 +453,7 @@ namespace CSO_MVC.BAL_EXCEL
                 headers = new[]
                 {
                     "SKU#", "Product", "Liters", "Type", "Country",
-                    "Bts sold", "Profit/btl", "Total profit",
+                    "Bts sold", /*"Profit/btl", "Total profit",*/
                     "Case value", "Cases sold", "Whole sale",
                     "Retail sales"
                 };
@@ -545,14 +489,6 @@ namespace CSO_MVC.BAL_EXCEL
         private static void WriteCommissionColumnHeaders(
             IXLWorksheet ws, ref int row, int commissionType)
         {
-            string cellValue2 = commissionType switch
-            {
-                1 => "Total cases",
-                4 => "Total cases",
-                _ => "Total sales"
-            };
-            string cellValue3 = commissionType == 1 ? "Comm. rate" : "";
-
             string caseValueLabel = commissionType == 3
                 ? "Case value - ALL"
                 : "Case value sold";
@@ -562,11 +498,8 @@ namespace CSO_MVC.BAL_EXCEL
 
             string[] headers =
             {
-                "Commission levels", cellValue2, cellValue3,
-                "Comm. amount", "",
-                "Total profit", "", "",
                 caseValueLabel, caseValueLabel2,
-                "Total WH sale", "Total RT sale"
+                "Total WH sale", "Total RT sale", ""
             };
 
             for (int c = 0; c < headers.Length; c++)
@@ -582,6 +515,13 @@ namespace CSO_MVC.BAL_EXCEL
                     XLAlignmentHorizontalValues.Left;
                 cell.Style.Alignment.Vertical =
                     XLAlignmentVerticalValues.Bottom;
+            }
+            // Remove green formatting after E
+            for (int c = headers.Length; c < 12; c++)
+            {
+                var cell = ws.Cell(row, c + 1);
+                cell.Value = "";
+                cell.Style.Fill.BackgroundColor = XLColor.NoColor;
             }
             row++;
         }
