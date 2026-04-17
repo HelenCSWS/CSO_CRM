@@ -20,6 +20,7 @@ JOIN monthly_sales_commission_levels us ON u.user_id = us.user_id
 WHERE YEAR(us.sale_date) = @saleYear AND MONTH(us.sale_date) = @saleMonth
   AND us.lkup_sales_commission_type_id = @commissionTypeId
   AND us.level_number = 0
+AND u.deleted = 0
 ORDER BY u.first_name";
 
             var conn = _db.GetConnection();
@@ -103,13 +104,19 @@ WHERE user_id = @userId AND level_number = 0
             var rs = new SalesReportData();
 
             // ── Build dynamic filter fragments ──
-            string userIdFilter = user_id == -1
+             string userIdFilter = user_id == -1
                 ? ""
                 : "AND s.user_id = @userId";
 
             string storeTypeFilter = store_type_id == -1
                 ? "AND s.lkup_store_type_id <> 6"
                 : "AND s.lkup_store_type_id = @storeTypeId";
+
+            if(reportType == 2)
+            {
+                storeTypeFilter = "AND s.lkup_store_type_id = 6";
+            }
+                
 
             string provinceFilter = store_type_id == 8
                 ? "AND s.province_id = 2"
