@@ -154,8 +154,8 @@ namespace CSO_MVC.BAL_EXCEL
                 SetBoldLeft(ws, row, 6, "Total Inter profit:");
                 SetCurr(ws, row, 7, totalIntProfit);
                 SetBoldLeft(ws, row, 8, "Total Inter sold:");
-                SetNum(ws, row, 9, totalIntCases);
-                SetNum(ws, row, 10, realCases);
+                SetNumDecimal(ws, row, 9, totalIntCases); // <-- decimal
+                SetNumDecimal(ws, row, 10, realCases); // <-- decimal
                 SetCurr(ws, row, 11, rowWH);
                 SetCurr(ws, row, 12, rowRT);
             }
@@ -256,8 +256,8 @@ namespace CSO_MVC.BAL_EXCEL
                 SetNum(ws, row, 6, Dec(sale, "bottles_sold"));
                 SetCurr(ws, row, 7, Dec(sale, "profit_per_bottle"));
                 SetCurr(ws, row, 8, Dec(sale, "total_profit"));
-                SetNum(ws, row, 9, Dec(sale, "cases_sold"));
-                SetNum(ws, row, 10, Dec(sale, "cases"));
+                SetNumDecimal(ws, row, 9, Dec(sale, "cases_sold")); // <-- decimal
+                SetNumDecimal(ws, row, 10, Dec(sale, "cases")); // <-- decimal
                 SetCurr(ws, row, 11, Dec(sale, "total_sales"));
                 SetCurr(ws, row, 12, Dec(sale, "rt_sales"));
                 row++;
@@ -281,12 +281,12 @@ namespace CSO_MVC.BAL_EXCEL
             for (int c = 1; c <= 4; c++)
                 SetTopBorder(ws, row, c, "");
 
-            SetTopBorderBoldNum(ws, row, 5, "Total:");
-            SetTopBorderBoldNum(ws, row, 6, totalBottles);
+            SetTopBorderBoldNumDecimal(ws, row, 5, 0); // label cell, keep as 0
+            SetTopBorderBoldNumDecimal(ws, row, 6, totalBottles);
             SetTopBorder(ws, row, 7, "");
             SetTopBorderBoldCurr(ws, row, 8, totalProfit);
-            SetTopBorderBoldNum(ws, row, 9, totalCases);
-            SetTopBorderBoldNum(ws, row, 10, totalRLCases);
+            SetTopBorderBoldNumDecimal(ws, row, 9, totalCases);
+            SetTopBorderBoldNumDecimal(ws, row, 10, totalRLCases);
             SetTopBorderBoldCurr(ws, row, 11, totalSales);
             SetTopBorderBoldCurr(ws, row, 12, totalRTSales);
 
@@ -323,7 +323,7 @@ namespace CSO_MVC.BAL_EXCEL
                         if (commissionTypeID == 4)
                         {
                             SetCurr(ws, row, 1, Dec(comm, "target_price"));
-                            SetNum(ws, row, 2, Dec(comm, "total_cases"));
+                            SetNumDecimal(ws, row, 2, Dec(comm, "total_cases")); // <-- decimal
                             SetCurr(ws, row, 4, bonus);
                         }
                         else
@@ -342,7 +342,7 @@ namespace CSO_MVC.BAL_EXCEL
                         string commRate = $"{comm["commission_rate"]}%";
 
                         SetLeft(ws, row, 1, levelInfo);
-                        SetNum(ws, row, 2, Dec(comm, "total_cases"));
+                        SetNumDecimal(ws, row, 2, Dec(comm, "total_cases")); // <-- decimal
                         SetRight(ws, row, 3, commRate);
                         SetCurr(ws, row, 4, bonus);
                         row++;
@@ -410,8 +410,8 @@ namespace CSO_MVC.BAL_EXCEL
                     SetBoldLeft(ws, row, 6, "Total CND profit:");
                     SetCurr(ws, row, 7, totalCAProfit);
                     SetBoldLeft(ws, row, 8, "Total CND sold:");
-                    SetNum(ws, row, 9, totalCACases);
-                    SetNum(ws, row, 10, totalCACases);
+                    SetNumDecimal(ws, row, 9, totalCACases); // <-- decimal
+                    SetNumDecimal(ws, row, 10, totalCACases); // <-- decimal
                     SetCurr(ws, row, 11, totalWH);
                     SetCurr(ws, row, 12, totalRT);
                     row++;
@@ -425,8 +425,8 @@ namespace CSO_MVC.BAL_EXCEL
                 SetBoldLeft(ws, row, 6, "Total Inter profit:");
                 SetCurr(ws, row, 7, totalIntProfit);
                 SetBoldLeft(ws, row, 8, "Total Inter sold:");
-                SetNum(ws, row, 9, totalIntCases);
-                SetNum(ws, row, 10, realTotalIntCases);
+                SetNumDecimal(ws, row, 9, totalIntCases); // <-- decimal
+                SetNumDecimal(ws, row, 10, realTotalIntCases); // <-- decimal
                 SetCurr(ws, row, 11, rowWH);
                 SetCurr(ws, row, 12, rowRT);
                 row++;
@@ -441,8 +441,8 @@ namespace CSO_MVC.BAL_EXCEL
                     SetTopBorderBoldLeft(ws, row, 6, "Total profit:");
                     SetTopBorderBoldCurr(ws, row, 7, totalProfit);
                     SetTopBorderBoldLeft(ws, row, 8, "Total cs sold:");
-                    SetTopBorderBoldNum(ws, row, 9, totalCases);
-                    SetTopBorderBoldNum(ws, row, 10, totalRealCases);
+                    SetTopBorderBoldNumDecimal(ws, row, 9, totalCases); // <-- decimal
+                    SetTopBorderBoldNumDecimal(ws, row, 10, totalRealCases); // <-- decimal
                     row++;
                     row++;
                 }
@@ -636,6 +636,19 @@ namespace CSO_MVC.BAL_EXCEL
             c.Style.NumberFormat.Format = "0";
         }
 
+        // Helper for decimal numbers with 2 decimal places
+        private static void SetNumDecimal(IXLWorksheet ws,
+            int row, int col, decimal value)
+        {
+            var c = ws.Cell(row, col);
+            c.Value = (double)value;
+            c.Style.Font.FontName = "Verdana";
+            c.Style.Font.FontSize = 9;
+            c.Style.Alignment.Horizontal =
+                XLAlignmentHorizontalValues.Right;
+            c.Style.NumberFormat.Format = "0.00";
+        }
+
         private static void SetBoldLeft(IXLWorksheet ws,
             int row, int col, string value)
         {
@@ -757,6 +770,20 @@ namespace CSO_MVC.BAL_EXCEL
             if (string.IsNullOrEmpty(s)) return s;
             return CultureInfo.CurrentCulture.TextInfo.ToTitleCase(
                 s.ToLower());
+        }
+
+        private static void SetTopBorderBoldNumDecimal(IXLWorksheet ws,
+            int row, int col, decimal value)
+        {
+            var c = ws.Cell(row, col);
+            c.Value = (double)value;
+            c.Style.Font.FontName = "Verdana";
+            c.Style.Font.FontSize = 9;
+            c.Style.Font.Bold = true;
+            c.Style.Alignment.Horizontal =
+                XLAlignmentHorizontalValues.Right;
+            c.Style.Border.TopBorder = XLBorderStyleValues.Thin;
+            c.Style.NumberFormat.Format = "0.00";
         }
     }
 }
