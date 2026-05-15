@@ -112,11 +112,8 @@ WHERE user_id = @userId AND level_number = 0
                 ? "AND s.lkup_store_type_id <> 6"
                 : "AND s.lkup_store_type_id = @storeTypeId";
 
-            if(reportType == 2)
-            {
-                storeTypeFilter = "AND s.lkup_store_type_id = 6";
-            }
-                
+
+
 
             string provinceFilter = store_type_id == 8
                 ? "AND s.province_id = 2"

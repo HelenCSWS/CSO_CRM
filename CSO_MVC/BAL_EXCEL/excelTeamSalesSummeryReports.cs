@@ -10,8 +10,11 @@ namespace CSO_MVC.BAL_EXCEL
     {
         private readonly dal_ssdsSales _dal = new dal_ssdsSales();
 
+        //private static readonly double[] ColWidths =
+          //  { 20.14, 33.71, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13 };
+
         private static readonly double[] ColWidths =
-            { 20.14, 33.71, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13 };
+          { 20.14, 33.71, 13, 13, 13, 13, 13, 13, 13, 13};
 
         private const string CurrFmt = @"$#,##0.00;[Red]-$#,##0.00";
 
@@ -48,8 +51,15 @@ namespace CSO_MVC.BAL_EXCEL
             // ── Per-user worksheets ──
             foreach (var (userId, userName) in users)
             {
+                int storeTypeId = -1;
+
+                if(commissionTypeID==2)// BCLDB
+                { storeTypeId = 6; }
+                else if(commissionTypeID==4)// Alberta
+                { storeTypeId = 8; }
+
                 var reportData = _dal.GetSalesReport(
-                    saleMonth, saleYear, userId, -1, 2);
+                    saleMonth, saleYear, userId, storeTypeId, 2);
                 if (reportData == null) continue;
 
                 var ws = workbook.Worksheets.Add(
@@ -156,8 +166,8 @@ namespace CSO_MVC.BAL_EXCEL
                 SetBoldLeft(ws, row, 8, "Total Inter sold:");
                 SetNumDecimal(ws, row, 9, totalIntCases); // <-- decimal
                 SetNumDecimal(ws, row, 10, realCases); // <-- decimal
-                SetCurr(ws, row, 11, rowWH);
-                SetCurr(ws, row, 12, rowRT);
+                SetCurr(ws, row, 9, rowWH); // <-- fix: was totalSales
+                SetCurr(ws, row, 10, rowRT); // <-- fix: was totalRT
             }
         }
 
@@ -249,7 +259,7 @@ namespace CSO_MVC.BAL_EXCEL
                 SetLeft(ws, row, 1, sale["SKUA"]?.ToString() ?? "");
                 SetLeft(ws, row, 2,
                     ToTitleCase(sale["wine_name"]?.ToString() ?? ""));
-                SetLeft(ws, row, 3, sale["liters"]?.ToString() ?? "");
+                SetNum(ws, row, 3, Dec(sale, "liters"));
                 SetLeft(ws, row, 4, sale["type"]?.ToString() ?? "");
                 SetLeft(ws, row, 5,
                     ToTitleCase(sale["country"]?.ToString() ?? ""));
@@ -289,8 +299,8 @@ namespace CSO_MVC.BAL_EXCEL
             SetTopBorderBoldNumDecimal(ws, row, 8, totalRLCases);    // H: Cases sold
             SetTopBorderBoldCurr(ws, row, 9, totalSales);            // I: Whole sale
             SetTopBorderBoldCurr(ws, row, 10, totalRTSales);         // J: Retail sales
-            // Red font for totals (matching PHP)
-            for (int c = 5; c <= 12; c++)
+            // Red font for totals (matching PHP) - only up to col 10
+            for (int c = 5; c <= 10; c++)
                 ws.Cell(row, c).Style.Font.FontColor = XLColor.Red;
         }
 
@@ -445,7 +455,7 @@ namespace CSO_MVC.BAL_EXCEL
                 headers = new[]
                 {
                     "Licensee#", "Customer", "Store type", "City",
-                    "Address", "", "", "", "", "", "", ""
+                    "Address", "", "", "", "", ""
                 };
             }
             else
@@ -516,13 +526,7 @@ namespace CSO_MVC.BAL_EXCEL
                 cell.Style.Alignment.Vertical =
                     XLAlignmentVerticalValues.Bottom;
             }
-            // Remove green formatting after E
-            for (int c = headers.Length; c < 12; c++)
-            {
-                var cell = ws.Cell(row, c + 1);
-                cell.Value = "";
-                cell.Style.Fill.BackgroundColor = XLColor.NoColor;
-            }
+            // Do not format or set values for columns after E
             row++;
         }
 

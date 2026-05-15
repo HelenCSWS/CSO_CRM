@@ -1,0 +1,35 @@
+﻿@{
+    ViewData["Title"] = "On Sales";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/sales.css" asp-append-version="true" />
+
+    
+
+<div class="upload-container">
+    <h2>Upload Sale Documents</h2>
+
+    <!-- Drag and Drop Zone -->
+    <div id="drop-zone" class="drop-zone">
+        <p>Drag & drop your file here or <span class="browse-btn">browse</span></p>
+    </div>
+
+    <!-- Hidden File Input (Kept outside drop-zone to prevent click looping) -->
+    <input type="file" id="file-input" name="file" style="display: none;" />
+
+    <!-- File Preview Info -->
+    <div id="file-info" class="file-info" style="display: none;">
+        <strong>Selected File:</strong> <span id="selected-file-name"></span>
+    </div>
+
+    <!-- Upload Button -->
+    <button type="button" id="upload-btn" class="btn-upload" disabled>Upload File</button>
+
+    <!-- Server Response Result -->
+    <div id="upload-result" class="upload-result" style="display: none;"></div>
+</div>
+
+@section Scripts {
+    <script src="~/js/sales.js"></script>
+}

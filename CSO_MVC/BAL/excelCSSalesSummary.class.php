@@ -81,7 +81,7 @@ class excelCSSalesSummary
          $dayName=$this->ordinal((int)$endDates[2]);
 
         $endDate = "$monthName $dayName $endDates[0]";
-/
+
 		$title= " Sales Summary report from $sDate to $endDate";
 		return $title;
 	}
@@ -328,9 +328,7 @@ class excelCSSalesSummary
                                
     						 	$this->_writeRow($sp, $values, $row, $arialNormalBorder); 
                      $last_user = $user_name;
-                    
-                   
-                    
+                                        
                     $row++;
                     $startUserRow = $row+1;
                 }
