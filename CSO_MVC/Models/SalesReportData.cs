@@ -12,4 +12,18 @@ namespace CSO_MVC.Models
         public DataTable SummaryRealCases { get; set; } = new DataTable();
         public DataTable CommissionDetails { get; set; } = new DataTable();
     }
+
+    public class ONLCBOData
+    {
+        public long licensee_number { get; set; }
+        public long SKU { get; set; }
+        public string product_name { get; set; }
+        public int SetSubsetCode { get; set; }
+        public string SetSubsetName { get; set; }
+        public int AgentCode { get; set; }
+        public string AgentName { get; set; }
+        public int units_sold { get; set; }
+        public int parent_licensee_number { get; set; }
+        public long year_week { get; set; }
+    }
 }
