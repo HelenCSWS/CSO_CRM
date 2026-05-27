@@ -80,5 +80,53 @@ namespace CSO_MVC.DAL
                 }
             }
         }
+
+        public DataTable GetDataFromDatabase(bool isStoredProc, string command, Dictionary<string, string> sql_command_parameters = null)
+        {
+            //  CSWSMySQLConnection DBConnections = new CSWSMySQLConnection();
+
+            //using (MySqlConnection mysqlConnection = DBConnections.MySqlConnection()) // why the hell I can use this? 
+
+            using (MySqlConnection mysqlConnection = new MySqlConnection(_connectionString))
+            {
+                //  string test = mysqlConnection.State.ToString();
+
+                using (MySqlCommand mysqlCmd = new MySqlCommand(command, mysqlConnection))
+
+
+                {
+                    if (isStoredProc) // if store procedure
+                        mysqlCmd.CommandType = CommandType.StoredProcedure;
+
+                    // if query has parameters
+                    if (sql_command_parameters != null)
+                    {
+                        foreach (var pair in sql_command_parameters)
+                        {
+                            mysqlCmd.Parameters.AddWithValue(pair.Key, pair.Value);
+                        }
+                    }
+
+                    // db executive
+                    try
+                    {
+                        mysqlConnection.Open();
+
+                        MySqlDataReader myReader = mysqlCmd.ExecuteReader();
+                        DataTable dataTable = new DataTable();
+                        dataTable.Load(myReader);
+                        return dataTable;
+
+                    }
+                    catch (System.Exception ex)
+                    {
+                        Console.WriteLine(ex.Message);
+                        throw;
+                    }
+
+                }
+            }
+        }
+
     }
 }

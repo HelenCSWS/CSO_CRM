@@ -4,7 +4,7 @@
 }
 
 <link rel="stylesheet" href="~/css/sales.css" asp-append-version="true" />
-    
+
 
 <div class="upload-container">
     <h2>Upload Sale Documents</h2>
@@ -25,8 +25,35 @@
     <!-- Upload Button -->
     <button type="button" id="upload-btn" class="btn-upload" disabled>Upload File</button>
 
+    <!-- Progress Bar -->
+    <div id="upload-progress" class="upload-progress" style="display:none; margin-top:10px; background:#f3f3f3; border:1px solid #ccc; height:20px; width:100%;">
+        <div id="upload-progress-bar" class="upload-progress-bar" style="height:100%; width:0%; background:#2F5597"></div>
+    </div>
+
     <!-- Server Response Result -->
-    <div id="upload-result" class="upload-result" style="display: none;"></div>
+    <div id="upload-result" class="upload-result" style="display: none; margin-top:10px;"></div>
+
+    <!-- Container to show top 4 rows -->
+    <div id="rows-container" style="display:none; margin-top:15px;">
+        <h3>Top 4 Records</h3>
+        <table id="rows-table" class="rows-table" style="width:100%; border-collapse:collapse;">
+            <thead>
+                <tr>
+                    <th style="border:1px solid #ddd; padding:6px;">Licensee #</th>
+                    <th style="border:1px solid #ddd; padding:6px;">LCBO No</th>
+                    <th style="border:1px solid #ddd; padding:6px;">Name</th>
+                    <th style="border:1px solid #ddd; padding:6px;">Set/Subset Code</th>
+                    <th style="border:1px solid #ddd; padding:6px;">Set/Subset Name</th>
+                    <th style="border:1px solid #ddd; padding:6px;">Agent Code</th>
+                    <th style="border:1px solid #ddd; padding:6px;">Agent Name</th>
+                    <th style="border:1px solid #ddd; padding:6px;">Units Sold</th>
+                    <th style="border:1px solid #ddd; padding:6px;">Loc #</th>
+                    <th style="border:1px solid #ddd; padding:6px;">Year/Week</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
 </div>
 
 @section Scripts {

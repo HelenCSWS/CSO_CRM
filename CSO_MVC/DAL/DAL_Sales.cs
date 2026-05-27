@@ -4,6 +4,7 @@ using DocumentFormat.OpenXml.Bibliography;
 using DocumentFormat.OpenXml.Spreadsheet;
 using DocumentFormat.OpenXml.Wordprocessing;
 using MySqlConnector;
+using System.Data;
 using System.Reflection.Metadata.Ecma335;
 
 namespace CSO_MVC.DAL
@@ -46,7 +47,7 @@ namespace CSO_MVC.DAL
                 : string.Empty;
         }
 
-        public void importONLCBOSalesFromTemp()
+        public datastructure importONLCBOSalesFromTemp()
         {
             string yearweek = GetYearWeekFromTemp();
 
@@ -118,6 +119,39 @@ namespace CSO_MVC.DAL
             {
                 throw;
             }
+
+            
+        }
+
+        public List<Array> GeNewCustomerAndProducts(string yearWeek)
+        {
+            string sqlCommand = @"SELECT Licensee_No
+                                  FROM ssds_sales_on
+                                  WHERE year_week = @year_week
+                                  And customer_id = 0
+                                    ";
+            Dictionary<string, string> parameters = new()
+            {
+                { "year_week", yearWeek },
+            };
+            _CSWSGlobalDAL.Exe_SQL(false, sqlCommand, parameters);
+
+            DataTable result = _CSWSGlobalDAL.GetDataFromDatabase(false, sqlCommand, parameters);
+         //   return result;
+
+            sqlCommand = @"SELECT concat(skua, ', ', product_name) newProduct
+                                  FROM ssds_sales_on
+                                  WHERE year_week = @year_week
+                                  And product_id = 0
+                                    ";
+            parameters = new()
+            {
+                { "year_week", yearWeek },
+            };
+            result = _CSWSGlobalDAL.GetDataFromDatabase(false, sqlCommand, parameters);
+
+            List<Array> newCustomersAndProducts = new List<Array>();
+            return newCustomersAndProducts;
         }
 
         public void Insert_To_SalesTemp(ONLCBOData mdSales)

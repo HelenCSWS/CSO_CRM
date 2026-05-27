@@ -1,4 +1,8 @@
-﻿using ClosedXML.Excel;
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using ClosedXML.Excel;
 using CSO_MVC.Models;
 using Microsoft.AspNetCore.Mvc;
 using CSO_MVC.DAL;
@@ -34,11 +38,6 @@ namespace CSO_MVC.Controllers
                 ? $"{((double)bytes / 1024):N2} KB"
                 : $"{((double)bytes / (1024 * 1024)):N2} MB";
 
-            // Optional: If you need to physically save the file to wwwroot/uploads directory
-            // var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads");
-            // if (!Directory.Exists(uploadPath)) Directory.CreateDirectory(uploadPath);
-            // var filePath = Path.Combine(uploadPath, fileName);
-            // using (var stream = new FileStream(filePath, FileMode.Create)) { file.CopyTo(stream); }
 
             // Reply back to JS request with the details
             return Json(new
@@ -53,12 +52,15 @@ namespace CSO_MVC.Controllers
         [HttpPost]
         public IActionResult ExportDatToExcel(IFormFile file)
         {
-            if (file == null || file.Length == 0) return BadRequest("Please upload a correct .dat file.");
+            if (file == null || file.Length == 0) return BadRequest(new { error = "Please upload a correct .dat file." });
+
 
             var dataRows = new List<ONLCBOData>();
             DAL_Sales dal = new DAL_Sales();
 
+
             dal.clearSaleTemp(); // clear temp table before inserting new data
+
 
             using (var reader = new StreamReader(file.OpenReadStream()))
             {
@@ -69,22 +71,23 @@ namespace CSO_MVC.Controllers
 
                     string currentAgentCode = line.Substring(55, 4).Trim();
 
+
                     if (currentAgentCode == "1019")
                     {
                         var record = new ONLCBOData
                         {
-                            // Use long.Parse or int.Parse to strip leading zeros
                             licensee_number = long.Parse(line.Substring(0, 8)),
                             SKU = long.Parse(line.Substring(8, 7)),
-                            product_name = line.Substring(15, 17).Trim(), // Keep as string (Name)
+                            product_name = line.Substring(15, 17).Trim(),
                             SetSubsetCode = int.Parse(line.Substring(32, 6)),
-                            SetSubsetName = line.Substring(38, 17).Trim(), // Keep as string (Name)
+                            SetSubsetName = line.Substring(38, 17).Trim(),
                             AgentCode = int.Parse(currentAgentCode),
                             AgentName = line.Substring(59, 13).Trim(),
                             units_sold = int.Parse(line.Substring(72, 7)),
                             parent_licensee_number = int.Parse(line.Substring(79, 4)),
                             year_week = long.Parse(line.Substring(83, 6))
                         };
+
 
                         dal.Insert_To_SalesTemp(record);
                         dataRows.Add(record);
@@ -93,7 +96,10 @@ namespace CSO_MVC.Controllers
             }
 
            dal.importONLCBOSalesFromTemp(); // Move data from temp to ssds_sale_on table
+       
 
+
+            // Create Excel workbook in-memory
             using (var workbook = new XLWorkbook())
             {
                 var worksheet = workbook.Worksheets.Add("Filtered Sales Data");
@@ -103,8 +109,6 @@ namespace CSO_MVC.Controllers
 
                 for (int i = 0; i < dataRows.Count; i++)
                 {
-                    // Because these properties are now types like int/long, 
-                    // ClosedXML writes them to Excel as numbers (no leading zeros).
                     worksheet.Cell(i + 2, 1).Value = dataRows[i].licensee_number;
                     worksheet.Cell(i + 2, 2).Value = dataRows[i].SKU;
                     worksheet.Cell(i + 2, 3).Value = dataRows[i].product_name;
@@ -117,6 +121,7 @@ namespace CSO_MVC.Controllers
                     worksheet.Cell(i + 2, 10).Value = dataRows[i].year_week;
                 }
 
+
                 worksheet.Columns().AdjustToContents();
                 worksheet.Row(1).Style.Font.Bold = true;
                 worksheet.Row(1).Style.Fill.BackgroundColor = XLColor.FromHtml("#2F5597");
@@ -125,7 +130,31 @@ namespace CSO_MVC.Controllers
                 using (var stream = new MemoryStream())
                 {
                     workbook.SaveAs(stream);
-                    return File(stream.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Filtered_Clean_Sales.xlsx");
+                    var bytes = stream.ToArray();
+                    var excelBase64 = Convert.ToBase64String(bytes);
+
+                    // Return top 4 records and base64 Excel for client to download and display
+                    var top4 = dataRows.Take(4).Select(r => new
+                    {
+                        r.licensee_number,
+                        r.SKU,
+                        r.product_name,
+                        r.SetSubsetCode,
+                        r.SetSubsetName,
+                        r.AgentCode,
+                        r.AgentName,
+                        r.units_sold,
+                        r.parent_licensee_number,
+                        r.year_week
+                    }).ToList();
+
+                    return Json(new
+                    {
+                        rows = top4,
+                        excelBase64 = excelBase64,
+                        excelFileName = "Filtered_Clean_Sales.xlsx",
+                        excelContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                    });
                 }
             }
         }
@@ -146,7 +175,7 @@ namespace CSO_MVC.Controllers
         //}
     }
 
-   
+
 }
 
 

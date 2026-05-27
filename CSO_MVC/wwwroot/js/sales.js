@@ -6,6 +6,10 @@
     const fileInfo = document.getElementById("file-info");
     const selectedFileName = document.getElementById("selected-file-name");
     const uploadResult = document.getElementById("upload-result");
+    const progressContainer = document.getElementById("upload-progress");
+    const progressBar = document.getElementById("upload-progress-bar");
+    const rowsContainer = document.getElementById("rows-container");
+    const rowsTableBody = document.querySelector("#rows-table tbody");
 
     let selectedFile = null;
 
@@ -52,43 +56,19 @@
         uploadBtn.disabled = false;
     }
 
-    // Handle async upload action via Fetch API
-    // uploadBtn.addEventListener("click", function () {
-
-    //     if (!selectedFile) return;
-
-    //     const formData = new FormData();
-    //     formData.append("file", selectedFile);
-
-    //     // Reset display states before starting transmission
-    //     uploadResult.style.display = "none";
-    //     uploadResult.className = "upload-result";
-    //     uploadBtn.disabled = true;
-    //     uploadBtn.textContent = "Uploading...";
-
-    //     fetch("/Uploads/UploadFile", {
-    //         method: "POST",
-    //         body: formData
-    //     })
-    //         .then(response => {
-    //             if (!response.ok) throw new Error("Upload failed on the server.");
-    //             return response.json();
-    //         })
-    //         .then(data => {
-    //             uploadResult.className = "upload-result success";
-    //             uploadResult.innerHTML = `<strong>Success!</strong><br/> Name: ${data.fileName}<br/> Size: ${data.fileSize}`;
-    //             uploadResult.style.display = "block";
-    //         })
-    //         .catch(error => {
-    //             uploadResult.className = "upload-result error";
-    //             uploadResult.innerHTML = `<strong>Error:</strong> ${error.message}`;
-    //             uploadResult.style.display = "block";
-    //         })
-    //         .finally(() => {
-    //             uploadBtn.disabled = false;
-    //             uploadBtn.textContent = "Upload File";
-    //         });
-    // });
+    function setBusy(isBusy) {
+        document.body.style.cursor = isBusy ? 'wait' : 'default';
+        if (isBusy) {
+            // hide interactive controls while uploading
+            dropZone.style.display = 'none';
+            fileInfo.style.display = 'none';
+            uploadBtn.disabled = true;
+        } else {
+            dropZone.style.display = '';
+            fileInfo.style.display = selectedFile ? 'block' : 'none';
+            uploadBtn.disabled = !selectedFile;
+        }
+    }
 
     uploadBtn.addEventListener("click", function () {
         if (!selectedFile) return;
@@ -96,28 +76,118 @@
         const formData = new FormData();
         formData.append("file", selectedFile);
 
-        // Update URL to the new export method
-        fetch("/Uploads/ExportDatToExcel", {
-            method: "POST",
-            body: formData
-        })
-            .then(response => {
-                if (!response.ok) throw new Error("Processing failed.");
-                return response.blob(); // Get the response as a blob (file)
-            })
-            .then(blob => {
-                // Create a temporary link to trigger download
-                const url = window.URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = "SalesData.xlsx";
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-            })
-            .catch(error => {
-                console.error(error);
-                alert("Error exporting file.");
-            });
+        // prepare UI
+        uploadResult.style.display = 'none';
+        rowsContainer.style.display = 'none';
+        rowsTableBody.innerHTML = '';
+        progressBar.style.width = '0%';
+        progressContainer.style.display = 'block';
+        setBusy(true);
+
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '/Uploads/ExportDatToExcel', true);
+        xhr.responseType = 'json';
+
+        xhr.upload.onprogress = function (e) {
+            if (e.lengthComputable) {
+                const percent = Math.round((e.loaded / e.total) * 100);
+                progressBar.style.width = percent + '%';
+            } else {
+                // Indeterminate progress - animate or set to 50%
+                progressBar.style.width = '50%';
+            }
+        };
+
+        xhr.onload = function () {
+            progressContainer.style.display = 'none';
+            setBusy(false);
+
+            if (xhr.status >= 200 && xhr.status < 300) {
+                const data = xhr.response;
+                if (!data) {
+                    uploadResult.style.display = 'block';
+                    uploadResult.className = 'upload-result error';
+                    uploadResult.innerHTML = '<strong>Error:</strong> invalid server response';
+                    return;
+                }
+
+                // Display top 4 rows if present
+                if (data.rows && data.rows.length > 0) {
+                    rowsContainer.style.display = 'block';
+                    data.rows.forEach(r => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td style="border:1px solid #ddd; padding:6px;">${r.licensee_number}</td>
+                            <td style="border:1px solid #ddd; padding:6px;">${r.SKU}</td>
+                            <td style="border:1px solid #ddd; padding:6px;">${r.product_name || ''}</td>
+                            <td style="border:1px solid #ddd; padding:6px;">${r.SetSubsetCode}</td>
+                            <td style="border:1px solid #ddd; padding:6px;">${r.SetSubsetName || ''}</td>
+                            <td style="border:1px solid #ddd; padding:6px;">${r.AgentCode}</td>
+                            <td style="border:1px solid #ddd; padding:6px;">${r.AgentName || ''}</td>
+                            <td style="border:1px solid #ddd; padding:6px;">${r.units_sold}</td>
+                            <td style="border:1px solid #ddd; padding:6px;">${r.parent_licensee_number}</td>
+                            <td style="border:1px solid #ddd; padding:6px;">${r.year_week}</td>
+                        `;
+                        rowsTableBody.appendChild(tr);
+                    });
+                }
+
+                // Trigger download if excelBase64 provided
+                if (data.excelBase64) {
+                    try {
+                        const byteCharacters = atob(data.excelBase64);
+                        const byteNumbers = new Array(byteCharacters.length);
+                        for (let i = 0; i < byteCharacters.length; i++) {
+                            byteNumbers[i] = byteCharacters.charCodeAt(i);
+                        }
+                        const byteArray = new Uint8Array(byteNumbers);
+                        const blob = new Blob([byteArray], { type: data.excelContentType || 'application/octet-stream' });
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = data.excelFileName || 'SalesData.xlsx';
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        window.URL.revokeObjectURL(url);
+                    } catch (ex) {
+                        console.error('Download error', ex);
+                    }
+                }
+
+                uploadResult.style.display = 'block';
+                uploadResult.className = 'upload-result success';
+                uploadResult.innerHTML = '<strong>Upload processed.</strong>';
+
+                // Hide upload controls on success
+                try {
+                    dropZone.style.display = 'none';
+                    fileInput.style.display = 'none';
+                    uploadBtn.style.display = 'none';
+                    fileInfo.style.display = 'none';
+                } catch (e) {
+                    // ignore if elements not present
+                }
+
+            } else {
+                uploadResult.style.display = 'block';
+                uploadResult.className = 'upload-result error';
+                let message = 'Server returned status ' + xhr.status;
+                try { if (xhr.response && xhr.response.error) message = xhr.response.error; } catch (e) {}
+                uploadResult.innerHTML = `<strong>Error:</strong> ${message}`;
+            }
+
+            // reset selection so user can upload another file if desired
+        };
+
+        xhr.onerror = function () {
+            progressContainer.style.display = 'none';
+            setBusy(false);
+            uploadResult.style.display = 'block';
+            uploadResult.className = 'upload-result error';
+            uploadResult.innerHTML = '<strong>Error:</strong> Network or server error during upload.';
+        };
+
+        xhr.send(formData);
     });
 });
