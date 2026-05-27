@@ -92,8 +92,6 @@ namespace CSO_MVC.DAL
                 //  string test = mysqlConnection.State.ToString();
 
                 using (MySqlCommand mysqlCmd = new MySqlCommand(command, mysqlConnection))
-
-
                 {
                     if (isStoredProc) // if store procedure
                         mysqlCmd.CommandType = CommandType.StoredProcedure;
@@ -111,7 +109,6 @@ namespace CSO_MVC.DAL
                     try
                     {
                         mysqlConnection.Open();
-
                         MySqlDataReader myReader = mysqlCmd.ExecuteReader();
                         DataTable dataTable = new DataTable();
                         dataTable.Load(myReader);

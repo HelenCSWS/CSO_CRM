@@ -78,8 +78,8 @@
 
         // prepare UI
         uploadResult.style.display = 'none';
-        rowsContainer.style.display = 'none';
-        rowsTableBody.innerHTML = '';
+        if (rowsContainer) rowsContainer.style.display = 'none';
+        if (rowsTableBody) rowsTableBody.innerHTML = '';
         progressBar.style.width = '0%';
         progressContainer.style.display = 'block';
         setBusy(true);
@@ -111,25 +111,51 @@
                     return;
                 }
 
-                // Display top 4 rows if present
-                if (data.rows && data.rows.length > 0) {
-                    rowsContainer.style.display = 'block';
-                    data.rows.forEach(r => {
-                        const tr = document.createElement('tr');
-                        tr.innerHTML = `
-                            <td style="border:1px solid #ddd; padding:6px;">${r.licensee_number}</td>
-                            <td style="border:1px solid #ddd; padding:6px;">${r.SKU}</td>
-                            <td style="border:1px solid #ddd; padding:6px;">${r.product_name || ''}</td>
-                            <td style="border:1px solid #ddd; padding:6px;">${r.SetSubsetCode}</td>
-                            <td style="border:1px solid #ddd; padding:6px;">${r.SetSubsetName || ''}</td>
-                            <td style="border:1px solid #ddd; padding:6px;">${r.AgentCode}</td>
-                            <td style="border:1px solid #ddd; padding:6px;">${r.AgentName || ''}</td>
-                            <td style="border:1px solid #ddd; padding:6px;">${r.units_sold}</td>
-                            <td style="border:1px solid #ddd; padding:6px;">${r.parent_licensee_number}</td>
-                            <td style="border:1px solid #ddd; padding:6px;">${r.year_week}</td>
-                        `;
-                        rowsTableBody.appendChild(tr);
-                    });
+                // Display top 4 rows if present (legacy - may be omitted)
+                // if (rowsContainer && data.rows && data.rows.length > 0) {
+                //     rowsContainer.style.display = 'block';12
+                //     data.rows.forEach(r => {
+                //         const tr = document.createElement('tr');
+                //         tr.innerHTML = `
+                //             <td style="border:1px solid #ddd; padding:6px;">${r.licensee_number}</td>
+                //             <td style="border:1px solid #ddd; padding:6px;">${r.SKU}</td>
+                //             <td style="border:1px solid #ddd; padding:6px;">${r.product_name || ''}</td>
+                //             <td style="border:1px solid #ddd; padding:6px;">${r.SetSubsetCode}</td>
+                //             <td style="border:1px solid #ddd; padding:6px;">${r.SetSubsetName || ''}</td>
+                //             <td style="border:1px solid #ddd; padding:6px;">${r.AgentCode}</td>
+                //             <td style="border:1px solid #ddd; padding:6px;">${r.AgentName || ''}</td>
+                //             <td style="border:1px solid #ddd; padding:6px;">${r.units_sold}</td>
+                //             <td style="border:1px solid #ddd; padding:6px;">${r.parent_licensee_number}</td>
+                //             <td style="border:1px solid #ddd; padding:6px;">${r.year_week}</td>
+                //         `;
+                //         rowsTableBody.appendChild(tr);
+                //     });
+                // }
+
+                // Display new customers/products if present
+                if (data.newItems) {
+                    console.log('newItems:', data.newItems);
+                    const newItems = data.newItems;
+                    const newItemsContainer = document.getElementById('new-items-container');
+                    const hasCustomers = newItems.newCustomers && newItems.newCustomers.length > 0;
+
+                    console.log("hasCustomers", hasCustomers);
+                    const hasProducts = newItems.newProducts && newItems.newProducts.length > 0;
+
+                    if (hasCustomers || hasProducts) {
+                        // Render items using Razor on the server
+                        renderNewItems(newItems, newItemsContainer);
+                        console.log("has c and p");
+                    } else {
+                        // Show "no items" message
+                        newItemsContainer.style.display = 'block';
+                        document.getElementById('no-items-message').style.display = 'block';
+                        document.getElementById('items-display').style.display = 'none';
+
+                        console.log("no new c and p");
+                    }
+                } else {
+                    console.log('No newItems in data:', data);
                 }
 
                 // Trigger download if excelBase64 provided
@@ -190,4 +216,49 @@
 
         xhr.send(formData);
     });
+
+    // Render new items (customers and products) in the container
+    window.renderNewItems = function (newItems, container) {
+        const newCustomersList = document.getElementById('new-customers-list');
+        const newProductsList = document.getElementById('new-products-list');
+        const noItemsMessage = document.getElementById('no-items-message');
+        const itemsDisplay = document.getElementById('items-display');
+
+        // Clear previous content
+        newCustomersList.innerHTML = '';
+        newProductsList.innerHTML = '';
+        noItemsMessage.style.display = 'none';
+        itemsDisplay.style.display = 'none';
+
+        container.style.display = 'block';
+
+        // Populate customers list
+        if (newItems.NewCustomers && newItems.NewCustomers.length > 0) {
+            newItems.NewCustomers.forEach(customer => {
+                const li = document.createElement('li');
+                li.textContent = customer;
+                li.style.marginBottom = '4px';
+                newCustomersList.appendChild(li);
+            });
+        }
+
+        // Populate products list
+        if (newItems.NewProducts && newItems.NewProducts.length > 0) {
+            newItems.NewProducts.forEach(product => {
+                const li = document.createElement('li');
+                li.textContent = product;
+                li.style.marginBottom = '4px';
+                newProductsList.appendChild(li);
+            });
+        }
+
+        // Show items display if there are any items
+        if ((newItems.NewCustomers && newItems.NewCustomers.length > 0) || 
+            (newItems.NewProducts && newItems.NewProducts.length > 0)) {
+            itemsDisplay.style.display = 'block';
+        } else {
+            noItemsMessage.style.display = 'block';
+        }
+    };
 });
+

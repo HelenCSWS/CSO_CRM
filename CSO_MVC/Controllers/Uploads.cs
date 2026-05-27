@@ -95,7 +95,7 @@ namespace CSO_MVC.Controllers
                 }
             }
 
-           dal.importONLCBOSalesFromTemp(); // Move data from temp to ssds_sale_on table
+           var newItems = dal.importONLCBOSalesFromTemp(); // Move data from temp to ssds_sale_on table and get new customers/products
        
 
 
@@ -133,24 +133,10 @@ namespace CSO_MVC.Controllers
                     var bytes = stream.ToArray();
                     var excelBase64 = Convert.ToBase64String(bytes);
 
-                    // Return top 4 records and base64 Excel for client to download and display
-                    var top4 = dataRows.Take(4).Select(r => new
-                    {
-                        r.licensee_number,
-                        r.SKU,
-                        r.product_name,
-                        r.SetSubsetCode,
-                        r.SetSubsetName,
-                        r.AgentCode,
-                        r.AgentName,
-                        r.units_sold,
-                        r.parent_licensee_number,
-                        r.year_week
-                    }).ToList();
-
+                    // Return new customers/products and base64 Excel for client to download and display
                     return Json(new
                     {
-                        rows = top4,
+                        newItems = newItems,
                         excelBase64 = excelBase64,
                         excelFileName = "Filtered_Clean_Sales.xlsx",
                         excelContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"

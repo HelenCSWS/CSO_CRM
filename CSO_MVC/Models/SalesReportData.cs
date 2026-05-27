@@ -26,4 +26,10 @@ namespace CSO_MVC.Models
         public int parent_licensee_number { get; set; }
         public long year_week { get; set; }
     }
+
+    public class NewCustomerProductResult
+    {
+        public List<string> NewCustomers { get; set; } = new List<string>();
+        public List<string> NewProducts { get; set; } = new List<string>();
+    }
 }

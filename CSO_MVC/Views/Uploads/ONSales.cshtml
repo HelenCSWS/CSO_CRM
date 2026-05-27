@@ -3,6 +3,8 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
+@model dynamic
+
 <link rel="stylesheet" href="~/css/sales.css" asp-append-version="true" />
 
 
@@ -33,26 +35,23 @@
     <!-- Server Response Result -->
     <div id="upload-result" class="upload-result" style="display: none; margin-top:10px;"></div>
 
-    <!-- Container to show top 4 rows -->
-    <div id="rows-container" style="display:none; margin-top:15px;">
-        <h3>Top 4 Records</h3>
-        <table id="rows-table" class="rows-table" style="width:100%; border-collapse:collapse;">
-            <thead>
-                <tr>
-                    <th style="border:1px solid #ddd; padding:6px;">Licensee #</th>
-                    <th style="border:1px solid #ddd; padding:6px;">LCBO No</th>
-                    <th style="border:1px solid #ddd; padding:6px;">Name</th>
-                    <th style="border:1px solid #ddd; padding:6px;">Set/Subset Code</th>
-                    <th style="border:1px solid #ddd; padding:6px;">Set/Subset Name</th>
-                    <th style="border:1px solid #ddd; padding:6px;">Agent Code</th>
-                    <th style="border:1px solid #ddd; padding:6px;">Agent Name</th>
-                    <th style="border:1px solid #ddd; padding:6px;">Units Sold</th>
-                    <th style="border:1px solid #ddd; padding:6px;">Loc #</th>
-                    <th style="border:1px solid #ddd; padding:6px;">Year/Week</th>
-                </tr>
-            </thead>
-            <tbody></tbody>
-        </table>
+    <!-- Container to show newly detected customers and products -->
+    <div id="new-items-container" style="display:none; margin-top:15px; padding:15px; background:#f9f9f9; border:1px solid #ddd; border-radius:4px;">
+        <div id="no-items-message" style="display:none; text-align:center; padding:20px; color:#666;">
+            <strong>No new customer, no new product in this week.</strong>
+        </div>
+        <div id="items-display" style="display:none;">
+            <div style="display:flex; gap:20px;">
+                <div style="flex:1;">
+                    <h3>New Customers (no matching customer_id)</h3>
+                    <ul id="new-customers-list" style="padding-left:18px; margin:6px 0;"></ul>
+                </div>
+                <div style="flex:1;">
+                    <h3>New Products (no matching product_id)</h3>
+                    <ul id="new-products-list" style="padding-left:18px; margin:6px 0;"></ul>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 

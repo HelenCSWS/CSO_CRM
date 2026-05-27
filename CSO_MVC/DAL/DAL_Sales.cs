@@ -47,10 +47,10 @@ namespace CSO_MVC.DAL
                 : string.Empty;
         }
 
-        public datastructure importONLCBOSalesFromTemp()
+        public NewCustomerProductResult importONLCBOSalesFromTemp()
         {
             string yearweek = GetYearWeekFromTemp();
-
+            Console.WriteLine($"DEBUG: yearweek from temp = '{yearweek}'");
             ClearOnlcboSales(yearweek);
 
             try
@@ -75,10 +75,12 @@ namespace CSO_MVC.DAL
 					    left outer join customers c on t.Licensee_NO = c.licensee_number and c.deleted=0  and c.licensee_number<>0 
                              and c.province_id = 5
 					    left outer join users_customers u on u.customer_id = c.customer_id
-			
-					    left outer join temp_lastest_wine_vintage wv on wv.CSPC_code = t.SKUA                         
-	                	left outer join wines_info wi on wv.wine_info_id= wi.wine_info_id and wi.province_id=5 and wi.deleted=0
-					 	left outer join wines w on wi.wine_id = w.wine_id and w.deleted =0
+			            left outer join  wines_info wi ON wi.cspc_code = t.skua
+    
+                            AND wi.province_id = 5
+                            AND wi.deleted = 0
+                            LEFT OUTER JOIN
+                        wines w ON wi.wine_id = w.wine_id AND w.deleted = 0
                      ";
 
               
@@ -120,38 +122,58 @@ namespace CSO_MVC.DAL
                 throw;
             }
 
-            
+            // After import and update, collect new customers and new products
+            var result = GeNewCustomerAndProducts(yearweek);
+            return result;
         }
 
-        public List<Array> GeNewCustomerAndProducts(string yearWeek)
+        public NewCustomerProductResult GeNewCustomerAndProducts(string yearWeek)
         {
+            var result = new NewCustomerProductResult();
+            Console.WriteLine($"DEBUG: GeNewCustomerAndProducts called with yearWeek = '{yearWeek}'");
+
             string sqlCommand = @"SELECT Licensee_No
                                   FROM ssds_sales_on
-                                  WHERE year_week = @year_week
-                                  And customer_id = 0
-                                    ";
+                                  WHERE year_week = '202501'
+                                  AND customer_id = 0";
             Dictionary<string, string> parameters = new()
             {
                 { "year_week", yearWeek },
             };
-            _CSWSGlobalDAL.Exe_SQL(false, sqlCommand, parameters);
 
-            DataTable result = _CSWSGlobalDAL.GetDataFromDatabase(false, sqlCommand, parameters);
-         //   return result;
+            DataTable dtCustomers = _CSWSGlobalDAL.GetDataFromDatabase(false, sqlCommand, parameters);
+            Console.WriteLine($"DEBUG: Customers query returned {dtCustomers?.Rows.Count ?? 0} rows");
+            if (dtCustomers != null)
+            {
+                foreach (DataRow row in dtCustomers.Rows)
+                {
+                    var val = row["Licensee_No"]?.ToString();
+                    if (!string.IsNullOrEmpty(val)) result.NewCustomers.Add(val);
+                }
+            }
 
-            sqlCommand = @"SELECT concat(skua, ', ', product_name) newProduct
-                                  FROM ssds_sales_on
-                                  WHERE year_week = @year_week
-                                  And product_id = 0
-                                    ";
-            parameters = new()
+            sqlCommand = @"SELECT CONCAT(SKUA, ', ', product_name) AS newProduct
+                           FROM ssds_sales_on
+                           WHERE year_week = @year_week
+                           AND product_id = 0";
+
+             parameters = new()
             {
                 { "year_week", yearWeek },
             };
-            result = _CSWSGlobalDAL.GetDataFromDatabase(false, sqlCommand, parameters);
+            DataTable dtProducts = _CSWSGlobalDAL.GetDataFromDatabase(false, sqlCommand, parameters);
+            Console.WriteLine($"DEBUG: Products query returned {dtProducts?.Rows.Count ?? 0} rows");
+            if (dtProducts != null)
+            {
+                foreach (DataRow row in dtProducts.Rows)
+                {
+                    var val = row["newProduct"]?.ToString();
+                    if (!string.IsNullOrEmpty(val)) result.NewProducts.Add(val);
+                }
+            }
 
-            List<Array> newCustomersAndProducts = new List<Array>();
-            return newCustomersAndProducts;
+            Console.WriteLine($"DEBUG: Result has {result.NewCustomers.Count} customers and {result.NewProducts.Count} products");
+            return result;
         }
 
         public void Insert_To_SalesTemp(ONLCBOData mdSales)
