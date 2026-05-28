@@ -85,7 +85,7 @@
         setBusy(true);
 
         const xhr = new XMLHttpRequest();
-        xhr.open('POST', '/Uploads/ExportDatToExcel', true);
+        xhr.open('POST', '/Uploads/UploadONSales', true);
         xhr.responseType = 'json';
 
         xhr.upload.onprogress = function (e) {

@@ -12,6 +12,10 @@ namespace CSO_MVC.DAL
             return new MySqlConnection(_connectionString);
         }
 
+        public string getConnectionString()
+        {
+            return _connectionString;
+        }
         public void Exe_SQL(bool isStoredProc, string command, Dictionary<string, string> sql_command_parameters = null)
         {
             // CSWSMySQLConnection DBConnections = new CSWSMySQLConnection();

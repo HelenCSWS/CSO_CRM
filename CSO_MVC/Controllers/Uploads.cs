@@ -21,6 +21,72 @@ namespace CSO_MVC.Controllers
             return View();
         }
 
+        public IActionResult ONCustomers()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public IActionResult UploadONCusotmers(IFormFile file)
+        {
+            if (file == null || file.Length == 0) return BadRequest(new { error = "Please upload a correct customers Excel file." });
+
+            try
+            {
+                var dal = new DAL_Upload_Customers();
+
+                // Save uploaded rows into Uploaded_customers
+                dal.SaveUploadCustomers(file);
+
+                // Update existing customers and mark OOB
+                dal.UpdateExistONCustomers();
+                dal.UpdateOOBCustomers();
+
+                // Add new customers and get the new rows
+                var dtNew = dal.AddNewOnCustomers();
+
+                if (dtNew != null && dtNew.Rows.Count > 0)
+                {
+                    using (var workbook = new XLWorkbook())
+                    {
+                        var ws = workbook.Worksheets.Add("NewCustomers");
+                        // write headers
+                        for (int c = 0; c < dtNew.Columns.Count; c++)
+                        {
+                            ws.Cell(1, c + 1).Value = dtNew.Columns[c].ColumnName;
+                        }
+
+                        // write rows
+                        for (int r = 0; r < dtNew.Rows.Count; r++)
+                        {
+                            for (int c = 0; c < dtNew.Columns.Count; c++)
+                            {
+                                ws.Cell(r + 2, c + 1).Value = dtNew.Rows[r][c]?.ToString() ?? string.Empty;
+                            }
+                        }
+
+                        ws.Columns().AdjustToContents();
+                        using (var ms = new MemoryStream())
+                        {
+                            workbook.SaveAs(ms);
+                            var bytes = ms.ToArray();
+                            // Return file directly so browser can download
+                            return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "New_Customers.xlsx");
+                        }
+                    }
+                }
+                else
+                {
+                    // No new customers - return JSON message to inform the user
+                    return Json(new { success = true, message = "There is no new customers" });
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
         // POST: /Uploads/UploadFile
         [HttpPost]
         public IActionResult UploadFile(IFormFile file)
@@ -50,7 +116,7 @@ namespace CSO_MVC.Controllers
 
 
         [HttpPost]
-        public IActionResult ExportDatToExcel(IFormFile file)
+        public IActionResult UploadONSales(IFormFile file)
         {
             if (file == null || file.Length == 0) return BadRequest(new { error = "Please upload a correct .dat file." });
 
@@ -145,20 +211,8 @@ namespace CSO_MVC.Controllers
             }
         }
 
-        // Update the Model types to numeric types
-        //public class SalesRecord
-        //{
-        //    public long LicenseeNumber { get; set; }
-        //    public long LcboNo { get; set; }
-        //    public string LcboName { get; set; }
-        //    public int SetSubsetCode { get; set; }
-        //    public string SetSubsetName { get; set; }
-        //    public int AgentCode { get; set; }
-        //    public string AgentName { get; set; }
-        //    public int UnitsSold { get; set; }
-        //    public int LocationNumber { get; set; }
-        //    public long YearWeek { get; set; }
-        //}
+
+
     }
 
 
