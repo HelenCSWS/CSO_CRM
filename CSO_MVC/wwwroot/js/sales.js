@@ -111,26 +111,6 @@
                     return;
                 }
 
-                // Display top 4 rows if present (legacy - may be omitted)
-                // if (rowsContainer && data.rows && data.rows.length > 0) {
-                //     rowsContainer.style.display = 'block';12
-                //     data.rows.forEach(r => {
-                //         const tr = document.createElement('tr');
-                //         tr.innerHTML = `
-                //             <td style="border:1px solid #ddd; padding:6px;">${r.licensee_number}</td>
-                //             <td style="border:1px solid #ddd; padding:6px;">${r.SKU}</td>
-                //             <td style="border:1px solid #ddd; padding:6px;">${r.product_name || ''}</td>
-                //             <td style="border:1px solid #ddd; padding:6px;">${r.SetSubsetCode}</td>
-                //             <td style="border:1px solid #ddd; padding:6px;">${r.SetSubsetName || ''}</td>
-                //             <td style="border:1px solid #ddd; padding:6px;">${r.AgentCode}</td>
-                //             <td style="border:1px solid #ddd; padding:6px;">${r.AgentName || ''}</td>
-                //             <td style="border:1px solid #ddd; padding:6px;">${r.units_sold}</td>
-                //             <td style="border:1px solid #ddd; padding:6px;">${r.parent_licensee_number}</td>
-                //             <td style="border:1px solid #ddd; padding:6px;">${r.year_week}</td>
-                //         `;
-                //         rowsTableBody.appendChild(tr);
-                //     });
-                // }
 
                 // Display new customers/products if present
                 if (data.newItems) {
@@ -233,8 +213,8 @@
         container.style.display = 'block';
 
         // Populate customers list
-        if (newItems.NewCustomers && newItems.NewCustomers.length > 0) {
-            newItems.NewCustomers.forEach(customer => {
+        if (newItems.newCustomers && newItems.newCustomers.length > 0) {
+            newItems.newCustomers.forEach(customer => {
                 const li = document.createElement('li');
                 li.textContent = customer;
                 li.style.marginBottom = '4px';
@@ -243,18 +223,18 @@
         }
 
         // Populate products list
-        if (newItems.NewProducts && newItems.NewProducts.length > 0) {
-            newItems.NewProducts.forEach(product => {
+        if (newItems.newProducts && newItems.newProducts.length > 0) {
+            newItems.newProducts.forEach(product => {
                 const li = document.createElement('li');
                 li.textContent = product;
                 li.style.marginBottom = '4px';
-                newProductsList.appendChild(li);
+                newProducts.appendChild(li);
             });
         }
 
         // Show items display if there are any items
-        if ((newItems.NewCustomers && newItems.NewCustomers.length > 0) || 
-            (newItems.NewProducts && newItems.NewProducts.length > 0)) {
+        if ((newItems.newCustomers && newItems.newCustomers.length > 0) || 
+            (newItems.newProducts && newItems.newProducts.length > 0)) {
             itemsDisplay.style.display = 'block';
         } else {
             noItemsMessage.style.display = 'block';
