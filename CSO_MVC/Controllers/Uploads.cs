@@ -39,7 +39,7 @@ namespace CSO_MVC.Controllers
                 dal.SaveUploadCustomers(file);
 
                 // Update existing customers and mark OOB
-                dal.UpdateExistONCustomers();
+                dal.UpdateExistingONCustomers();
                 dal.UpdateOOBCustomers();
 
                 // Add new customers and get the new rows
@@ -112,7 +112,6 @@ namespace CSO_MVC.Controllers
                 fileSize = fileSize
             });
         }
-
 
 
         [HttpPost]
@@ -210,8 +209,6 @@ namespace CSO_MVC.Controllers
                 }
             }
         }
-
-
 
     }
 

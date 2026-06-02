@@ -49,11 +49,48 @@ namespace CSO_MVC.DAL
                         Console.WriteLine(ex.Message);
                         throw;
                     }
-
                 }
             }
         }
 
+        public bool Execute_SQ(     bool isStoredProc,    string command,    Dictionary<string, string> sql_command_parameters = null)
+        {
+            try
+            {
+                using (MySqlConnection mysqlConnection = new MySqlConnection(_connectionString))
+                using (MySqlCommand mysqlCmd = new MySqlCommand(command, mysqlConnection))
+                {
+                    // Stored Procedure
+                    if (isStoredProc)
+                    {
+                        mysqlCmd.CommandType = CommandType.StoredProcedure;
+                    }
+
+                    // Parameters
+                    if (sql_command_parameters != null)
+                    {
+                        foreach (var pair in sql_command_parameters)
+                        {
+                            mysqlCmd.Parameters.AddWithValue(pair.Key, pair.Value ?? string.Empty);
+                        }
+                    }
+
+                    // Execute SQL
+                    mysqlConnection.Open();
+
+                    int affectedRows = mysqlCmd.ExecuteNonQuery();
+
+                    return affectedRows >= 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                // Replace with your logger if available
+                Console.WriteLine($"Database Error: {ex.Message}");
+
+                return false;
+            }
+        }
         public object ExecuteScalar(bool isStoredProc, string command, Dictionary<string, string> sql_command_parameters = null)
         {
             using (MySqlConnection mysqlConnection = new MySqlConnection(_connectionString))
