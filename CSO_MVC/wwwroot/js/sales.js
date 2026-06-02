@@ -111,6 +111,14 @@
                     return;
                 }
 
+                // If server returned a BadRequest JSON error, show it
+                if (data.error) {
+                    uploadResult.style.display = 'block';
+                    uploadResult.className = 'upload-result error';
+                    uploadResult.innerHTML = `<strong>Error:</strong> ${data.error}`;
+                    return;
+                }
+
 
                 // Display new customers/products if present
                 if (data.newItems) {
@@ -138,6 +146,8 @@
                     console.log('No newItems in data:', data);
                 }
 
+                // Excel generation commented out on server; do not attempt to download
+                /*
                 // Trigger download if excelBase64 provided
                 if (data.excelBase64) {
                     try {
@@ -160,6 +170,7 @@
                         console.error('Download error', ex);
                     }
                 }
+                */
 
                 uploadResult.style.display = 'block';
                 uploadResult.className = 'upload-result success';
