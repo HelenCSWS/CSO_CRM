@@ -80,7 +80,7 @@
                 var status = xhr.status;
                 var contentType = xhr.getResponseHeader('Content-Type') || '';
                 console.log('XHR onload', status, contentType);
-
+                
                 if (status >= 200 && status < 300) {
                     // If server returned binary file
                     if (contentType.indexOf('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') !== -1 || contentType.indexOf('application/octet-stream') !== -1) {
