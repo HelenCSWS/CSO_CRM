@@ -17,7 +17,7 @@ namespace CSO_MVC.DAL
         {
             try
             {
-                const string sql = "DELETE FROM Uploaded_customers";
+                const string sql = "TRUNCATE Uploaded_customers";
                 return _db.Execute_SQ(false, sql);
             }
             catch (Exception ex)

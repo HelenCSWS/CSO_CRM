@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -6,6 +6,7 @@ using System.Linq;
 using ClosedXML.Excel;
 using CSO_MVC.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Http.Features;
 using CSO_MVC.DAL;
 
 namespace CSO_MVC.Controllers
@@ -25,6 +26,31 @@ namespace CSO_MVC.Controllers
         public IActionResult ONCustomers()
         {
             return View();
+        }
+
+        // Diagnostic endpoint to check server limits
+        [HttpGet]
+        public IActionResult DiagnosticInfo()
+        {
+            var formFeature = HttpContext.Features.Get<IFormFeature>();
+            var limits = HttpContext.Features.Get<IHttpMaxRequestBodySizeFeature>();
+
+            var diagnostics = new
+            {
+                ServerTime = DateTime.UtcNow,
+                Environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Unknown",
+                MaxRequestBodySize = limits?.MaxRequestBodySize,
+                FormOptionsMultipartBodyLengthLimit = "Check logs",
+                Information = new string[] {
+                    "If MaxRequestBodySize is null, it means default limits",
+                    "Check Program.cs for FormOptions configuration",
+                    "Check web.config for IIS limits",
+                    "Check server logs for detailed error information"
+                }
+            };
+
+            Console.WriteLine($"[Diagnostic] Max Request Body Size: {limits?.MaxRequestBodySize}");
+            return Json(diagnostics);
         }
 
         [HttpPost]
@@ -105,7 +131,6 @@ namespace CSO_MVC.Controllers
                 ? $"{((double)bytes / 1024):N2} KB"
                 : $"{((double)bytes / (1024 * 1024)):N2} MB";
 
-
             // Reply back to JS request with the details
             return Json(new
             {
@@ -114,26 +139,118 @@ namespace CSO_MVC.Controllers
             });
         }
 
-
         [HttpPost]
-        public IActionResult UploadONSales(IFormFile file)
+        public IActionResult UploadONSales(IFormFileCollection files)
         {
-            if (file == null || file.Length == 0) return BadRequest(new { error = "Please upload a correct .dat file." });
+            try
+            {
+                // Log request details
+                Console.WriteLine($"[UploadONSales] Received request with {files?.Count ?? 0} files");
 
+                if (files == null || files.Count == 0)
+                {
+                    Console.WriteLine("[UploadONSales] No files received");
+                    return BadRequest(new { error = "Please upload a correct .dat file." });
+                }
+
+                // Enforce max 5 files
+                if (files.Count > 5)
+                {
+                    Console.WriteLine($"[UploadONSales] Too many files: {files.Count} > 5");
+                    return BadRequest(new { error = "Maximum 5 files allowed." });
+                }
+
+                // Log each file
+                foreach (var f in files)
+                {
+                    Console.WriteLine($"[UploadONSales] File: {f.FileName}, Size: {f.Length} bytes");
+                }
+
+                // Aggregate results from all files
+                var allNewCustomers = new List<string>();
+                var allNewProducts = new List<string>();
+                var fileErrors = new List<string>();
+
+            foreach (var file in files)
+            {
+                if (file.Length == 0)
+                {
+                    Console.WriteLine($"[UploadONSales] File {file.FileName} is empty");
+                    fileErrors.Add($"{file.FileName}: File is empty.");
+                    continue;
+                }
+
+                Console.WriteLine($"[UploadONSales] Processing file: {file.FileName}");
+
+                // Process each file
+                var result = ProcessSingleFile(file);
+
+                // If there was an error, record it
+                if (result.Error != null)
+                {
+                    Console.WriteLine($"[UploadONSales] Error processing {file.FileName}: {result.Error}");
+                    fileErrors.Add($"{file.FileName}: {result.Error}");
+                    continue;
+                }
+
+                Console.WriteLine($"[UploadONSales] Successfully processed {file.FileName}");
+
+                // Aggregate successful results
+                if (result.NewItems != null)
+                {
+                    allNewCustomers.AddRange(result.NewItems.NewCustomers);
+                    allNewProducts.AddRange(result.NewItems.NewProducts);
+                }
+            }
+
+            // Return aggregated results
+            if (allNewCustomers.Count == 0 && allNewProducts.Count == 0)
+            {
+                if (fileErrors.Count > 0)
+                {
+                    // All files had errors
+                    return BadRequest(new { error = string.Join(" | ", fileErrors) });
+                }
+                // No errors but no new items either
+                return Json(new { success = true, message = "Upload success. Upload the new data." });
+            }
+
+            // Return aggregated new items
+            return Json(new 
+            { 
+                newItems = new 
+                { 
+                    NewCustomers = allNewCustomers,
+                    NewProducts = allNewProducts
+                },
+                fileErrors = fileErrors.Count > 0 ? fileErrors : null
+            });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[UploadONSales] Exception: {ex.Message}");
+                Console.WriteLine($"[UploadONSales] Stack Trace: {ex.StackTrace}");
+                return BadRequest(new { error = $"Upload failed: {ex.Message}" });
+            }
+        }
+
+        // Helper method to process a single file
+        private (string Error, NewCustomerProductResult NewItems) ProcessSingleFile(IFormFile file)
+        {
             Stream datFileStream = null;
             string datFileName = null;
 
-            // Check file extension - must be .dat or .zip
-            bool isZip = file.FileName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
-            bool isDat = file.FileName.EndsWith(".dat", StringComparison.OrdinalIgnoreCase);
-
-            if (!isZip && !isDat)
-            {
-                return BadRequest(new { error = "Please upload a correct .dat file." });
-            }
-
             try
             {
+                // Check file extension - must be .dat or .zip
+                bool isZip = file.FileName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
+                bool isDat = file.FileName.EndsWith(".dat", StringComparison.OrdinalIgnoreCase);
+
+                if (!isZip && !isDat)
+                {
+                    return ("Please upload a correct .dat file.", null);
+                }
+
                 if (isZip)
                 {
                     // Handle zip file
@@ -144,7 +261,7 @@ namespace CSO_MVC.Controllers
 
                         if (datEntry == null)
                         {
-                            return BadRequest(new { error = "Please upload a correct .dat file." });
+                            return ("Please upload a correct .dat file.", null);
                         }
 
                         // Extract .dat file to memory stream
@@ -181,7 +298,7 @@ namespace CSO_MVC.Controllers
                         // Validate currentAgentCode is numeric
                         if (!int.TryParse(currentAgentCode, out _))
                         {
-                            return BadRequest(new { error = "Please upload a correct .dat file." });
+                            return ("Please upload a correct .dat file.", null);
                         }
 
                         if (currentAgentCode == "1019")
@@ -207,7 +324,7 @@ namespace CSO_MVC.Controllers
                             }
                             catch
                             {
-                                return BadRequest(new { error = "Please upload a correct .dat file." });
+                                return ("Please upload a correct .dat file.", null);
                             }
                         }
                     }
@@ -226,74 +343,22 @@ namespace CSO_MVC.Controllers
 
                     var newItems = dal.importONLCBOSalesFromTemp(); // Move data from temp to ssds_sale_on table and get new customers/products
 
-                    // Create Excel workbook in-memory (commented out - keep for reference)
-                    /*
-                    using (var workbook = new XLWorkbook())
-                    {
-                        var worksheet = workbook.Worksheets.Add("Filtered Sales Data");
-
-                        var headers = new string[] { "Licensee #", "LCBO No", "Name", "Set/Subset Code", "Set/Subset Name", "Agent Code", "Agent Name", "Units Sold", "Loc #", "Year/Week" };
-                        for (int i = 0; i < headers.Length; i++) worksheet.Cell(1, i + 1).Value = headers[i];
-
-                        for (int i = 0; i < parsedRows.Count; i++)
-                        {
-                            worksheet.Cell(i + 2, 1).Value = parsedRows[i].licensee_number;
-                            worksheet.Cell(i + 2, 2).Value = parsedRows[i].SKU;
-                            worksheet.Cell(i + 2, 3).Value = parsedRows[i].product_name;
-                            worksheet.Cell(i + 2, 4).Value = parsedRows[i].SetSubsetCode;
-                            worksheet.Cell(i + 2, 5).Value = parsedRows[i].SetSubsetName;
-                            worksheet.Cell(i + 2, 6).Value = parsedRows[i].AgentCode;
-                            worksheet.Cell(i + 2, 7).Value = parsedRows[i].AgentName;
-                            worksheet.Cell(i + 2, 8).Value = parsedRows[i].units_sold;
-                            worksheet.Cell(i + 2, 9).Value = parsedRows[i].parent_licensee_number;
-                            worksheet.Cell(i + 2, 10).Value = parsedRows[i].year_week;
-                        }
-
-                        worksheet.Columns().AdjustToContents();
-                        worksheet.Row(1).Style.Font.Bold = true;
-                        worksheet.Row(1).Style.Fill.BackgroundColor = XLColor.FromHtml("#2F5597");
-                        worksheet.Row(1).Style.Font.FontColor = XLColor.White;
-
-                        using (var stream = new MemoryStream())
-                        {
-                            workbook.SaveAs(stream);
-                            var bytes = stream.ToArray();
-                            var excelBase64 = Convert.ToBase64String(bytes);
-
-                            // Return new customers/products and base64 Excel for client to download and display
-                            //return Json(new
-                            //{
-                            //    newItems = newItems,
-                            //    excelBase64 = excelBase64,
-                            //    excelFileName = "Filtered_Clean_Sales.xlsx",
-                            //    excelContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                            //});
-                        }
-                    }
-                    */
-
-                    // Return new customers/products only
-                    return Json(new { newItems = newItems });
+                    return (null, newItems); // Success with results
                 }
                 else
                 {
                     // No valid parsed rows
-                    return BadRequest(new { error = "Please upload a correct .dat file." });
+                    return ("Please upload a correct .dat file.", null);
                 }
             }
             catch (Exception ex)
             {
-                return BadRequest(new { error = "Please upload a correct .dat file." });
+                return ("Please upload a correct .dat file.", null);
             }
             finally
             {
                 datFileStream?.Dispose();
             }
         }
-
     }
-
-
 }
-
-

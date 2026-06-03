@@ -4,14 +4,15 @@
     const fileInput = document.getElementById("file-input");
     const uploadBtn = document.getElementById("upload-btn");
     const fileInfo = document.getElementById("file-info");
-    const selectedFileName = document.getElementById("selected-file-name");
+    const selectedFilesList = document.getElementById("selected-files-list");
     const uploadResult = document.getElementById("upload-result");
     const progressContainer = document.getElementById("upload-progress");
     const progressBar = document.getElementById("upload-progress-bar");
     const rowsContainer = document.getElementById("rows-container");
     const rowsTableBody = document.querySelector("#rows-table tbody");
 
-    let selectedFile = null;
+    const MAX_FILES = 5;
+    let selectedFiles = [];
 
     // Trigger file selection window when clicking the drop zone box
     dropZone.addEventListener("click", function () {
@@ -20,7 +21,7 @@
 
     // Handle manual file selection change
     fileInput.addEventListener("change", function (e) {
-        handleFileSelection(e.target.files[0]);
+        handleFileSelection(e.target.files);
     });
 
     // Handle drag and drop visual highlights
@@ -43,15 +44,33 @@
         const dt = e.dataTransfer;
         const files = dt.files;
         if (files.length > 0) {
-            handleFileSelection(files[0]);
+            handleFileSelection(files);
         }
     });
 
     // Register file selection internally and update UI text
-    function handleFileSelection(file) {
-        if (!file) return;
-        selectedFile = file;
-        selectedFileName.textContent = `${file.name} (${(file.size / 1024).toFixed(2)} KB)`;
+    function handleFileSelection(filesCollection) {
+        if (!filesCollection || filesCollection.length === 0) return;
+
+        // Convert FileList to array and enforce max 5 files
+        selectedFiles = Array.from(filesCollection).slice(0, MAX_FILES);
+
+        if (filesCollection.length > MAX_FILES) {
+            uploadResult.style.display = 'block';
+            uploadResult.className = 'upload-result error';
+            uploadResult.innerHTML = `<strong>Error:</strong> Maximum ${MAX_FILES} files allowed. Only the first ${MAX_FILES} files will be uploaded.`;
+        } else {
+            uploadResult.style.display = 'none';
+        }
+
+        // Update file list display
+        selectedFilesList.innerHTML = '';
+        selectedFiles.forEach(file => {
+            const li = document.createElement('li');
+            li.textContent = `${file.name} (${(file.size / 1024).toFixed(2)} KB)`;
+            selectedFilesList.appendChild(li);
+        });
+
         fileInfo.style.display = "block";
         uploadBtn.disabled = false;
     }
@@ -65,16 +84,19 @@
             uploadBtn.disabled = true;
         } else {
             dropZone.style.display = '';
-            fileInfo.style.display = selectedFile ? 'block' : 'none';
-            uploadBtn.disabled = !selectedFile;
+            fileInfo.style.display = selectedFiles.length > 0 ? 'block' : 'none';
+            uploadBtn.disabled = selectedFiles.length === 0;
         }
     }
 
     uploadBtn.addEventListener("click", function () {
-        if (!selectedFile) return;
+        if (selectedFiles.length === 0) return;
 
         const formData = new FormData();
-        formData.append("file", selectedFile);
+        // Append all selected files
+        selectedFiles.forEach((file, index) => {
+            formData.append("files", file);
+        });
 
         // prepare UI
         uploadResult.style.display = 'none';
@@ -119,6 +141,24 @@
                     return;
                 }
 
+                // Handle success message when upload succeeds but no new items
+                if (data.success && data.message) {
+                    uploadResult.style.display = 'block';
+                    uploadResult.className = 'upload-result success';
+                    uploadResult.innerHTML = `<strong>${data.message}</strong>`;
+
+                    // Clear the file selection control and reset UI
+                    selectedFiles = [];
+                    fileInput.value = '';
+                    fileInfo.style.display = 'none';
+                    selectedFilesList.innerHTML = '';
+
+                    // Show upload controls again so user can select another file
+                    dropZone.style.display = '';
+                    uploadBtn.disabled = true;
+
+                    return;
+                }
 
                 // Display new customers/products if present
                 if (data.newItems) {

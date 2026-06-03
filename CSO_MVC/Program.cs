@@ -7,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.Configure<FormOptions>(options =>
 {
     options.MultipartBodyLengthLimit = 1024L * 1024L * 1024L; // 1 GB
+    options.MemoryBufferThreshold = (int)(1024 * 1024); // 1 MB before using disk
 });
 
 // Configure Kestrel max request body size
@@ -19,6 +20,24 @@ builder.WebHost.ConfigureKestrel(serverOptions =>
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
+
+// Add logging middleware to capture request details
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.Value?.Contains("UploadONSales", StringComparison.OrdinalIgnoreCase) == true)
+    {
+        Console.WriteLine($"[Middleware] Request: {context.Request.Method} {context.Request.Path}");
+        Console.WriteLine($"[Middleware] Content-Length: {context.Request.ContentLength}");
+        Console.WriteLine($"[Middleware] Content-Type: {context.Request.ContentType}");
+    }
+
+    await next(context);
+
+    if (context.Request.Path.Value?.Contains("UploadONSales", StringComparison.OrdinalIgnoreCase) == true)
+    {
+        Console.WriteLine($"[Middleware] Response Status: {context.Response.StatusCode}");
+    }
+});
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

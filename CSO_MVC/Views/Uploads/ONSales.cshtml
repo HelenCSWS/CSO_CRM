@@ -17,11 +17,12 @@
     </div>
 
     <!-- Hidden File Input (Kept outside drop-zone to prevent click looping) -->
-    <input type="file" id="file-input" name="file" style="display: none;" />
+    <input type="file" id="file-input" name="files" multiple style="display: none;" />
 
     <!-- File Preview Info -->
     <div id="file-info" class="file-info" style="display: none;">
-        <strong>Selected File:</strong> <span id="selected-file-name"></span>
+        <strong>Selected Files:</strong>
+        <ul id="selected-files-list" style="margin: 8px 0; padding-left: 20px;"></ul>
     </div>
 
     <!-- Upload Button -->

@@ -17,7 +17,7 @@ namespace CSO_MVC.DAL
         {
             // region 1
             string sqlCommand = "";
-            sqlCommand = @"Delete From ssds_sales_temp";
+            sqlCommand = @"TRUNCATE ssds_sales_temp";
             _CSWSGlobalDAL.Exe_SQL(false, sqlCommand, null);
 
         }
