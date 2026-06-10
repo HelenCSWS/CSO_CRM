@@ -1,13 +1,19 @@
+using ClosedXML.Excel;
+using CSO_MVC.DAL;
+using CSO_MVC.Models;
+using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
-using ClosedXML.Excel;
-using CSO_MVC.Models;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Http.Features;
-using CSO_MVC.DAL;
+using System.Net.Http.Headers;
+using System.Text;
+
+
+
+
 
 namespace CSO_MVC.Controllers
 {
@@ -23,36 +29,210 @@ namespace CSO_MVC.Controllers
             return View();
         }
 
+        public IActionResult ONSalesDownload()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<byte[]> DownloadLcboFile()
+        {
+
+          
+
+            try
+            {
+                string f_year = Request.Form["lcbo_fiscal_year"];
+                string f_week = Request.Form["lcbo_fiscal_week"];
+
+                f_week = int.Parse(f_week).ToString("D2");
+                
+
+                // URL with space encoded to %20 to avoid breakages
+                //  string url = @"https://sod.lcbo.com/api/download/Option%207b%20and%20Licensee%20Lookup%202025/allw027b.zip";
+
+
+                string url = "https://sod.lcbo.com/api/download/Option%207b%20and%20Licensee%20Lookup%20" + f_year.ToString() + "/allw" + f_week.ToString()+"7b.zip";
+
+                using (var client = new HttpClient())
+                {
+                    string auth = Convert.ToBase64String(Encoding.ASCII.GetBytes("XTCSW:ONCS3"));
+                    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", auth);
+
+                    var response = await client.GetAsync(url);
+
+                    if (!response.IsSuccessStatusCode)
+                        return null;
+
+                    return await response.Content.ReadAsByteArrayAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log ex.Message here
+                return null;
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DownloadLCBOSalesFromWeb()
+        {
+            // 1. Await the downloaded file bytes
+            byte[] fileBytes = await DownloadLcboFile();
+
+            if (fileBytes == null || fileBytes.Length == 0)
+            {
+                return BadRequest(new { error = "Failed to download the data file from LCBO web service." });
+            }
+
+            Stream datFileStream = null;
+
+            try
+            {
+                // 2. Open the downloaded bytes into a MemoryStream representing the Zip
+                using (var zipStream = new MemoryStream(fileBytes))
+                using (var zipArchive = new ZipArchive(zipStream, ZipArchiveMode.Read))
+                {
+                    // Find .dat file in the zip
+                    var datEntry = zipArchive.Entries.FirstOrDefault(e => e.Name.EndsWith(".dat", StringComparison.OrdinalIgnoreCase));
+
+                    if (datEntry == null)
+                    {
+                        return BadRequest(new { error = "The downloaded ZIP archive does not contain a valid .dat file." });
+                    }
+
+                    // Extract .dat file to memory stream
+                    datFileStream = new MemoryStream();
+                    using (var entryStream = datEntry.Open())
+                    {
+                        entryStream.CopyTo(datFileStream);
+                        datFileStream.Position = 0;
+                    }
+                }
+
+                // 3. Parse the .dat file
+                var parsedRows = new List<ONLCBOData>();
+
+                using (var reader = new StreamReader(datFileStream))
+                {
+                    string line;
+                    while ((line = reader.ReadLine()) != null)
+                    {
+                        if (line.Length < 89) continue;
+
+                        string currentAgentCode = line.Substring(55, 4).Trim();
+
+                        // Validate currentAgentCode is numeric
+                        if (!int.TryParse(currentAgentCode, out _))
+                        {
+                            return BadRequest(new { error = "Invalid data format inside the .dat file." });
+                        }
+
+                        if (currentAgentCode == "1019")
+                        {
+                            try
+                            {
+                                var record = new ONLCBOData
+                                {
+                                    licensee_number = long.Parse(line.Substring(0, 8)),
+                                    SKU = long.Parse(line.Substring(8, 7)),
+                                    product_name = line.Substring(15, 17).Trim(),
+                                    SetSubsetCode = int.Parse(line.Substring(32, 6)),
+                                    SetSubsetName = line.Substring(38, 17).Trim(),
+                                    AgentCode = int.Parse(currentAgentCode),
+                                    AgentName = line.Substring(59, 13).Trim(),
+                                    units_sold = int.Parse(line.Substring(72, 7)),
+                                    parent_licensee_number = int.Parse(line.Substring(79, 4)),
+                                    year_week = long.Parse(line.Substring(83, 6))
+                                };
+
+                                parsedRows.Add(record);
+                            }
+                            catch
+                            {
+                                return BadRequest(new { error = "Error parsing line item metrics." });
+                            }
+                        }
+                    }
+                }
+
+                // 4. If validation passed and we have parsed rows, insert to temp and import
+                if (parsedRows.Count > 0)
+                {
+                    DAL_Sales dal = new DAL_Sales();
+                    dal.clearSaleTemp(); // clear temp table before inserting new data
+
+                    foreach (var r in parsedRows)
+                    {
+                        dal.Insert_To_SalesTemp(r);
+                    }
+
+                    var newItems = dal.importONLCBOSalesFromTemp();
+
+                    return Json(new { newItems = newItems });
+                }
+                else
+                {
+                    return BadRequest(new { error = "No matching agent records found in the file." });
+                }
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = $"An error occurred during processing: {ex.Message}" });
+            }
+            finally
+            {
+                datFileStream?.Dispose();
+            }
+        }
+        public IActionResult DownloadLCBOSalesFromWeb_org()
+        {
+            string test = "test";
+            return Json(new { success = true, message = "Get File success. " });
+        }
+
+        public async Task<bool> DownloadLcboFile_org()
+        {
+            try
+            {
+                string url = "https://sod.lcbo.com/api/download/Option 1/w12345101b.zip";
+
+                using (var client = new HttpClient())
+                {
+                    string auth = Convert.ToBase64String(
+                        Encoding.ASCII.GetBytes("testuser:testpassword"));
+
+                    client.DefaultRequestHeaders.Authorization =
+                        new AuthenticationHeaderValue("Basic", auth);
+
+                    var response = await client.GetAsync(url);
+
+                    if (!response.IsSuccessStatusCode)
+                        return false;
+
+                    byte[] fileBytes = await response.Content.ReadAsByteArrayAsync();
+
+                    string filePath = @"C:\LCBO\w12345101b.zip";
+
+                    // .NET Framework
+                    //   File.WriteAllBytes(filePath, fileBytes);
+                    System.IO.File.WriteAllBytes(filePath, fileBytes);
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log ex.Message
+                return false;
+            }
+        }
+
         public IActionResult ONCustomers()
         {
             return View();
         }
 
-        // Diagnostic endpoint to check server limits
-        [HttpGet]
-        public IActionResult DiagnosticInfo()
-        {
-            var formFeature = HttpContext.Features.Get<IFormFeature>();
-            var limits = HttpContext.Features.Get<IHttpMaxRequestBodySizeFeature>();
-
-            var diagnostics = new
-            {
-                ServerTime = DateTime.UtcNow,
-                Environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Unknown",
-                MaxRequestBodySize = limits?.MaxRequestBodySize,
-                FormOptionsMultipartBodyLengthLimit = "Check logs",
-                Information = new string[] {
-                    "If MaxRequestBodySize is null, it means default limits",
-                    "Check Program.cs for FormOptions configuration",
-                    "Check web.config for IIS limits",
-                    "Check server logs for detailed error information"
-                }
-            };
-
-            Console.WriteLine($"[Diagnostic] Max Request Body Size: {limits?.MaxRequestBodySize}");
-            return Json(diagnostics);
-        }
-
+       
         [HttpPost]
         public IActionResult UploadONCusotmers(IFormFile file)
         {
