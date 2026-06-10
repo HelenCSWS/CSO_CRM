@@ -132,7 +132,7 @@ namespace CSO_MVC.DAL
             var result = new NewCustomerProductResult();
             Console.WriteLine($"DEBUG: GeNewCustomerAndProducts called with yearWeek = '{yearWeek}'");
 
-            string sqlCommand = @"SELECT Licensee_No
+            string sqlCommand = @"SELECT distinct Licensee_No
                                   FROM ssds_sales_on
                                   WHERE year_week = '202501'
                                   AND customer_id = 0";
@@ -152,7 +152,7 @@ namespace CSO_MVC.DAL
                 }
             }
 
-            sqlCommand = @"SELECT CONCAT(SKUA, ', ', product_name) AS newProduct
+            sqlCommand = @"SELECT distinct CONCAT(SKUA, ', ', product_name) AS newProduct
                            FROM ssds_sales_on
                            WHERE year_week = @year_week
                            AND product_id = 0";
