@@ -1,84 +1,9 @@
 ﻿$(document).ready(function () {
     $("#form_message").hide();
-
-    $("#import_lcbo_sales_org").on("click", function (e) {
- 
-        e.preventDefault(); // Prevents default form behavior
-
-        var form = $("#frmLCBOFiscal");
-
-        $.ajax({
-            url: form.attr("action"), // Grabs "/Home/SubmitData" automatically
-            type: "POST",
-            data: form.serialize(), // Converts form fields into data payload
-            success: function (response) {
-                if (response.success) {
-                    alert("Data saved successfully: " + response.message);
-                } else {
-                    alert("Error: " + response.message);
-                }
-            },
-            error: function () {
-                alert("An error occurred during processing.");
-            }
-        });
-    });
-
-    $("#import_lcbo_sales_v1").on("click", function (e) {
-        alert("Button was clicked!");
-
-        e.preventDefault(); // Prevents default form behavior
-
-        var form = $("#frmLCBOFiscal");
-
-        $.ajax({
-            url: form.attr("action"),
-            type: "POST",
-            data: form.serialize(),
-            success: function (response) {
-                // Check if response contains newItems and that it's an array
-                if (response && response.newItems) {
-
-                    alert("Data processed successfully!");
-                 //   console.log("All new items:", response.newItems);
-
-                    console.log("All new items length:", response.newItems.length);
-
-                    item = response.newItems;
-                    // Example: Loop through the new items returned from the controller
-                    if (response.newItems.length > 0) {
-                        // $.each(response.newItems, function (index, item) {
-                        //     // Assuming your item object has properties like 'SKU' or 'product_name'
-                        //     console.log("Item " + index + ": ", item);
-
-
-                        // });
-
-                        alert("new items were found!");
-                    }
-                    else {
-                        alert("No new items were found/imported.");
-                    }
-
-                } else {
-                    // Catches instances where response layout isn't what we expect
-                    alert("Processing failed or returned unexpected data format.");
-                }
-            },
-            error: function (xhr, status, error) {
-                // Reads the Json({ error = "..." }) error message sent back by your controller's BadRequest
-                if (xhr.responseJSON && xhr.responseJSON.error) {
-                    alert("Error: " + xhr.responseJSON.error);
-                } else {
-                    alert("An error occurred during processing.");
-                }
-            }
-        });
-    });
-
+        
     $("#import_lcbo_sales").on("click", function (e) {
 
-        $('body').css('cursor', 'progress');
+        $('body').css('cursor', 'wait');
         e.preventDefault(); // Prevents default form behavior
 
         var form = $("#frmLCBOFiscal");
@@ -153,26 +78,6 @@
         });
     });
 
-    //     $.ajax({
-    //         type: "POST",
-    //         // Best practice: Use the URL helper to prevent broken paths
-    //         url: '@Url.Action("SubmitData", "Home")',
-    //         data: userData,
-    //         success: function (response) {
-    //             if (response.success) {
-    //                 $("#resultMessage").html("<span style='color:green;'>" + response.message + "</span>");
-    //             } else {
-    //                 $("#resultMessage").html("<span style='color:red;'>Failed to process data.</span>");
-    //             }
-    //         },
-    //         error: function (xhr, status, error) {
-    //             console.error("AJAX Error: ", error);
-    //             alert("An error occurred while processing your request.");
-    //         }
-    //     });
-    // });
-
-
     window.renderNewItems = function (newItems, container) {
         const newCustomersList = document.getElementById('new-customers-list');
         const newProductsList = document.getElementById('new-products-list');
@@ -215,4 +120,131 @@
             noItemsMessage.style.display = 'block';
         }
     };
+
+});
+
+
+function isNumeric(value) {
+    return !isNaN(value) && value !== null && value !== "";
+}
+
+
+$("#btn_get_lcbo_sales").on("click", function (e) {
+
+    alert("you click me out of box!");
+    let startweek = $("#start_week").val();
+    let endweek = $("#end_week").val();
+
+    if (!isNumeric(startweek)) {
+        alert("Please give a correct start week number");
+        $("#start_week").focus();
+
+        return;
+    }
+    if (!isNumeric(endweek)) {
+        alert("Please give a correct end week number");
+        $("#end_week").focus();
+
+        return;
+    }
+
+    startweek = parseInt(startweek, 10) < 10 ? "0" + startweek : startweek;
+    endweek = parseInt(endweek, 10) < 10 ? "0" + endweek : endweek;
+
+    let startDate = $("#start_year").val() + startweek;
+    let endDate = $("#end_year").val() + endweek;
+
+    console.log("startDate: " + startDate);
+    console.log("endDate: " + endDate);
+    if (endDate <= startDate) {
+        alert("Your End date is smaller than Start date.");
+        return;
+    }
+
+  
+    $.ajax({
+        url: '/Reports/GetLCBOSalesByWeek',
+        type: 'POST',
+        data: {
+            start_yearweek: startDate,
+            end_yearWeek: endDate
+        },
+        xhrFields: {
+            responseType: 'blob' // IMPORTANT for file download
+        },
+        success: function (data) {
+            const blob = new Blob([data]);
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'LCBO_Sales.xlsx';
+            a.click();
+        }
+    });
+
+    // $.ajax({
+    //     url: form.attr("action"),
+    //     type: "POST",
+    //     data: form.serialize(),
+    //     success: function (data) {
+    //         $('body').css('cursor', 'default');
+
+    //         $("#form_holder").show();
+    //         $("#form_message").hide();
+    //         //    $("#form_holder *").prop("disabled", false);
+
+    //         // Check if response contains newItems and that it's an array
+    //         if (data && data.newItems) {
+
+    //             //  alert("Data processed successfully!");
+
+    //             // Example: Loop through the new items returned from the controller
+    //             // Display new customers/products if present
+    //             if (data.newItems) {
+    //                 console.log('newItems:', data.newItems);
+    //                 const newItems = data.newItems;
+    //                 const newItemsContainer = document.getElementById('new-items-container');
+    //                 const hasCustomers = newItems.newCustomers && newItems.newCustomers.length > 0;
+
+    //                 console.log("hasCustomers", hasCustomers);
+    //                 const hasProducts = newItems.newProducts && newItems.newProducts.length > 0;
+
+    //                 if (hasCustomers || hasProducts) {
+    //                     // Render items using Razor on the server
+    //                     renderNewItems(newItems, newItemsContainer);
+    //                     console.log("has c and p");
+    //                 } else {
+    //                     // Show "no items" message
+    //                     newItemsContainer.style.display = 'block';
+    //                     document.getElementById('no-items-message').style.display = 'block';
+    //                     document.getElementById('items-display').style.display = 'none';
+
+    //                     console.log("no new c and p");
+    //                 }
+    //             } else {
+    //                 console.log('No newItems in data:');
+    //             }
+
+    //         } else {
+    //             // Catches instances where response layout isn't what we expect
+    //             alert("Processing failed or returned unexpected data format.");
+    //             $('body').css('cursor', 'default');
+    //             $("#form_holder").show();
+    //             $("#form_message").hide();
+    //             //    $("#form_holder *").prop("disabled", false);
+    //         }
+    //     },
+    //     error: function (xhr, status, error) {
+    //         $('body').css('cursor', 'default');
+    //         $("#form_holder").show();
+    //         $("#form_message").hide();
+    //         //    $("#form_holder *").prop("disabled", false);
+    //         // Reads the Json({ error = "..." }) error message sent back by your controller's BadRequest
+    //         if (xhr.responseJSON && xhr.responseJSON.error) {
+    //             alert("Error: " + xhr.responseJSON.error);
+    //         } else {
+    //             alert("An error occurred during processing.");
+    //         }
+    //     }
+    // });
 });

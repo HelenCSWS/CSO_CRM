@@ -1,0 +1,10 @@
+﻿[
+  {
+    "outputFile": "wwwroot/css/SCSS/StyleSheet.css",
+    "inputFile": "wwwroot/css/SCSS/StyleSheet.scss"
+  },
+  {
+    "outputFile": "wwwroot/css/onsales.css",
+    "inputFile": "wwwroot/css/SCSS/onsales.scss"
+  }
+]

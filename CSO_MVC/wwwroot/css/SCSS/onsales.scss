@@ -1,0 +1,35 @@
+.fiscal_info
+{
+    margin-bottom:30px;
+}
+
+.flex-container {
+    display: flex;
+    flex-direction: row;
+}
+
+.LCBO-sales {
+    gap: 100px;
+
+    select{
+        width:100px;
+    }
+
+    input{
+        width:80px;
+    }
+}
+
+
+    .lcbo-date-selection{
+        margin-bottom:20px;
+    }
+
+    .fiscal-link {
+        position: fixed; /* Fixes the element relative to the browser viewport */
+        bottom: 50px; /* Distance from the bottom edge (adds some spacing) */
+        right: 50px; /* Distance from the right edge (adds some spacing) */
+        z-index: 9999; /* Keeps the element on top of other content */
+
+        font-size: 12px;
+    }

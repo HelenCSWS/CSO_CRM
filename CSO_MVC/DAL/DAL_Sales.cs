@@ -206,5 +206,31 @@ namespace CSO_MVC.DAL
             }
 
         }
+
+        public DataTable Get_LCBOSalesDataByWeek(string start_yearWeek, string end_yearWeek)
+        {
+            try
+            {
+                string sqlCommand = "SELECT year_week, product_name, skua, sum(unit_sales) units, sum(cases_sold) cases," +
+                    "customer_name, c.licensee_number, billing_address_street address, billing_address_city city, billing_address_postalcode postal_code" +
+                    " FROM ssds_sales_on s, customers c" +
+                    " WHERE S.year_week BETWEEN @start_yearWeek AND @end_yearWeek" +
+                    " AND s.customer_id =c.customer_id" +
+                    " GROUP BY s.customer_id" +
+                    " ORDER BY product_name, c.customer_name";
+
+                Dictionary<string, string> parameters = new()
+                {
+                    { "start_yearWeek", start_yearWeek },
+                    { "end_yearWeek", end_yearWeek }
+                };
+                DataTable dt = _CSWSGlobalDAL.GetDataFromDatabase(false, sqlCommand, parameters);
+                return dt;
+            }
+            catch (Exception ex) {
+                
+                return null;
+            }
+        }
     }
 }

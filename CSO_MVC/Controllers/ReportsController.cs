@@ -1,7 +1,12 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
+using ClosedXML.Excel;
 using CSO_MVC.BAL;
 using CSO_MVC.BAL_EXCEL;
+using CSO_MVC.DAL;
+using DocumentFormat.OpenXml.Spreadsheet;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using System.Data;
+using System.Net.NetworkInformation;
 
 namespace CSO_MVC.Controllers
 {
@@ -28,6 +33,10 @@ namespace CSO_MVC.Controllers
             return View();
         }
 
+        public IActionResult LCBOSalesReport()
+        {
+            return View();
+        }
         // Returns JSON array of years (or months if year provided) for a province
         [HttpGet]
         public IActionResult GetMarketSalePeriod(int provinceId, int? year)
@@ -115,6 +124,110 @@ namespace CSO_MVC.Controllers
             return File(fileBytes,
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 fileName);
+        }
+
+
+        [HttpPost]
+        public IActionResult GetLCBOSalesByWeek(string start_yearweek, string end_yearweek)
+        {
+
+            DAL_Sales dalOnSales = new DAL_Sales();
+
+            DataTable dt = dalOnSales.Get_LCBOSalesDataByWeek(start_yearweek, end_yearweek);
+
+            //foreach (DataRow salesRow in dt.Rows)
+            //{
+            //    // Read by column name
+            //    string name = salesRow["EmployeeName"].ToString();
+
+            //    // Read with strongly-typed Field extension
+            //    int age = salesRow.Field<int>("Age");
+
+            //    // Perform business logic here...
+            //}
+
+            using (var workbook = new XLWorkbook())
+            {
+                var worksheet = workbook.Worksheets.Add("LCBO Sales Data");
+
+                int row = 1;
+
+                worksheet.Cell(row, 1).Value = "LCBO Sales "+ start_yearweek +" - " +end_yearweek;
+
+                worksheet.Row(1).Height = 20;
+                worksheet.Row(1).Style.Font.Bold = true;
+
+                row =2;
+
+                var headers = new string[] { "Product", "SKU", "Units", "Cases", "Customer", "Licensee#", "Address", "City", "Poastal Code" };
+                int i = 0;
+                for (i = 0; i < headers.Length; i++) worksheet.Cell(row, i + 1).Value = headers[i];
+
+                row++;
+
+                string lastProductName = null;
+                string lastSKU = null;
+
+                foreach (DataRow salesRow in dt.Rows)
+                {
+                    // Because these properties are now types like int/long, 
+                    // ClosedXML writes them to Excel as numbers (no leading zeros).
+
+                    string currentProductName = salesRow["product_name"].ToString();
+                    string currentSKU = salesRow["skua"].ToString();
+
+             
+                    //// Only write product name if it's different from previous row
+                    //if (currentProductName != lastProductName)
+                    //{
+                    //    worksheet.Cell(row, 1).Value = currentProductName;
+                    //    lastProductName = currentProductName;
+                    //}
+                    //else
+                    //{
+                    //    worksheet.Cell(row, 1).Value = ""; // or skip entirely
+                    //}
+
+                    //if(currentSKU != lastSKU)   {
+                    //    worksheet.Cell(row, 2).Value = currentSKU;
+                    //    lastSKU= currentSKU;
+                    //}
+                    //else
+                    //{
+                    //    worksheet.Cell(row, 2).Value = ""; // or skip entirely
+                    //}
+
+
+
+                    worksheet.Cell(row, 1).Value = salesRow["product_name"].ToString();
+                    worksheet.Cell(row, 2).Value = salesRow["skua"].ToString();
+                    worksheet.Cell(row, 3).Value = salesRow["units"].ToString();
+                    worksheet.Cell(row, 4).Value = salesRow["cases"].ToString();
+                    worksheet.Cell(row, 5).Value = salesRow["customer_name"].ToString();
+                    worksheet.Cell(row, 6).Value = salesRow["licensee_number"].ToString();
+                    worksheet.Cell(row, 7).Value = salesRow["address"].ToString();
+                    worksheet.Cell(row, 8).Value = salesRow["city"].ToString();
+                    worksheet.Cell(row, 9).Value = salesRow["postal_code"].ToString();
+
+                    row++;
+                   
+                }
+
+                worksheet.Columns().AdjustToContents();
+                worksheet.Row(2).Style.Font.Bold = true;
+               // worksheet.Row(2).Style.Fill.BackgroundColor = XLColor.FromHtml("#2F5597");
+                worksheet.Range("A2:I2").Style.Fill.BackgroundColor = XLColor.FromHtml("#2F5597");
+                worksheet.Row(2).Style.Font.FontColor = XLColor.White;
+                worksheet.Row(2).Height = 30;
+                worksheet.Row(2).Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+
+                using (var stream = new MemoryStream())
+                {
+                    workbook.SaveAs(stream);
+                    return File(stream.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "LCBO_Sales.xlsx");
+                }
+            }
+
         }
     }
 }
