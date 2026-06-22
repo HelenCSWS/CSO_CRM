@@ -126,7 +126,6 @@ namespace CSO_MVC.Controllers
                 fileName);
         }
 
-
         [HttpPost]
         public IActionResult GetLCBOSalesByWeek(string start_yearweek, string end_yearweek)
         {
@@ -165,16 +164,16 @@ namespace CSO_MVC.Controllers
 
                 row++;
 
-                string lastProductName = null;
-                string lastSKU = null;
+                //string lastProductName = null;
+                //string lastSKU = null;
 
                 foreach (DataRow salesRow in dt.Rows)
                 {
                     // Because these properties are now types like int/long, 
                     // ClosedXML writes them to Excel as numbers (no leading zeros).
 
-                    string currentProductName = salesRow["product_name"].ToString();
-                    string currentSKU = salesRow["skua"].ToString();
+                    string currentProductName = salesRow["product_name"]?.ToString() ?? string.Empty;// salesRow["product_name"].ToString();
+                    string currentSKU = salesRow["skua"]?.ToString() ?? string.Empty; //salesRow["skua"].ToString();
 
              
                     //// Only write product name if it's different from previous row

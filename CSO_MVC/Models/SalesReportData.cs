@@ -15,16 +15,16 @@ namespace CSO_MVC.Models
 
     public class ONLCBOData
     {
-        public long licensee_number { get; set; }
-        public long SKU { get; set; }
+        public string licensee_number { get; set; }
+        public string SKU { get; set; }
         public string product_name { get; set; }
-        public int SetSubsetCode { get; set; }
+        public string SetSubsetCode { get; set; }
         public string SetSubsetName { get; set; }
         public int AgentCode { get; set; }
         public string AgentName { get; set; }
         public int units_sold { get; set; }
-        public int parent_licensee_number { get; set; }
-        public long year_week { get; set; }
+        public string parent_licensee_number { get; set; }
+        public string year_week { get; set; }
     }
 
     public class NewCustomerProductResult

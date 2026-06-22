@@ -35,16 +35,21 @@ namespace CSO_MVC.Controllers
             return View();
         }
 
+        public IActionResult LCBOInventory()
+        {
+            return View();
+        }
+
         [HttpPost]
-        public async Task<byte[]> DownloadLcboFile()
+        public async Task<byte[]?> DownloadLcboFile()
         {
 
           
 
             try
             {
-                string f_year = Request.Form["lcbo_fiscal_year"];
-                string f_week = Request.Form["lcbo_fiscal_week"];
+                string f_year = Request.Form["lcbo_fiscal_year"].ToString() ?? string.Empty;
+                string f_week = Request.Form["lcbo_fiscal_week"].ToString() ?? string.Empty;
 
                 f_week = int.Parse(f_week).ToString("D2");
                 
@@ -71,6 +76,7 @@ namespace CSO_MVC.Controllers
             catch (Exception ex)
             {
                 // Log ex.Message here
+                Console.WriteLine(ex.Message);
                 return null;
             }
         }
@@ -79,14 +85,14 @@ namespace CSO_MVC.Controllers
         public async Task<IActionResult> DownloadLCBOSalesFromWeb()
         {
             // 1. Await the downloaded file bytes
-            byte[] fileBytes = await DownloadLcboFile();
+            byte[]? fileBytes = await DownloadLcboFile();
 
             if (fileBytes == null || fileBytes.Length == 0)
             {
                 return BadRequest(new { error = "Failed to download the data file from LCBO web service." });
             }
 
-            Stream datFileStream = null;
+            Stream? datFileStream = null;
 
             try
             {
@@ -116,7 +122,7 @@ namespace CSO_MVC.Controllers
 
                 using (var reader = new StreamReader(datFileStream))
                 {
-                    string line;
+                    string? line;
                     while ((line = reader.ReadLine()) != null)
                     {
                         if (line.Length < 89) continue;
@@ -135,16 +141,16 @@ namespace CSO_MVC.Controllers
                             {
                                 var record = new ONLCBOData
                                 {
-                                    licensee_number = long.Parse(line.Substring(0, 8)),
-                                    SKU = long.Parse(line.Substring(8, 7)),
+                                    licensee_number = line.Substring(0, 8),
+                                    SKU = line.Substring(8, 7),
                                     product_name = line.Substring(15, 17).Trim(),
-                                    SetSubsetCode = int.Parse(line.Substring(32, 6)),
+                                    SetSubsetCode = line.Substring(32, 6),
                                     SetSubsetName = line.Substring(38, 17).Trim(),
                                     AgentCode = int.Parse(currentAgentCode),
                                     AgentName = line.Substring(59, 13).Trim(),
                                     units_sold = int.Parse(line.Substring(72, 7)),
-                                    parent_licensee_number = int.Parse(line.Substring(79, 4)),
-                                    year_week = long.Parse(line.Substring(83, 6))
+                                    parent_licensee_number = line.Substring(79, 4),
+                                    year_week = line.Substring(83, 6)
                                 };
 
                                 parsedRows.Add(record);
@@ -188,7 +194,7 @@ namespace CSO_MVC.Controllers
         }
         public IActionResult DownloadLCBOSalesFromWeb_org()
         {
-            string test = "test";
+           
             return Json(new { success = true, message = "Get File success. " });
         }
 
@@ -224,6 +230,7 @@ namespace CSO_MVC.Controllers
             catch (Exception ex)
             {
                 // Log ex.Message
+                Console.WriteLine(ex.ToString());
                 return false;
             }
         }
@@ -416,10 +423,11 @@ namespace CSO_MVC.Controllers
         }
 
         // Helper method to process a single file
-        private (string Error, NewCustomerProductResult NewItems) ProcessSingleFile(IFormFile file)
+        //private (string Error, NewCustomerProductResult NewItems) ProcessSingleFile(IFormFile file)
+            private (string Error, NewCustomerProductResult? NewItems) ProcessSingleFile(IFormFile file)
         {
-            Stream datFileStream = null;
-            string datFileName = null;
+            Stream? datFileStream = null;
+            string? datFileName = null;
 
             try
             {
@@ -442,7 +450,7 @@ namespace CSO_MVC.Controllers
 
                         if (datEntry == null)
                         {
-                            return ("Please upload a correct .dat file.", null);
+                            return ("Please upload a correct .dat file.", new NewCustomerProductResult());
                         }
 
                         // Extract .dat file to memory stream
@@ -469,7 +477,7 @@ namespace CSO_MVC.Controllers
 
                 using (var reader = new StreamReader(datFileStream))
                 {
-                    string line;
+                    string? line;
                     while ((line = reader.ReadLine()) != null)
                     {
                         if (line.Length < 89) continue;
@@ -489,16 +497,16 @@ namespace CSO_MVC.Controllers
                             {
                                 var record = new ONLCBOData
                                 {
-                                    licensee_number = long.Parse(line.Substring(0, 8)),
-                                    SKU = long.Parse(line.Substring(8, 7)),
+                                    licensee_number = line.Substring(0, 8),
+                                    SKU = line.Substring(8, 7),
                                     product_name = line.Substring(15, 17).Trim(),
-                                    SetSubsetCode = int.Parse(line.Substring(32, 6)),
+                                    SetSubsetCode = line.Substring(32, 6),
                                     SetSubsetName = line.Substring(38, 17).Trim(),
                                     AgentCode = int.Parse(currentAgentCode),
                                     AgentName = line.Substring(59, 13).Trim(),
                                     units_sold = int.Parse(line.Substring(72, 7)),
-                                    parent_licensee_number = int.Parse(line.Substring(79, 4)),
-                                    year_week = long.Parse(line.Substring(83, 6))
+                                    parent_licensee_number = line.Substring(79, 4),
+                                    year_week = line.Substring(83, 6)
                                 };
 
                                 parsedRows.Add(record);

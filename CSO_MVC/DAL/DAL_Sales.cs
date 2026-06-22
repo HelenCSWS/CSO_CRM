@@ -144,7 +144,10 @@ namespace CSO_MVC.DAL
             DataTable dtCustomers = _CSWSGlobalDAL.GetDataFromDatabase(false, sqlCommand, parameters);
             Console.WriteLine($"DEBUG: Customers query returned {dtCustomers?.Rows.Count ?? 0} rows");
             if (dtCustomers != null)
-            {
+            {/*
+               
+
+              */
                 foreach (DataRow row in dtCustomers.Rows)
                 {
                     var val = row["Licensee_No"]?.ToString();
@@ -189,12 +192,12 @@ namespace CSO_MVC.DAL
 
                 Dictionary<string, string> parameters = new()
             {
-                { "license_no", mdSales.licensee_number.ToString() },
-                 { "parent_licensee_no", mdSales.parent_licensee_number.ToString() },
-                     { "sku", mdSales.SKU.ToString() },
+                { "license_no", mdSales.licensee_number },
+                 { "parent_licensee_no", mdSales.parent_licensee_number },
+                     { "sku", mdSales.SKU },
                     { "unit_sales", mdSales.units_sold.ToString()},
-                    { "product_name", mdSales.product_name.ToString()},
-                    { "year_week", mdSales.year_week.ToString()}
+                    { "product_name", mdSales.product_name},
+                    { "year_week", mdSales.year_week}
             };
 
                 _CSWSGlobalDAL.Exe_SQL(false, sqlCommand, parameters);

@@ -28,3 +28,7 @@
   z-index: 9999; /* Keeps the element on top of other content */
   font-size: 12px;
 }
+
+.btn-lcbo-sales {
+  background-color: #c4c8cb !important;
+}

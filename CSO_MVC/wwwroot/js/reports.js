@@ -129,7 +129,7 @@ $(function() {
         console.log('reports.js: populateMonths for province,year', provinceId, year);
         $month.empty();
         if (!year) return;
-        $.getJSON('/Reports/GetMarketSalePeriod', { provinceId: provinceId, year: year })
+        $.getJSON('/Reports/GetMarketSalePeriod', { provinceId: provinceId, year: year }) 
             .done(function(months) {
                 console.log('reports.js: GetMarketSalePeriod months response', months);
                 $.each(months, function(i, m) { $month.append($('<option/>').val(m).text(m)); });

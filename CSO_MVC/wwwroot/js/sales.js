@@ -90,6 +90,14 @@
     }
 
     uploadBtn.addEventListener("click", function () {
+
+        var report_type = this.getAttribute("data-report-type");
+
+        alert(report_type);
+
+        return;
+
+
         if (selectedFiles.length === 0) return;
 
         const formData = new FormData();
