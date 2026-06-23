@@ -6,6 +6,9 @@ using DocumentFormat.OpenXml.Wordprocessing;
 using MySqlConnector;
 using System.Data;
 using System.Reflection.Metadata.Ecma335;
+using System.Text;
+
+
 
 namespace CSO_MVC.DAL
 {
@@ -28,13 +31,13 @@ namespace CSO_MVC.DAL
 
             Dictionary<string, string> parameters = new()
             {
-                { "year_week", yearWeek },                
+                { "year_week", yearWeek },
             };
 
             _CSWSGlobalDAL.Exe_SQL(false, sqlCommand, parameters);
         }
 
-      public string GetYearWeekFromTemp()
+        public string GetYearWeekFromTemp()
         {
             string sqlCommand = "SELECT on_sale_date FROM ssds_sales_temp LIMIT 1";
 
@@ -61,7 +64,7 @@ namespace CSO_MVC.DAL
                                 VALUES
                             (@license_no, @parent_licensee_no, @sku, @unit_sales, @product_name, @year_week)";
 
-              sqlCommand = @" insert ssds_sales_on (parent_lic,
+                sqlCommand = @" insert ssds_sales_on (parent_lic,
                             year_week,unit_sales, customer_id,user_id, product_id, when_entered, created_user_id,modified_user_id,Licensee_No, 
                             SKUA, cases_sold, case_value, profit_per_unit, price_per_unit,is_international,product_name,lkup_store_type_id,
                             price_winery,product_type_id,province_id)
@@ -83,7 +86,7 @@ namespace CSO_MVC.DAL
                         wines w ON wi.wine_id = w.wine_id AND w.deleted = 0
                      ";
 
-              
+
 
                 _CSWSGlobalDAL.Exe_SQL(false, sqlCommand);
 
@@ -160,7 +163,7 @@ namespace CSO_MVC.DAL
                            WHERE year_week = @year_week
                            AND product_id = 0";
 
-             parameters = new()
+            parameters = new()
             {
                 { "year_week", yearWeek },
             };
@@ -201,7 +204,7 @@ namespace CSO_MVC.DAL
             };
 
                 _CSWSGlobalDAL.Exe_SQL(false, sqlCommand, parameters);
-                
+
             }
             catch (Exception ex)
             {
@@ -210,30 +213,120 @@ namespace CSO_MVC.DAL
 
         }
 
-        public DataTable Get_LCBOSalesDataByWeek(string start_yearWeek, string end_yearWeek)
+        
+
+        public void clearLDBOInventory(string importdate)
         {
+            string import_date = $"{importdate.Substring(0, 4)}-{importdate.Substring(4, 2)}-{importdate.Substring(6, 2)}";
+
+            // region 1
+            string sqlCommand = "DELETE FROM on_lcbo_inventory WHERE import_date = @import_date";
+
+            Dictionary<string, string> parameters = new()
+            {
+                { "import_date", import_date },
+            };
+
+            _CSWSGlobalDAL.Exe_SQL(false, sqlCommand, parameters);
+
+        }
+
+        public void Insert_lcbo_inventory(LCBOInventoryData mdData)
+        {
+            //MD_Sales mD_Sales = new MD_Sales();
             try
             {
-                string sqlCommand = "SELECT year_week, product_name, skua, sum(unit_sales) units, sum(cases_sold) cases," +
-                    "customer_name, c.licensee_number, billing_address_street address, billing_address_city city, billing_address_postalcode postal_code" +
-                    " FROM ssds_sales_on s, customers c" +
-                    " WHERE S.year_week BETWEEN @start_yearWeek AND @end_yearWeek" +
-                    " AND s.customer_id =c.customer_id" +
-                    " GROUP BY s.customer_id" +
-                    " ORDER BY product_name, c.customer_name";
+                string sqlCommand = @" INSERT INTO on_lcbo_inventory (
+                        import_date, 
+                            
+                            sku,  product_name, licensee_number,
+                            listing_status,
+                            bottle_on_hand) 
+                                VALUES
+                            (@import_date,  @sku, @product_name, @licensee_number, @listing_status, @bottle_on_hand)";
 
                 Dictionary<string, string> parameters = new()
-                {
-                    { "start_yearWeek", start_yearWeek },
-                    { "end_yearWeek", end_yearWeek }
-                };
-                DataTable dt = _CSWSGlobalDAL.GetDataFromDatabase(false, sqlCommand, parameters);
-                return dt;
+            {
+                { "import_date", mdData.import_date },
+                { "sku", mdData.sku },
+                { "product_name", mdData.product_name },
+                { "licensee_number", mdData.licensee_number },
+                { "listing_status", mdData.listing_status },
+                { "bottle_on_hand", mdData.qty_on_hand.ToString() }
+            };
+
+                _CSWSGlobalDAL.Exe_SQL(false, sqlCommand, parameters);
+
             }
-            catch (Exception ex) {
-                
-                return null;
+            catch (Exception ex)
+            {
+                throw;
+            }
+
+        }
+
+
+
+        public void BulkInsertLCBOInventory(List<LCBOInventoryData> list)
+        {
+            if (list == null || list.Count == 0) return;
+
+            string sqlCommand = @" INSERT INTO on_lcbo_inventory (
+                            import_date,                                                     
+                            sku, product_name, licensee_number,                        
+                            listing_status,                        
+                            bottle_on_hand)                             
+                            VALUES                        
+                            (@import_date, @sku, @product_name, @licensee_number, @listing_status, @bottle_on_hand)";
+
+            // Use your working DB Connector to get a raw connection
+            using (MySqlConnection conn = new DBConnector().GetConnection())
+            {
+                conn.Open();
+
+                // Start a Transaction. This is the magic key for speed.
+                using (MySqlTransaction transaction = conn.BeginTransaction())
+                {
+                    try
+                    {
+                        using (MySqlCommand cmd = new MySqlCommand(sqlCommand, conn, transaction))
+                        {
+                            // Pre-create parameters to optimize memory allocation
+                            cmd.Parameters.Add("@import_date", MySqlDbType.VarChar);
+                            cmd.Parameters.Add("@sku", MySqlDbType.VarChar);
+                            cmd.Parameters.Add("@product_name", MySqlDbType.VarChar);
+                            cmd.Parameters.Add("@licensee_number", MySqlDbType.VarChar);
+                            cmd.Parameters.Add("@listing_status", MySqlDbType.VarChar);
+                            cmd.Parameters.Add("@bottle_on_hand", MySqlDbType.VarChar);
+
+                            foreach (var item in list)
+                            {
+                                // Bind values for the current row
+                                cmd.Parameters["@import_date"].Value = item.import_date ?? (object)DBNull.Value;
+                                cmd.Parameters["@sku"].Value = item.sku ?? (object)DBNull.Value;
+                                cmd.Parameters["@product_name"].Value = item.product_name ?? (object)DBNull.Value;
+                                cmd.Parameters["@licensee_number"].Value = item.licensee_number ?? (object)DBNull.Value;
+                                cmd.Parameters["@listing_status"].Value = item.listing_status ?? (object)DBNull.Value;
+                                cmd.Parameters["@bottle_on_hand"].Value = item.qty_on_hand.ToString();
+
+                                // Executes to the transaction stream instantly
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
+
+                        // Commit all 5,000 records to the database at once
+                        transaction.Commit();
+                    }
+                    catch (Exception ex)
+                    {
+                        // If anything crashes, rollback so the database stays clean
+                        transaction.Rollback();
+                        throw;
+                    }
+                }
             }
         }
+
+
     }
 }

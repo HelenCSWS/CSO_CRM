@@ -27,6 +27,16 @@ namespace CSO_MVC.Models
         public string year_week { get; set; }
     }
 
+    public class LCBOInventoryData
+    {
+        public string import_date { get; set; }
+        public string sku { get; set; }
+        public string product_name { get; set; }
+        public string licensee_number { get; set; }
+        public string listing_status { get; set; }
+        public int qty_on_hand { get; set; }
+    }
+   
     public class NewCustomerProductResult
     {
         public List<string> NewCustomers { get; set; } = new List<string>();

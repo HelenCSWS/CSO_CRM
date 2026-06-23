@@ -9,9 +9,10 @@ using System.Data;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
-
+using CSO_MVC.CSHelpers;
 
 
 
@@ -41,11 +42,8 @@ namespace CSO_MVC.Controllers
         }
 
         [HttpPost]
-        public async Task<byte[]?> DownloadLcboFile()
+        public async Task<byte[]?> DownloadLcboFile_org()
         {
-
-          
-
             try
             {
                 string f_year = Request.Form["lcbo_fiscal_year"].ToString() ?? string.Empty;
@@ -81,11 +79,52 @@ namespace CSO_MVC.Controllers
             }
         }
 
+        public async Task<byte[]?> DownloadLcboFile()
+        {
+            try
+            {
+                string f_year = Request.Form["lcbo_fiscal_year"].ToString() ?? string.Empty;
+                string f_week = Request.Form["lcbo_fiscal_week"].ToString() ?? string.Empty;
+
+                f_week = int.Parse(f_week).ToString("D2");
+
+
+                // URL with space encoded to %20 to avoid breakages
+                //  string url = @"https://sod.lcbo.com/api/download/Option%207b%20and%20Licensee%20Lookup%202025/allw027b.zip";
+
+
+                string url = "https://sod.lcbo.com/api/download/Option%207b%20and%20Licensee%20Lookup%20" + f_year.ToString() + "/allw" + f_week.ToString() + "7b.zip";
+
+                using (var client = new HttpClient())
+                {
+                    string auth = Convert.ToBase64String(Encoding.ASCII.GetBytes("XTCSW:ONCS3"));
+                    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", auth);
+
+                    var response = await client.GetAsync(url);
+
+                    if (!response.IsSuccessStatusCode)
+                        return null;
+
+                    return await response.Content.ReadAsByteArrayAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log ex.Message here
+                Console.WriteLine(ex.Message);
+                return null;
+            }
+        }
+
         [HttpPost]
         public async Task<IActionResult> DownloadLCBOSalesFromWeb()
         {
             // 1. Await the downloaded file bytes
-            byte[]? fileBytes = await DownloadLcboFile();
+//            byte[]? fileBytes = await DownloadLcboFile();
+            string f_year = Request.Form["lcbo_fiscal_year"].ToString() ?? string.Empty;
+            string f_week = Request.Form["lcbo_fiscal_week"].ToString() ?? string.Empty;
+
+            byte[]? fileBytes = await CSHelper.DownloadWebFileByLink(1, f_year, f_week);
 
             if (fileBytes == null || fileBytes.Length == 0)
             {
@@ -192,48 +231,6 @@ namespace CSO_MVC.Controllers
                 datFileStream?.Dispose();
             }
         }
-        public IActionResult DownloadLCBOSalesFromWeb_org()
-        {
-           
-            return Json(new { success = true, message = "Get File success. " });
-        }
-
-        public async Task<bool> DownloadLcboFile_org()
-        {
-            try
-            {
-                string url = "https://sod.lcbo.com/api/download/Option 1/w12345101b.zip";
-
-                using (var client = new HttpClient())
-                {
-                    string auth = Convert.ToBase64String(
-                        Encoding.ASCII.GetBytes("testuser:testpassword"));
-
-                    client.DefaultRequestHeaders.Authorization =
-                        new AuthenticationHeaderValue("Basic", auth);
-
-                    var response = await client.GetAsync(url);
-
-                    if (!response.IsSuccessStatusCode)
-                        return false;
-
-                    byte[] fileBytes = await response.Content.ReadAsByteArrayAsync();
-
-                    string filePath = @"C:\LCBO\w12345101b.zip";
-
-                    // .NET Framework
-                    //   File.WriteAllBytes(filePath, fileBytes);
-                    System.IO.File.WriteAllBytes(filePath, fileBytes);
-                    return true;
-                }
-            }
-            catch (Exception ex)
-            {
-                // Log ex.Message
-                Console.WriteLine(ex.ToString());
-                return false;
-            }
-        }
 
         public IActionResult ONCustomers()
         {
@@ -327,6 +324,135 @@ namespace CSO_MVC.Controllers
             });
         }
 
+        [HttpPost]
+        public IActionResult UploadLDBOInventory(IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+            {
+                return BadRequest("No valid file detected.");
+            }
+            var fileName = file.FileName;
+
+            Stream? datFileStream = null;
+            string? datFileName = null;
+
+            try
+            {
+                // Check file extension - must be .dat or .zip
+                bool isZip = file.FileName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
+                bool isDat = file.FileName.EndsWith(".dat", StringComparison.OrdinalIgnoreCase);
+
+                if (!isZip && !isDat)
+                {
+                    return BadRequest("Please upload a correct .dat file.");
+                }
+
+                if (isZip)
+                {
+                    // Handle zip file
+                    using (var zipArchive = new ZipArchive(file.OpenReadStream(), ZipArchiveMode.Read))
+                    {
+                        // Find .dat file in the zip
+                        var datEntry = zipArchive.Entries.FirstOrDefault(e => e.Name.EndsWith(".dat", StringComparison.OrdinalIgnoreCase));
+
+                        if (datEntry == null)
+                        {
+                            return BadRequest("Please upload a correct .dat file.");
+                        }
+
+                        // Extract .dat file to memory stream
+                        datFileStream = new MemoryStream();
+                        using (var entryStream = datEntry.Open())
+                        {
+                            entryStream.CopyTo(datFileStream);
+                            datFileStream.Position = 0;
+                        }
+                        datFileName = datEntry.Name;
+                    }
+                }
+                else if (isDat)
+                {
+                    // Direct .dat file
+                    datFileStream = new MemoryStream();
+                    file.OpenReadStream().CopyTo(datFileStream);
+                    datFileStream.Position = 0;
+                    datFileName = file.FileName;
+                }
+
+                // Parse the .dat file
+                var parsedRows = new List<LCBOInventoryData>();
+
+                using (var reader = new StreamReader(datFileStream))
+                {
+                    string importDate = "";
+                    string? line;
+                    while ((line = reader.ReadLine()) != null)
+                    {
+                        if (line.Length < 47) continue;
+
+
+                        // Try parse numeric fields safely
+                        try
+                        {
+                            if (importDate == "")
+                            {
+                                importDate = line.Substring(0, 8);
+                            }
+                            LCBOInventoryData record = new LCBOInventoryData
+                            {
+                                import_date = line.Substring(0, 8),
+                                sku = line.Substring(8, 7),
+                                product_name = line.Substring(15, 17).Trim(),
+                                licensee_number = line.Substring(32, 4),
+                                listing_status = line.Substring(36, 1).Trim(),
+                                qty_on_hand = int.Parse(line.Substring(37, 10))
+                            };
+
+                            parsedRows.Add(record);
+                        }
+                        catch
+                        {
+                            return BadRequest("Please upload a correct .dat file.");
+                        }
+
+
+                    }
+
+                    //// If validation passed and we have parsed rows, insert to temp and import
+                    //if (parsedRows.Count > 0)
+                    //{
+                    //    DAL_Sales dal = new DAL_Sales();
+                    //    dal.clearLDBOInventory(importDate); // clear temp table before inserting new data
+
+                    //    foreach (var r in parsedRows)
+                    //    {
+                    //        dal.Insert_lcbo_inventory(r);
+                    //    }
+                    //}
+
+                    if (parsedRows.Count > 0)
+                    {
+                        DAL_Sales dal = new DAL_Sales();
+                       // dal.clearLDBOInventory(importDate); // clear temp table before inserting new data
+                                               
+                        dal.BulkInsertLCBOInventory(parsedRows);
+                    }
+
+                    else
+                    {
+                        // No valid parsed rows
+                         return BadRequest("Please upload a correct .dat file.");
+                    }
+                }
+                return Ok(file);
+            } catch { Exception ex; }
+            {
+                return BadRequest("Error occurred while processing the file.");
+
+            }
+        }
+
+    
         [HttpPost]
         public IActionResult UploadONSales(IFormFileCollection files)
         {
@@ -424,7 +550,7 @@ namespace CSO_MVC.Controllers
 
         // Helper method to process a single file
         //private (string Error, NewCustomerProductResult NewItems) ProcessSingleFile(IFormFile file)
-            private (string Error, NewCustomerProductResult? NewItems) ProcessSingleFile(IFormFile file)
+        private (string Error, NewCustomerProductResult? NewItems) ProcessSingleFile(IFormFile file)
         {
             Stream? datFileStream = null;
             string? datFileName = null;

@@ -1,4 +1,8 @@
-﻿namespace CSO_MVC.CSHelpers
+﻿using DocumentFormat.OpenXml.Office2016.Excel;
+using System.Net.Http.Headers;
+using System.Text;
+
+namespace CSO_MVC.CSHelpers
 {
     public class CSHelper
     {
@@ -19,5 +23,49 @@
             return cleaned.Substring(0, 3) + " " + cleaned.Substring(3);
         }
 
+        /**
+         * Downloads a web file by its link.
+         * @param filetype The type of the file to download.
+         * filetype: 1: on premist sales data; 2: lcbo inventory
+         * @param f_year The year for the file. only used when filetype is "1".
+         * @param f_week The week for the file.
+         * @return A task that represents the asynchronous operation and returns the downloaded file as a byte array, or null if the operation fails.
+         */
+        public static async Task<byte[]?> DownloadWebFileByLink(int filetype, string f_year="", string f_week="")
+        {
+            try
+            {
+                string url = "";
+                if (filetype == 1)
+                {
+                    f_week = int.Parse(f_week).ToString("D2");
+
+                    url = "https://sod.lcbo.com/api/download/Option%207b%20and%20Licensee%20Lookup%20" + f_year.ToString() + "/allw" + f_week.ToString() + "7b.zip";
+                }
+                else if(filetype == 2) 
+                {
+                    url = "https://sod.lcbo.com/api/downloads/agent/1019/13/Edlyinventory1019FRI.zip";
+                }
+
+                using (var client = new HttpClient())
+                {
+                    string auth = Convert.ToBase64String(Encoding.ASCII.GetBytes("XTCSW:ONCS3"));
+                    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", auth);
+
+                    var response = await client.GetAsync(url);
+
+                    if (!response.IsSuccessStatusCode)
+                        return null;
+
+                    return await response.Content.ReadAsByteArrayAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log ex.Message here
+                Console.WriteLine(ex.Message);
+                return null;
+            }
+        }
     }
 }

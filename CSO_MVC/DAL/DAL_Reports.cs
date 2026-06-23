@@ -2,6 +2,9 @@
 using CSO_MVC.Models;
 using System;
 using System.Collections.Generic;
+using System.Data;
+using CSO_MVC.DAL;
+
 
 namespace CSO_MVC.DAL
 {
@@ -171,5 +174,88 @@ WHERE co.invoice_number = @invoiceNo
             var result = cmd.ExecuteScalar();
             return result == DBNull.Value ? 0 : Convert.ToDecimal(result);
         }
+
+        public DataTable Get_LCBOSalesDataByWeek(string start_yearWeek, string end_yearWeek)
+        {
+            try
+            {
+                string sqlCommand = "SELECT year_week, product_name, skua, sum(unit_sales) units, sum(cases_sold) cases," +
+                    "customer_name, c.licensee_number, billing_address_street address, billing_address_city city, billing_address_postalcode postal_code" +
+                    " FROM ssds_sales_on s, customers c" +
+                    " WHERE S.year_week BETWEEN @start_yearWeek AND @end_yearWeek" +
+                    " AND s.customer_id =c.customer_id" +
+                    " GROUP BY s.customer_id" +
+                    " ORDER BY product_name, c.customer_name";
+
+                Dictionary<string, string> parameters = new()
+                {
+                    { "start_yearWeek", start_yearWeek },
+                    { "end_yearWeek", end_yearWeek }
+                };
+                DataTable dt = _dbConnector.GetDataFromDatabase(false, sqlCommand, parameters);
+                return dt;
+            }
+            catch (Exception ex)
+            {
+
+                return null;
+            }
+        }
+        public DataTable Get_LCBOInventory()
+        {
+            try
+            { 
+                string sqlCommand = @"
+                                    SELECT 
+                                        ol.*, 
+                                        c.billing_address_street address, 
+                                        c.billing_address_city city, 
+                                        c.district_no dist,
+                                        c.area_no,
+                                        u.first_name
+                                    FROM on_lcbo_inventory ol
+                                    LEFT JOIN customers c 
+                                        ON ol.licensee_number = c.licensee_number
+                                        AND c.lkup_store_type_id = 25
+                                        AND c.deleted = 0
+                                    LEFT JOIN users_customers uc 
+                                        ON c.customer_id = uc.customer_id
+                                    LEFT JOIN users u 
+                                        ON uc.user_id = u.user_id
+     
+                                    WHERE ol.import_date = (
+                                        SELECT MAX(import_date)
+                                        FROM on_lcbo_inventory)
+    
+                                    order by licensee_number
+                                    ";
+
+                DataTable dt = _dbConnector.GetDataFromDatabase(false, sqlCommand);
+                return dt;
+            }
+            catch (Exception ex)
+            {
+
+                return null;
+            }
+        }
+
+        public DataTable Get_LCBO_Distribution_Products()
+        {
+            try
+            {
+                string sqlCommand = "Select * From on_distribution_products order by index";
+
+                DataTable dt = _dbConnector.GetDataFromDatabase(false, sqlCommand);
+                return dt;
+            }
+            catch (Exception ex)
+            {
+
+                return null;
+            }
+        }
+
+
     }
 }

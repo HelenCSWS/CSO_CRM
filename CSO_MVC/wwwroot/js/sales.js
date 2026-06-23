@@ -93,18 +93,20 @@
 
         var report_type = this.getAttribute("data-report-type");
 
-        alert(report_type);
-
-        return;
-
-
         if (selectedFiles.length === 0) return;
 
         const formData = new FormData();
-        // Append all selected files
-        selectedFiles.forEach((file, index) => {
-            formData.append("files", file);
-        });
+
+        if (report_type === "51") {
+            // Append all selected files
+            selectedFiles.forEach((file, index) => {
+
+                formData.append("files", file);
+            });
+        }
+        else if (report_type === "52") {
+            formData.append("file", selectedFiles[0]);                
+        }
 
         // prepare UI
         uploadResult.style.display = 'none';
@@ -114,8 +116,13 @@
         progressContainer.style.display = 'block';
         setBusy(true);
 
+        let controllerlink = '/Uploads/UploadONSales'; // 51
+
+        if (report_type == 52)
+            controllerlink = '/Uploads/UploadLDBOInventory'; // 52
+
         const xhr = new XMLHttpRequest();
-        xhr.open('POST', '/Uploads/UploadONSales', true);
+        xhr.open('POST',controllerlink , true);
         xhr.responseType = 'json';
 
         xhr.upload.onprogress = function (e) {
@@ -168,32 +175,33 @@
                     return;
                 }
 
-                // Display new customers/products if present
-                if (data.newItems) {
-                    console.log('newItems:', data.newItems);
-                    const newItems = data.newItems;
-                    const newItemsContainer = document.getElementById('new-items-container');
-                    const hasCustomers = newItems.newCustomers && newItems.newCustomers.length > 0;
+                if (report_type == 51) {
+                    // Display new customers/products if present
+                    if (data.newItems) {
+                        console.log('newItems:', data.newItems);
+                        const newItems = data.newItems;
+                        const newItemsContainer = document.getElementById('new-items-container');
+                        const hasCustomers = newItems.newCustomers && newItems.newCustomers.length > 0;
 
-                    console.log("hasCustomers", hasCustomers);
-                    const hasProducts = newItems.newProducts && newItems.newProducts.length > 0;
+                        console.log("hasCustomers", hasCustomers);
+                        const hasProducts = newItems.newProducts && newItems.newProducts.length > 0;
 
-                    if (hasCustomers || hasProducts) {
-                        // Render items using Razor on the server
-                        renderNewItems(newItems, newItemsContainer);
-                        console.log("has c and p");
+                        if (hasCustomers || hasProducts) {
+                            // Render items using Razor on the server
+                            renderNewItems(newItems, newItemsContainer);
+                            console.log("has c and p");
+                        } else {
+                            // Show "no items" message
+                            newItemsContainer.style.display = 'block';
+                            document.getElementById('no-items-message').style.display = 'block';
+                            document.getElementById('items-display').style.display = 'none';
+
+                            console.log("no new c and p");
+                        }
                     } else {
-                        // Show "no items" message
-                        newItemsContainer.style.display = 'block';
-                        document.getElementById('no-items-message').style.display = 'block';
-                        document.getElementById('items-display').style.display = 'none';
-
-                        console.log("no new c and p");
+                        console.log('No newItems in data:', data);
                     }
-                } else {
-                    console.log('No newItems in data:', data);
                 }
-
                 // Excel generation commented out on server; do not attempt to download
                 /*
                 // Trigger download if excelBase64 provided
@@ -244,7 +252,6 @@
 
             // reset selection so user can upload another file if desired
         };
-
         xhr.onerror = function () {
             progressContainer.style.display = 'none';
             setBusy(false);
@@ -252,52 +259,53 @@
             uploadResult.className = 'upload-result error';
             uploadResult.innerHTML = '<strong>Error:</strong> Network or server error during upload.';
         };
-
         xhr.send(formData);
     });
 
-    // Render new items (customers and products) in the container
-    window.renderNewItems = function (newItems, container) {
-        const newCustomersList = document.getElementById('new-customers-list');
-        const newProductsList = document.getElementById('new-products-list');
-        const noItemsMessage = document.getElementById('no-items-message');
-        const itemsDisplay = document.getElementById('items-display');
+  
+        // Render new items (customers and products) in the container
+        window.renderNewItems = function (newItems, container) {
+            const newCustomersList = document.getElementById('new-customers-list');
+            const newProductsList = document.getElementById('new-products-list');
+            const noItemsMessage = document.getElementById('no-items-message');
+            const itemsDisplay = document.getElementById('items-display');
 
-        // Clear previous content
-        newCustomersList.innerHTML = '';
-        newProductsList.innerHTML = '';
-        noItemsMessage.style.display = 'none';
-        itemsDisplay.style.display = 'none';
+            // Clear previous content
+            newCustomersList.innerHTML = '';
+            newProductsList.innerHTML = '';
+            noItemsMessage.style.display = 'none';
+            itemsDisplay.style.display = 'none';
 
-        container.style.display = 'block';
+            container.style.display = 'block';
 
-        // Populate customers list
-        if (newItems.newCustomers && newItems.newCustomers.length > 0) {
-            newItems.newCustomers.forEach(customer => {
-                const li = document.createElement('li');
-                li.textContent = customer;
-                li.style.marginBottom = '4px';
-                newCustomersList.appendChild(li);
-            });
-        }
+            // Populate customers list
+            if (newItems.newCustomers && newItems.newCustomers.length > 0) {
+                newItems.newCustomers.forEach(customer => {
+                    const li = document.createElement('li');
+                    li.textContent = customer;
+                    li.style.marginBottom = '4px';
+                    newCustomersList.appendChild(li);
+                });
+            }
 
-        // Populate products list
-        if (newItems.newProducts && newItems.newProducts.length > 0) {
-            newItems.newProducts.forEach(product => {
-                const li = document.createElement('li');
-                li.textContent = product;
-                li.style.marginBottom = '4px';
-                newProducts.appendChild(li);
-            });
-        }
+            // Populate products list
+            if (newItems.newProducts && newItems.newProducts.length > 0) {
+                newItems.newProducts.forEach(product => {
+                    const li = document.createElement('li');
+                    li.textContent = product;
+                    li.style.marginBottom = '4px';
+                    newProducts.appendChild(li);
+                });
+            }
 
-        // Show items display if there are any items
-        if ((newItems.newCustomers && newItems.newCustomers.length > 0) || 
-            (newItems.newProducts && newItems.newProducts.length > 0)) {
-            itemsDisplay.style.display = 'block';
-        } else {
-            noItemsMessage.style.display = 'block';
-        }
-    };
+            // Show items display if there are any items
+            if ((newItems.newCustomers && newItems.newCustomers.length > 0) ||
+                (newItems.newProducts && newItems.newProducts.length > 0)) {
+                itemsDisplay.style.display = 'block';
+            } else {
+                noItemsMessage.style.display = 'block';
+            }
+        };
+  
 });
 

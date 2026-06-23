@@ -130,21 +130,8 @@ namespace CSO_MVC.Controllers
         public IActionResult GetLCBOSalesByWeek(string start_yearweek, string end_yearweek)
         {
 
-            DAL_Sales dalOnSales = new DAL_Sales();
-
-            DataTable dt = dalOnSales.Get_LCBOSalesDataByWeek(start_yearweek, end_yearweek);
-
-            //foreach (DataRow salesRow in dt.Rows)
-            //{
-            //    // Read by column name
-            //    string name = salesRow["EmployeeName"].ToString();
-
-            //    // Read with strongly-typed Field extension
-            //    int age = salesRow.Field<int>("Age");
-
-            //    // Perform business logic here...
-            //}
-
+            DAL_Reports dalOnSales = new DAL_Reports();
+            DataTable dt = dalOnSales.Get_LCBOSalesDataByWeek(start_yearweek, end_yearweek);           
             using (var workbook = new XLWorkbook())
             {
                 var worksheet = workbook.Worksheets.Add("LCBO Sales Data");
@@ -224,6 +211,124 @@ namespace CSO_MVC.Controllers
                 {
                     workbook.SaveAs(stream);
                     return File(stream.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "LCBO_Sales.xlsx");
+                }
+            }
+
+        }
+
+        [HttpPost]
+        public IActionResult GetLCBOInventory()
+        {
+
+            DAL_Reports dalOnReports = new DAL_Reports();
+
+            DataTable dtData = dalOnReports.Get_LCBOInventory();
+
+            DataTable dtInventory = dalOnReports.Get_LCBO_Distribution_Products();
+
+            using (var workbook = new XLWorkbook())
+            {
+                var worksheet = workbook.Worksheets.Add("LCBO Products Distribution");
+
+                int row = 1;
+
+                worksheet.Cell(row, 1).Value = "ONTARIO PRODUCT DISTRIBUTION ";
+
+                worksheet.Row(1).Height = 20;
+                worksheet.Row(1).Style.Font.Bold = true;
+
+                row = 1;
+
+                int col = 7;
+
+                foreach (DataRow dr in dtInventory.Rows)
+                {
+
+                    var cell = worksheet.Cell(row, col);
+                    cell.Value = dr["product_name"].ToString();
+
+                    // Rotate text vertically
+                    cell.Style.Alignment.TextRotation = 90;
+
+                    col++;
+                }
+
+                // sub header
+                row = 2;
+
+                var headers = new string[] { "Store", "Dist", "Class", "Address", "City", "Sales Rep"};
+                int i = 0;
+                for (i = 0; i < headers.Length; i++) worksheet.Cell(row, i + 1).Value = headers[i];
+
+                // Apply filter to header row
+                worksheet.Range(row, 1, row, headers.Length).SetAutoFilter();
+
+                //products sku
+                col = 7;
+                foreach (DataRow dr in dtInventory.Rows)
+                {
+                    var cell = worksheet.Cell(row, col);
+                    cell.Value = dr["sku"].ToString();
+
+                    // Rotate text vertically
+                    cell.Style.Alignment.TextRotation = 90;
+
+                    col++;
+                }
+                worksheet.Row(row).Style.Font.Bold = true;
+
+                row++;
+
+                string currentSKU = "";
+                string displaySKU = "";
+                string currentStore = "";
+
+                string lastStore = "";
+
+
+                foreach (DataRow dtRow in dtData.Rows)
+                {
+                    currentStore = dtRow["licensee_number"]?.ToString() ?? string.Empty; //salesRow["skua"].ToString();
+                    currentSKU = dtRow["sku"]?.ToString() ?? string.Empty; //salesRow["skua"].ToString();
+                    if (currentStore != lastStore)
+                    {
+                        worksheet.Cell(row, 1).Value = dtRow["licensee_number"].ToString();
+                        worksheet.Cell(row, 2).Value = dtRow["dist"].ToString();
+                        worksheet.Cell(row, 3).Value = dtRow["class"].ToString();
+                        worksheet.Cell(row, 4).Value = dtRow["address"].ToString();
+                        worksheet.Cell(row, 5).Value = dtRow["city"].ToString();
+                        worksheet.Cell(row, 6).Value = dtRow["first_name"].ToString();
+
+                        lastStore = currentStore;
+                    }
+                    else
+                    {
+                        
+                        foreach (DataRow dr in dtInventory.Rows)
+                        {
+                            displaySKU = dr["sku"]?.ToString() ?? string.Empty; //salesRow["skua"].ToString();
+                            if (currentSKU == displaySKU)
+                            {
+                                int colIndex = 7 + dtInventory.Rows.IndexOf(dr);
+                                worksheet.Cell(row, colIndex).Value = dtRow["listing_status"].ToString()+dtRow["bottle_on_hand"].ToString();
+                            }
+                        }
+                    }
+                }
+
+                worksheet.Columns().AdjustToContents();
+                worksheet.Row(1).Height = 125; // big title 
+                //worksheet.Row(2).Style.Font.Bold = true;
+
+                //worksheet.Range("A2:I2").Style.Fill.BackgroundColor = XLColor.FromHtml("#2F5597");
+                //worksheet.Row(2).Style.Font.FontColor = XLColor.White;
+
+                //worksheet.Row(2).Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+
+                using (var stream = new MemoryStream())
+                {
+                    workbook.SaveAs(stream);
+                    return File(stream.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "ON Product Distribution.xlsx");
                 }
             }
 
