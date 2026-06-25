@@ -1,0 +1,22 @@
+﻿@{
+    ViewData["Title"] = "On Sales";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@model dynamic
+
+<link rel="stylesheet" href="~/css/sales.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/onsales.css" asp-append-version="true" />
+
+
+<div class="download-container"> 
+    <div>The lastest LCBO Products Distribution import date:<span id="sp_importdate"><b> @ViewBag.ImportDate</b></span></div>
+    <a href="#" id="btn_lcbo_products_distribution">Download the lastest report.</a>
+     @* <button type="button" id="btn_lcbo_products_distribution" class="btn btn-secondary btn-lcbo-dist-download">Download current report</button> *@
+</div>
+
+
+
+@section Scripts {
+    <script src="~/js/onsales.js"></script>
+}

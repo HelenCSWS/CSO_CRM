@@ -4,14 +4,15 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using CSO_MVC.DAL;
-
+using Microsoft.Extensions.Logging;
 
 namespace CSO_MVC.DAL
 {
+   
     public class DAL_Reports
     {
         private readonly DBConnector _dbConnector = new DBConnector();
-
+        private readonly ILogger<DAL_Reports> _logger;
         public List<CSWSEstate> GetCSWSProductBrand()
         {
             var result = new List<CSWSEstate>();
@@ -211,8 +212,9 @@ WHERE co.invoice_number = @invoiceNo
                                         c.billing_address_street address, 
                                         c.billing_address_city city, 
                                         c.district_no dist,
-                                        c.area_no,
-                                        u.first_name
+                                        c.class,
+                                        u.first_name,
+                                        u.user_color
                                     FROM on_lcbo_inventory ol
                                     LEFT JOIN customers c 
                                         ON ol.licensee_number = c.licensee_number
@@ -226,8 +228,8 @@ WHERE co.invoice_number = @invoiceNo
                                     WHERE ol.import_date = (
                                         SELECT MAX(import_date)
                                         FROM on_lcbo_inventory)
-    
-                                    order by licensee_number
+      -- and ol.licensee_number =101  -- for test only
+                                    order by  CAST(ol.licensee_number AS UNSIGNED), sku
                                     ";
 
                 DataTable dt = _dbConnector.GetDataFromDatabase(false, sqlCommand);
@@ -242,17 +244,40 @@ WHERE co.invoice_number = @invoiceNo
 
         public DataTable Get_LCBO_Distribution_Products()
         {
+            const string sql = "SELECT * FROM on_distribution_products ORDER BY display_index";
+
             try
             {
-                string sqlCommand = "Select * From on_distribution_products order by index";
+                return _dbConnector.GetDataFromDatabase(false, sql);
+            }
+            catch (Exception ex)
+            {
+                // Log the exception (example)
+                _logger.LogError(ex, "Error retrieving LCBO distribution products.");
+
+                throw; // rethrow instead of returning null
+            }
+        }
+
+
+        public DateTime Get_Lastest_LCBO_Distribution_Date()
+        {
+            try
+            {
+                string sqlCommand = "SELECT MAX(import_date) import_date FROM on_lcbo_inventory";
 
                 DataTable dt = _dbConnector.GetDataFromDatabase(false, sqlCommand);
-                return dt;
+
+                DateTime importDate = dt.Rows.Count > 0 && dt.Rows[0]["import_date"] != DBNull.Value
+                    ? DateTime.Parse(dt.Rows[0]["import_date"].ToString())
+                    : DateTime.Parse("2026-01-01");
+
+                return importDate;
             }
             catch (Exception ex)
             {
 
-                return null;
+                return DateTime.Parse("2026-01-01"); ;
             }
         }
 

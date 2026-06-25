@@ -1,7 +1,9 @@
 using ClosedXML.Excel;
 using CSO_MVC.BAL;
 using CSO_MVC.BAL_EXCEL;
+using CSO_MVC.CSHelpers;
 using CSO_MVC.DAL;
+using DocumentFormat.OpenXml.Office2010.PowerPoint;
 using DocumentFormat.OpenXml.Spreadsheet;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -37,6 +39,18 @@ namespace CSO_MVC.Controllers
         {
             return View();
         }
+
+        public IActionResult LCBOProductsDistribution()
+        {
+            DAL_Reports dalReports = new DAL_Reports();
+     
+            DateTime lastDate = dalReports.Get_Lastest_LCBO_Distribution_Date();
+            ViewBag.ImportDate = lastDate.ToString("yyyy-MM-dd");
+
+
+            return View();
+        }
+
         // Returns JSON array of years (or months if year provided) for a province
         [HttpGet]
         public IActionResult GetMarketSalePeriod(int provinceId, int? year)
@@ -222,26 +236,52 @@ namespace CSO_MVC.Controllers
 
             DAL_Reports dalOnReports = new DAL_Reports();
 
-            DataTable dtData = dalOnReports.Get_LCBOInventory();
+            DataTable dtInventory = dalOnReports.Get_LCBOInventory();
 
-            DataTable dtInventory = dalOnReports.Get_LCBO_Distribution_Products();
+            if (dtInventory.Rows.Count == 0)
+            {
+                return Json(new { success = false, message = "No inventory data found." });
+            }
+
+            DataTable dtDisplayProducts = dalOnReports.Get_LCBO_Distribution_Products();
+
+          
 
             using (var workbook = new XLWorkbook())
             {
                 var worksheet = workbook.Worksheets.Add("LCBO Products Distribution");
 
-                int row = 1;
+                worksheet.Style.Font.FontName = "Aptos Narrow";  // font for whole sheet
+                worksheet.Style.Font.FontSize = 9;
+             
+
+                // entire sheet Center align horizontally and vertically in row 1
+                worksheet.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                worksheet.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+                worksheet.ShowGridLines = false;
+
+                int endCol = 7 + dtDisplayProducts.Rows.Count - 1;
+
+
+                int row = 2;
 
                 worksheet.Cell(row, 1).Value = "ONTARIO PRODUCT DISTRIBUTION ";
+                worksheet.Cell(row, 1).Style.Font.FontSize = 24;
+                worksheet.Range(row, 1, row, 6).Merge();
 
-                worksheet.Row(1).Height = 20;
-                worksheet.Row(1).Style.Font.Bold = true;
+                worksheet.Row(2).Height = 130;
+               // worksheet.Row(2).Style.Font.Bold = true;
 
-                row = 1;
+                worksheet.Range(row, 7, row, endCol).Style.Font.Bold = true;
+
+
+
+                row = 2;
 
                 int col = 7;
 
-                foreach (DataRow dr in dtInventory.Rows)
+                // display products on for header
+                foreach (DataRow dr in dtDisplayProducts.Rows)
                 {
 
                     var cell = worksheet.Cell(row, col);
@@ -249,75 +289,155 @@ namespace CSO_MVC.Controllers
 
                     // Rotate text vertically
                     cell.Style.Alignment.TextRotation = 90;
-
+                    
                     col++;
                 }
+                worksheet.Range(row, 7, row, endCol).Style.Font.Bold = true;
 
                 // sub header
-                row = 2;
+                row = 3;
+
+                worksheet.Row(3).Height=50;
+                worksheet.Row(3).Style.Font.Bold = true;
+                worksheet.Row(3).Style.Font.FontSize = 10;
+                worksheet.Range(row, 1, row, 6).Style.Fill.BackgroundColor = XLColor.FromHtml("#A6C9EC");
 
                 var headers = new string[] { "Store", "Dist", "Class", "Address", "City", "Sales Rep"};
                 int i = 0;
+                
+                
                 for (i = 0; i < headers.Length; i++) worksheet.Cell(row, i + 1).Value = headers[i];
 
                 // Apply filter to header row
-                worksheet.Range(row, 1, row, headers.Length).SetAutoFilter();
+                worksheet.Range(row, 1, row, endCol).SetAutoFilter();
+
 
                 //products sku
                 col = 7;
-                foreach (DataRow dr in dtInventory.Rows)
+                foreach (DataRow dr in dtDisplayProducts.Rows)
                 {
                     var cell = worksheet.Cell(row, col);
-                    cell.Value = dr["sku"].ToString();
+                    //cell.Value = dr["sku"].ToString();
+
+                   // cell.Value = "'" + dr["sku"].ToString();
+                    if (long.TryParse(dr["sku"].ToString(), out long skuNumber))
+                    {
+                        cell.Value = skuNumber;
+                    }
+                    else
+                    {
+                        // Fallback to string if it contains letters
+                        cell.Value = dr["sku"].ToString();
+                    }
+                    
+
+                    // Ensure Excel treats it as text
+                    cell.Style.NumberFormat.Format = "@";
 
                     // Rotate text vertically
                     cell.Style.Alignment.TextRotation = 90;
 
+                  
+
+
                     col++;
                 }
-                worksheet.Row(row).Style.Font.Bold = true;
+                
 
-                row++;
-
+                // Distribution Details
                 string currentSKU = "";
                 string displaySKU = "";
                 string currentStore = "";
 
                 string lastStore = "";
+                
 
-
-                foreach (DataRow dtRow in dtData.Rows)
+                foreach (DataRow dtRow in dtInventory.Rows)
                 {
+                   
                     currentStore = dtRow["licensee_number"]?.ToString() ?? string.Empty; //salesRow["skua"].ToString();
                     currentSKU = dtRow["sku"]?.ToString() ?? string.Empty; //salesRow["skua"].ToString();
                     if (currentStore != lastStore)
                     {
-                        worksheet.Cell(row, 1).Value = dtRow["licensee_number"].ToString();
-                        worksheet.Cell(row, 2).Value = dtRow["dist"].ToString();
+                        row++;
+
+                        worksheet.Row(row).Height = 24;
+
+                        if (long.TryParse(dtRow["licensee_number"].ToString(), out long lic_number))
+                        {   
+                            worksheet.Cell(row, 1).Value = lic_number;
+                        }
+                        else
+                        {
+                            // Fallback to string if it contains letters
+                            worksheet.Cell(row, 1).Value = dtRow["licensee_number"].ToString();
+                        }
+
+                        if (long.TryParse(dtRow["dist"].ToString(), out long dist))
+                        {
+                            worksheet.Cell(row, 2).Value = dist;
+                        }
+                        else
+                        {
+                            // Fallback to string if it contains letters
+                            worksheet.Cell(row, 2).Value = dtRow["dist"].ToString();
+                        }
+
+                       
                         worksheet.Cell(row, 3).Value = dtRow["class"].ToString();
                         worksheet.Cell(row, 4).Value = dtRow["address"].ToString();
                         worksheet.Cell(row, 5).Value = dtRow["city"].ToString();
                         worksheet.Cell(row, 6).Value = dtRow["first_name"].ToString();
 
+                        string usercolor = dtRow["user_color"].ToString();
+                        if (usercolor != null && usercolor != "")
+                        {
+                             usercolor = "#" + usercolor;
+
+                            worksheet.Cell(row, 6).Style.Fill.BackgroundColor = XLColor.FromHtml(usercolor);
+                        }
+                        worksheet.Range(row, 7, row, endCol).Value = "-";// prefill with dash if no data for the skus for current store
+
                         lastStore = currentStore;
                     }
-                    else
+
+
+                    int colIndex = 7;
+                    foreach (DataRow titleProduct in dtDisplayProducts.Rows)
                     {
                         
-                        foreach (DataRow dr in dtInventory.Rows)
+
+                        displaySKU = titleProduct["sku"]?.ToString() ?? string.Empty; //salesRow["skua"].ToString();
+                        if (currentSKU == displaySKU)
                         {
-                            displaySKU = dr["sku"]?.ToString() ?? string.Empty; //salesRow["skua"].ToString();
-                            if (currentSKU == displaySKU)
+                            colIndex = 7 + dtDisplayProducts.Rows.IndexOf(titleProduct);
+
+                            string units = dtRow["listing_status"].ToString() + ' ' + dtRow["bottle_on_hand"].ToString();
+                            if (dtRow["listing_status"].ToString() == "F") // green color
                             {
-                                int colIndex = 7 + dtInventory.Rows.IndexOf(dr);
-                                worksheet.Cell(row, colIndex).Value = dtRow["listing_status"].ToString()+dtRow["bottle_on_hand"].ToString();
+                                worksheet.Cell(row, colIndex).Style.Fill.BackgroundColor = XLColor.FromHtml("#C6EFCE");
                             }
+                            
+                            worksheet.Cell(row, colIndex).Value = dtRow["listing_status"].ToString() + ' ' + dtRow["bottle_on_hand"].ToString();
+                            break;
                         }
+                        colIndex++;
                     }
+                    
+
+
                 }
 
                 worksheet.Columns().AdjustToContents();
-                worksheet.Row(1).Height = 125; // big title 
+
+
+
+                var usedRange = worksheet.RangeUsed();
+
+                usedRange.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                usedRange.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+
+
                 //worksheet.Row(2).Style.Font.Bold = true;
 
                 //worksheet.Range("A2:I2").Style.Fill.BackgroundColor = XLColor.FromHtml("#2F5597");
@@ -328,7 +448,7 @@ namespace CSO_MVC.Controllers
                 using (var stream = new MemoryStream())
                 {
                     workbook.SaveAs(stream);
-                    return File(stream.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "ON Product Distribution.xlsx");
+                    return File(stream.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "ON Product Distribution server.xlsx");
                 }
             }
 

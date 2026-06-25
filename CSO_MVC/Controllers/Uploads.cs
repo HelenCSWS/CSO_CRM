@@ -1,4 +1,6 @@
 using ClosedXML.Excel;
+using CSO_MVC.BAL;
+using CSO_MVC.CSHelpers;
 using CSO_MVC.DAL;
 using CSO_MVC.Models;
 using Microsoft.AspNetCore.Http.Features;
@@ -12,7 +14,6 @@ using System.Linq;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
-using CSO_MVC.CSHelpers;
 
 
 
@@ -38,46 +39,18 @@ namespace CSO_MVC.Controllers
 
         public IActionResult LCBOInventory()
         {
+            DAL_Reports dalReports = new DAL_Reports();
+            //string lastDate = dalReports.Get_Lastest_LCBO_Distribution_Date();
+            //ViewBag.ImportDate = dalReports.Get_Lastest_LCBO_Distribution_Date();
+
+            DateTime lastDate = dalReports.Get_Lastest_LCBO_Distribution_Date();
+            ViewBag.ImportDate = lastDate.ToString("yyyy-MM-dd");
+
+
             return View();
         }
 
-        [HttpPost]
-        public async Task<byte[]?> DownloadLcboFile_org()
-        {
-            try
-            {
-                string f_year = Request.Form["lcbo_fiscal_year"].ToString() ?? string.Empty;
-                string f_week = Request.Form["lcbo_fiscal_week"].ToString() ?? string.Empty;
-
-                f_week = int.Parse(f_week).ToString("D2");
-                
-
-                // URL with space encoded to %20 to avoid breakages
-                //  string url = @"https://sod.lcbo.com/api/download/Option%207b%20and%20Licensee%20Lookup%202025/allw027b.zip";
-
-
-                string url = "https://sod.lcbo.com/api/download/Option%207b%20and%20Licensee%20Lookup%20" + f_year.ToString() + "/allw" + f_week.ToString()+"7b.zip";
-
-                using (var client = new HttpClient())
-                {
-                    string auth = Convert.ToBase64String(Encoding.ASCII.GetBytes("XTCSW:ONCS3"));
-                    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", auth);
-
-                    var response = await client.GetAsync(url);
-
-                    if (!response.IsSuccessStatusCode)
-                        return null;
-
-                    return await response.Content.ReadAsByteArrayAsync();
-                }
-            }
-            catch (Exception ex)
-            {
-                // Log ex.Message here
-                Console.WriteLine(ex.Message);
-                return null;
-            }
-        }
+     
 
         public async Task<byte[]?> DownloadLcboFile()
         {
@@ -381,10 +354,10 @@ namespace CSO_MVC.Controllers
 
                 // Parse the .dat file
                 var parsedRows = new List<LCBOInventoryData>();
-
+                string importDate = "";
                 using (var reader = new StreamReader(datFileStream))
                 {
-                    string importDate = "";
+                   
                     string? line;
                     while ((line = reader.ReadLine()) != null)
                     {
@@ -400,15 +373,17 @@ namespace CSO_MVC.Controllers
                             }
                             LCBOInventoryData record = new LCBOInventoryData
                             {
-                                import_date = line.Substring(0, 8),
-                                sku = line.Substring(8, 7),
+                                import_date = importDate,
+                                sku = line.Substring(8, 7).TrimStart('0'),
                                 product_name = line.Substring(15, 17).Trim(),
-                                licensee_number = line.Substring(32, 4),
+                                licensee_number = line.Substring(32, 4).TrimStart('0'),
                                 listing_status = line.Substring(36, 1).Trim(),
                                 qty_on_hand = int.Parse(line.Substring(37, 10))
                             };
 
                             parsedRows.Add(record);
+
+                            
                         }
                         catch
                         {
@@ -433,7 +408,7 @@ namespace CSO_MVC.Controllers
                     if (parsedRows.Count > 0)
                     {
                         DAL_Sales dal = new DAL_Sales();
-                       // dal.clearLDBOInventory(importDate); // clear temp table before inserting new data
+                        dal.clearLDBOInventory(importDate); // clear temp table before inserting new data
                                                
                         dal.BulkInsertLCBOInventory(parsedRows);
                     }
@@ -444,7 +419,19 @@ namespace CSO_MVC.Controllers
                          return BadRequest("Please upload a correct .dat file.");
                     }
                 }
-                return Ok(file);
+
+
+                DateTime lastDate = DateTime.ParseExact(importDate, "yyyyMMdd", null);
+
+                string formattedDate = lastDate.ToString("yyyy-MM-dd");
+
+                return Json(new
+                {
+                    success = true,
+                    import_date = formattedDate
+                });
+
+
             } catch { Exception ex; }
             {
                 return BadRequest("Error occurred while processing the file.");

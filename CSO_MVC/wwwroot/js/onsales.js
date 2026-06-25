@@ -131,7 +131,7 @@ function isNumeric(value) {
 
 $("#btn_get_lcbo_sales").on("click", function (e) {
 
-    alert("you click me out of box!");
+ 
     let startweek = $("#start_week").val();
     let endweek = $("#end_week").val();
 
@@ -154,8 +154,7 @@ $("#btn_get_lcbo_sales").on("click", function (e) {
     let startDate = $("#start_year").val() + startweek;
     let endDate = $("#end_year").val() + endweek;
 
-    console.log("startDate: " + startDate);
-    console.log("endDate: " + endDate);
+ 
     if (endDate <= startDate) {
         alert("Your End date is smaller than Start date.");
         return;
@@ -247,4 +246,38 @@ $("#btn_get_lcbo_sales").on("click", function (e) {
     //         }
     //     }
     // });
+});
+
+
+
+$("#btn_lcbo_products_distribution").on("click", function (e) {
+    
+    e.preventDefault();
+
+    $.ajax({
+        url: '/Reports/GetLCBOInventory',
+        type: 'POST',
+        xhrFields: {
+            responseType: 'blob' // Required for file download
+        },
+        success: function (data) {
+            console.log("data sucessed");
+            const blob = new Blob([data], {
+                type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            });
+
+            const url = window.URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Ontario Product Distribution.xlsx'; // ✅ fixed quotes
+            document.body.appendChild(a);
+            a.click();
+
+            window.URL.revokeObjectURL(url); // cleanup
+        },
+        error: function (err) {
+            console.error('Download failed', err);
+        }
+    });
 });

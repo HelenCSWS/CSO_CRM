@@ -6,7 +6,7 @@ namespace CSO_MVC.CSHelpers
 {
     public class CSHelper
     {
-
+       
         public static string FormatPostalCode(string input)
         {
             if (string.IsNullOrEmpty(input))

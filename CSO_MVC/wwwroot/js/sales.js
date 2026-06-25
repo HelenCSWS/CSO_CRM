@@ -202,35 +202,14 @@
                         console.log('No newItems in data:', data);
                     }
                 }
-                // Excel generation commented out on server; do not attempt to download
-                /*
-                // Trigger download if excelBase64 provided
-                if (data.excelBase64) {
-                    try {
-                        const byteCharacters = atob(data.excelBase64);
-                        const byteNumbers = new Array(byteCharacters.length);
-                        for (let i = 0; i < byteCharacters.length; i++) {
-                            byteNumbers[i] = byteCharacters.charCodeAt(i);
-                        }
-                        const byteArray = new Uint8Array(byteNumbers);
-                        const blob = new Blob([byteArray], { type: data.excelContentType || 'application/octet-stream' });
-                        const url = window.URL.createObjectURL(blob);
-                        const a = document.createElement('a');
-                        a.href = url;
-                        a.download = data.excelFileName || 'SalesData.xlsx';
-                        document.body.appendChild(a);
-                        a.click();
-                        a.remove();
-                        window.URL.revokeObjectURL(url);
-                    } catch (ex) {
-                        console.error('Download error', ex);
-                    }
-                }
-                */
-
+               
                 uploadResult.style.display = 'block';
                 uploadResult.className = 'upload-result success';
                 uploadResult.innerHTML = '<strong>Upload processed.</strong>';
+
+                console.log(data);
+                console.log("data:", data["import_date"]);
+                $("#sp_importdate").text(data["import_date"]);
 
                 // Hide upload controls on success
                 try {
