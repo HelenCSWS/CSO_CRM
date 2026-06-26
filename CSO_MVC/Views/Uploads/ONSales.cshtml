@@ -6,9 +6,39 @@
 @model dynamic
 
 <link rel="stylesheet" href="~/css/sales.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/onsales.css" asp-append-version="true" />
 
+<div class="page-container">
+    <div class="option-import-type">
+    <input type="radio" id="optImportDirect" name="import_type" value="1" checked>
+    <label for="optImprotType">Select fical date and import from LCBO site directly</label><br>
+    </div>
+    <div id="form_holder" class="download-holder"></div>
 
-<div class="upload-container">
+    @using (Html.BeginForm("DownloadLCBOSalesFromWeb", "Uploads", FormMethod.Post, new { id = "frmLCBOFiscal" }))
+    {
+        <div class="fiscal_info">
+            <select id="lcbo_fiscal_year" name="lcbo_fiscal_year">
+                <option select value="2025">2025</option>
+                <option value="2026">2026</option>
+            </select>
+
+            <input id="lcbo_fiscal_week" name="lcbo_fiscal_week" value="1" type="number" placeholder="Fiscal Week" />
+
+            <button type="button" id="import_lcbo_sales" class="btn-import-dirct btn-submit">Import LCBO Sales</button>
+
+        </div>
+
+       
+
+    }
+
+    <div class="option-import-type">
+
+    <input type="radio" id="optImportUpload" name="import_type" value="2">
+    <label for="optImprotType">Upload files to import</label><br>
+    </div>
+<div class="upload-container upload-on-sales">
     <h2>Upload Sale Documents</h2>
 
     <!-- Drag and Drop Zone -->
@@ -55,7 +85,8 @@
         </div>
     </div>
 </div>
-
+</div>
 @section Scripts {
     <script src="~/js/sales.js"></script>
+    <script src="~/js/onsales.js"></script>
 }

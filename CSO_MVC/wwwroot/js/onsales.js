@@ -3,6 +3,8 @@
         
     $("#import_lcbo_sales").on("click", function (e) {
 
+        if(!isValidImportForm()) return;
+
         $('body').css('cursor', 'wait');
         e.preventDefault(); // Prevents default form behavior
 
@@ -20,9 +22,7 @@
 
                 $("#form_holder").show();
                 $("#form_message").hide();
-            //    $("#form_holder *").prop("disabled", false);
-                
-                // Check if response contains newItems and that it's an array
+          
                 if (data && data.newItems) {
 
                   //  alert("Data processed successfully!");
@@ -56,7 +56,7 @@
 
                 } else {
                     // Catches instances where response layout isn't what we expect
-                    alert("Processing failed or returned unexpected data format.");
+                  //  alert("Processing failed or returned unexpected data format.");
                     $('body').css('cursor', 'default');
                     $("#form_holder").show();
                     $("#form_message").hide();
@@ -123,9 +123,30 @@
 
 });
 
+function isValidImportForm() {
+    if (!isNumeric($("#lcbo_fiscal_week").value)) {
+        alert("Must be a number for fical week.")
+        return false;
+    }
+    else if (!isNumeric($("#lcbo_fiscal_week").value > 53))
+    {
+        alert("Wrong LCBO fical week.")
+        return false;
+    }
+
+    return true;
+}
 
 function isNumeric(value) {
-    return !isNaN(value) && value !== null && value !== "";
+    if (!isNaN(value) && value !== null && value !== "") {
+        return false;
+    }
+    else {
+        if (value < 0) {
+            return false;
+        }
+    }
+
 }
 
 
@@ -281,3 +302,27 @@ $("#btn_lcbo_products_distribution").on("click", function (e) {
         }
     });
 });
+
+
+
+$('input[name="import_type"]').on('change', function () {
+    if ($(this).is(':checked')) {
+        console.log(this.value + ' is selected');
+
+        console.log($('input[name="import_type"]:checked').val())
+
+        let importType = this.value;
+
+        if (importType == 2)// upload files
+        {
+            $(".upload-container").show();
+            $('.fiscal_info *').prop('disabled', true);
+        }
+        else {
+            $(".upload-container").hide();
+            $('.fiscal_info *').prop('disabled', false);
+        }
+    }
+
+});
+

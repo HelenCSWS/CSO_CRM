@@ -9,6 +9,8 @@
 <div class="LCBO-sales">
        
     <div class="lcbo-date-selection fiscal-start">
+
+        <div class="select-lcbo-period">Select the preiod from LCBO calendar:</div>
         
         <label id="label" for="start_year">Fiscal date start: </label>
 
@@ -17,7 +19,8 @@
             <option select value="2025">2025</option>
             <option value="2026">2026</option>
         </select>
-        <input id="start_week" name="start_week" value="1" type="number" placeholder="Fiscal Week" />
+        <input id="start_week" name="start_week" class="ficai-week" value="1" min="1" max="53" step="1" type="number" placeholder="Fiscal Week" onkeydown="return blockInvalid(event)" />
+        
     </div>
 
 <div class="lcbo-date-selection fiscal-end">
@@ -27,7 +30,7 @@
         <option select value="2025">2025</option>
         <option value="2026">2026</option>
     </select>
-        <input id="end_week" name="end_week" value="1" type="number" placeholder="Fiscal Week" />
+        <input id="end_week" class="ficai-week" name="end_week" value="1" min="1" max="53" step="1" type="number" placeholder="Fiscal Week" />
 </div>
 </div>
 
@@ -40,7 +43,7 @@
     </ul>
 </div>
 
-<button type="button" class="btn btn-light btn-lcbo-sales"  id="btn_get_lcbo_sales">Submit</button>
+<button type="button" class="btn-submit" id="btn_get_lcbo_sales">Submit</button>
 
 @section Scripts {
     <script src="~/js/onsales.js"></script>
