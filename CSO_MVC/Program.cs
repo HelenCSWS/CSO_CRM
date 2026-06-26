@@ -28,18 +28,23 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 app.UseAuthorization();
+
 app.MapStaticAssets();
+app.UseStaticFiles(); // Serves default wwwroot assets
 
+// Ensure the external Resources directory exists before mounting the PhysicalFileProvider
+string resourcesPath = Path.Combine(builder.Environment.ContentRootPath, "Resources");
+if (!Directory.Exists(resourcesPath))
+{
+    Directory.CreateDirectory(resourcesPath);
+}
 
-app.UseStaticFiles(); // already exists
-
+// Serve files from the dynamically managed Resources directory
 app.UseStaticFiles(new StaticFileOptions
 {
-    FileProvider = new PhysicalFileProvider(
-        Path.Combine(builder.Environment.ContentRootPath, "Resources")),
+    FileProvider = new PhysicalFileProvider(resourcesPath),
     RequestPath = "/Resources"
 });
-
 
 app.MapControllerRoute(
     name: "default",
