@@ -357,7 +357,7 @@ namespace CSO_MVC.Controllers
                 string importDate = "";
                 using (var reader = new StreamReader(datFileStream))
                 {
-                   
+
                     string? line;
                     while ((line = reader.ReadLine()) != null)
                     {
@@ -383,7 +383,7 @@ namespace CSO_MVC.Controllers
 
                             parsedRows.Add(record);
 
-                            
+
                         }
                         catch
                         {
@@ -409,14 +409,14 @@ namespace CSO_MVC.Controllers
                     {
                         DAL_Sales dal = new DAL_Sales();
                         dal.clearLDBOInventory(importDate); // clear temp table before inserting new data
-                                               
+
                         dal.BulkInsertLCBOInventory(parsedRows);
                     }
 
                     else
                     {
                         // No valid parsed rows
-                         return BadRequest("Please upload a correct .dat file.");
+                        return BadRequest("Please upload a correct .dat file.");
                     }
                 }
 
@@ -432,10 +432,14 @@ namespace CSO_MVC.Controllers
                 });
 
 
-            } catch { Exception ex; }
+            }
+            catch (Exception ex)
             {
-                return BadRequest("Error occurred while processing the file.");
-
+                return BadRequest("Error processing the file: " + ex.Message);
+            }
+            finally
+            {
+                datFileStream?.Dispose();
             }
         }
 

@@ -39,6 +39,13 @@ if (!Directory.Exists(resourcesPath))
     Directory.CreateDirectory(resourcesPath);
 }
 
+// display error messages in development environment
+if (app.Environment.IsDevelopment())
+{
+    app.UseDeveloperExceptionPage();
+}
+
+
 // Serve files from the dynamically managed Resources directory
 app.UseStaticFiles(new StaticFileOptions
 {
