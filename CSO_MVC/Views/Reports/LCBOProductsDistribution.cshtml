@@ -1,5 +1,5 @@
 ﻿@{
-    ViewData["Title"] = "On Sales";
+    ViewData["Title"] = "ON LCBO Products Distribution";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
@@ -10,7 +10,7 @@
 
 
 <div class="download-container"> 
-    <div>The lastest LCBO Products Distribution import date:<span id="sp_importdate"><b> @ViewBag.ImportDate</b></span></div>
+    <div>The lastest LCBO Products Distribution import date:<span id="sp_importdate">@ViewBag.ImportDate</span></div>
     <a href="#" id="btn_lcbo_products_distribution">Download the lastest report.</a>
      @* <button type="button" id="btn_lcbo_products_distribution" class="btn btn-secondary btn-lcbo-dist-download">Download current report</button> *@
 </div>

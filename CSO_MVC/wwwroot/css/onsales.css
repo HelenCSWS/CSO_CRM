@@ -48,3 +48,8 @@
   font-size: 20px;
   margin-bottom: 20px;
 }
+
+#sp_importdate {
+    font-weight: 600;
+    padding-left:8px;
+}

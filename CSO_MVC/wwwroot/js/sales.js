@@ -105,7 +105,8 @@
             });
         }
         else if (report_type === "52") {
-            formData.append("file", selectedFiles[0]);                
+            formData.append("file", selectedFiles[0]);      
+            $("#btn_lcbo_products_distribution").hide();
         }
 
         // prepare UI
@@ -229,6 +230,7 @@
                 uploadResult.innerHTML = `<strong>Error:</strong> ${message}`;
             }
 
+            $("#btn_lcbo_products_distribution").show();
             // reset selection so user can upload another file if desired
         };
         xhr.onerror = function () {
