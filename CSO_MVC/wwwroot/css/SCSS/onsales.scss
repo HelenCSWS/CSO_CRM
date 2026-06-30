@@ -17,14 +17,16 @@
     justify-content: center; /* Aligns horizontally */
     align-items: center; /* Aligns vertically */
     border-radius: 50%;
-    background-color: #F2FAF6;
-    box-shadow: 0px 1px 10px rgba(0, 0, 0, 0.15);
+    background-color: #E3F4EC;/* #F2FAF6;*/
     height: 65px;
     width: 65px;
     opacity: 1;
     text-align: center;
 }
 
+.shadow-circle {
+    box-shadow: 0px 1px 10px rgba(0, 0, 0, 0.15);
+}
 .div-icon {
     width: 35px;
     height: auto;
@@ -55,7 +57,7 @@
     .select-with-icon select {
         width: 100%;
         padding: 7px 40px 7px 40px; /* space for icon */
-        border-radius: 12px;
+        border-radius: 6px;
         border: 1px solid #ddd;
         background: #f9f9f9;
         appearance: none; /* remove default arrow */
@@ -182,7 +184,7 @@
     align-items: center; /* Aligns vertically */
     border-radius: 50%;
     background-color: #F2FAF6;
-    box-shadow: 0px 1px 10px rgba(0, 0, 0, 0.15);
+    /*box-shadow: 0px 1px 10px rgba(0, 0, 0, 0.15);*/
     height: 28px;
     width: 28px;
     opacity: 1;
@@ -236,8 +238,6 @@
     }
 
 
-
-
     .lcbo-date-selection {
         margin-bottom: 20px;
     }
@@ -255,22 +255,42 @@
         background-color: #c4c8cb !important;
     }
 
-
+    /**** LCBO inverntory*/
+.LCBO-inventory {
     .download-container {
-        text-align: center;
         margin: auto;
         margin-bottom: 30px;
+        width: 850px;
+        background-color: #F5F9FE;
+        padding: 20px 20px 20px 20px;
+        border-radius: 10px;
+        font-size: 1.1rem;
     }
 
     .btn-lcbo-dist-download {
-        margin: auto;
+        margin-left: 0px;
     }
 
-    .title-upload-dist {
-        font-weight: 600;
-        font-size: 20px;
-        margin-bottom: 20px;
+    .lcbo-dist-dowload-icon {
+        margin-left: 80px;
+        margin-right: 10px;
     }
+
+    .latest-date {
+        color: #0340A7;
+        font-weight: 600;
+    }
+}
+
+.download-link{
+    cursor:pointer;
+}
+
+.title-upload-dist {
+    font-weight: 600;
+    font-size: 20px;
+    margin: 10px 0px 0px 25px;
+}
 
     .form_holder {
         text-align: center;

@@ -19,12 +19,15 @@
   justify-content: center; /* Aligns horizontally */
   align-items: center; /* Aligns vertically */
   border-radius: 50%;
-  background-color: #F2FAF6;
-  box-shadow: 0px 1px 10px rgba(0, 0, 0, 0.15);
+  background-color: #E3F4EC; /* #F2FAF6;*/
   height: 65px;
   width: 65px;
   opacity: 1;
   text-align: center;
+}
+
+.shadow-circle {
+  box-shadow: 0px 1px 10px rgba(0, 0, 0, 0.15);
 }
 
 .div-icon {
@@ -55,7 +58,7 @@
 .select-with-icon select {
   width: 100%;
   padding: 7px 40px 7px 40px; /* space for icon */
-  border-radius: 12px;
+  border-radius: 6px;
   border: 1px solid #ddd;
   background: #f9f9f9;
   appearance: none; /* remove default arrow */
@@ -177,7 +180,7 @@
   align-items: center; /* Aligns vertically */
   border-radius: 50%;
   background-color: #F2FAF6;
-  box-shadow: 0px 1px 10px rgba(0, 0, 0, 0.15);
+  /*box-shadow: 0px 1px 10px rgba(0, 0, 0, 0.15);*/
   height: 28px;
   width: 28px;
   opacity: 1;
@@ -244,20 +247,36 @@
   background-color: #c4c8cb !important;
 }
 
-.download-container {
-  text-align: center;
+/**** LCBO inverntory*/
+.LCBO-inventory .download-container {
   margin: auto;
   margin-bottom: 30px;
+  width: 850px;
+  background-color: #F5F9FE;
+  padding: 20px 20px 20px 20px;
+  border-radius: 10px;
+  font-size: 1.1rem;
+}
+.LCBO-inventory .btn-lcbo-dist-download {
+  margin-left: 0px;
+}
+.LCBO-inventory .lcbo-dist-dowload-icon {
+  margin-left: 80px;
+  margin-right: 10px;
+}
+.LCBO-inventory .latest-date {
+  color: #0340A7;
+  font-weight: 600;
 }
 
-.btn-lcbo-dist-download {
-  margin: auto;
+.download-link {
+  cursor: pointer;
 }
 
 .title-upload-dist {
   font-weight: 600;
   font-size: 20px;
-  margin-bottom: 20px;
+  margin: 10px 0px 0px 25px;
 }
 
 .form_holder {
@@ -272,3 +291,5 @@
 input[type=radio] {
   accent-color: #28a745; /* Green */
 }
+
+/*# sourceMappingURL=data:application/json;charset=utf-8,%7B%22version%22:3,%22sourceRoot%22:%22%22,%22sources%22:%5B%22file:///D:/MVCPractice/CSO_MVC/CSO_MVC/CSO_MVC/wwwroot/css/SCSS/onsales.scss%22%5D,%22names%22:%5B%5D,%22mappings%22:%22;AAAA;EACI;EAEA;;;AAGJ;EACI;;;AAEJ;EACI;EACA;EACA;;;AAEJ;EACI;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;;;AAGJ;EACI;;;AAEJ;EACI;EACA;;;AAGJ;AACI;;;AAGJ;EACI;EACA;;;AAEJ;EACI;EACA;EAEA;;;AAKJ;EACI;EACA;;;AAGA;EACI;EACA;EACA;EACA;EACA;EACA;;;AAGJ;AACA;EACI;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;;;AAGJ;AACA;EACI;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;;;AAGR;EACI;EACA;EACA;;AAEA;EACI;;AAGJ;EACI;EACA;;;AAIR;EACI;EACA;;;AAGA;EACI;EACA;EACA;EACA;EACA;;;AAGJ;AACA;EACI;EACA;EACA;EACA;EACA;EACA;EACA;;;AAIJ;EACI;EACA;EACA;EACA;EACA;EACA;EACA;EACA;;;AAGJ;EACI;EACA;;;AAGR;EACI;EACA;AACA;;;AAGJ;EACI;;;AAGJ;EACI;;;AAGJ;EACI;;;AAIJ;EACI;EACA;EACA;EACA;EACA;EACA;;;AAIJ;EACI;EACA;EACA;EACA;EACA;AACA;EACA;EACA;EACA;EACA;EACA;EACA;;;AAGJ;AACI;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;;;AAGJ;EACI;EACA;EACA;EACA;EACA;EACA;EACA;;;AAGJ;AACA;EACI;;AAEA;EACI;;AAGJ;EACI;;;AAIJ;EACI;EACA;;;AAIJ;EACI;;;AAGJ;EACI;EACA;EACA;EACA;EAEA;;;AAGJ;EACI;;;AAGJ;AAEA;EACI;EACA;EACA;EACA;EACA;EACA;EACA;;AAGJ;EACI;;AAGJ;EACI;EACA;;AAGJ;EACI;EACA;;;AAIR;EACI;;;AAGJ;EACI;EACA;EACA;;;AAGA;EACI;;;AAGJ;EACI;EACA;;;AAMJ;EACI%22%7D */

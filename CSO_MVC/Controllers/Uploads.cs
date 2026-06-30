@@ -40,11 +40,9 @@ namespace CSO_MVC.Controllers
         public IActionResult LCBOInventory()
         {
             DAL_Reports dalReports = new DAL_Reports();
-            //string lastDate = dalReports.Get_Lastest_LCBO_Distribution_Date();
-            //ViewBag.ImportDate = dalReports.Get_Lastest_LCBO_Distribution_Date();
-
-            DateTime lastDate = dalReports.Get_Lastest_LCBO_Distribution_Date();
-            ViewBag.ImportDate = lastDate.ToString("yyyy-MM-dd");
+           
+           // DateTime lastDate = dalReports.Get_Lastest_LCBO_Distribution_Date();
+          //  ViewBag.ImportDate = lastDate.ToString("yyyy-MM-dd");
 
 
             return View();

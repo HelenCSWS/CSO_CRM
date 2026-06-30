@@ -5,6 +5,12 @@
   },
   {
     "outputFile": "wwwroot/css/onsales.css",
-    "inputFile": "wwwroot/css/SCSS/onsales.scss"
+    "inputFile": "wwwroot/css/SCSS/onsales.scss",
+    "sourceMap": true,
+
+  },
+  {
+    "outputFile": "wwwroot/css/uploads.css",
+    "inputFile": "wwwroot/css/SCSS/uploads.scss"
   }
 ]
