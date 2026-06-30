@@ -1,36 +1,245 @@
-.fiscal_info
-{
-    margin-bottom:50px;
-
-    * {
-        height:38px;
-    }
-
-    select{
-        width:100px;
-    }
+.div-shadow {
+    width: 835px;
+  
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.15);
 }
 
-.flex-container {
+.div-select-period {
+    padding: 40px 40px 40px 40px;
+}
+.h2-select-period {
+    margin: 10px 0px 0px 20px;
+    font-size: 2rem;
+    font-weight: 600;
+}
+.bg-circle {
     display: flex;
-    flex-direction: row;
+    justify-content: center; /* Aligns horizontally */
+    align-items: center; /* Aligns vertically */
+    border-radius: 50%;
+    background-color: #F2FAF6;
+    box-shadow: 0px 1px 10px rgba(0, 0, 0, 0.15);
+    height: 65px;
+    width: 65px;
+    opacity: 1;
+    text-align: center;
 }
+
+.div-icon {
+    width: 35px;
+    height: auto;
+}
+
+.select-lcbo-period {
+    /*margin: 20px 0px 0px 0px;*/
+}
+
+.fisal-period-info{
+    font-weight:600;
+    font-size: 1.5rem;
+}
+.select-text, .period-date {
+    font-size: 1.1rem;
+    color: #6c6c6c;
+    
+    margin-bottom: 10px;
+}
+
+
+
+.select-with-icon {
+    position: relative;
+    width: 180px;
+}
+
+    .select-with-icon select {
+        width: 100%;
+        padding: 7px 40px 7px 40px; /* space for icon */
+        border-radius: 12px;
+        border: 1px solid #ddd;
+        background: #f9f9f9;
+        appearance: none; /* remove default arrow */
+    }
+
+    /* LEFT ICON (only visible when collapsed) */
+    .select-with-icon::before {
+        content: "";
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 22px;
+        height: 22px;
+        background-image: url("/image/icons/calendar.svg"); /* or png */
+        background-size: contain;
+        background-repeat: no-repeat;
+    }
+
+    /* RIGHT ARROW */
+    .select-with-icon::after {
+        content: "";
+        position: absolute;
+        right: 0px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 18px;
+        height: 18px;
+        pointer-events: none;
+        background-image: url("/image/icons/down-arrow.svg"); /* or png */
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center;
+    }
 
 .LCBO-sales {
     gap: 100px;
+    font-size: 1.4rem;
+    margin: auto;
 
-    select{
-        width:100px;
+    select {
+        width: 200px;
     }
 
-    input{
-        width:120px;
+    input {
+        width: 120px;
+        font-size: 1.4rem;
     }
 }
 
+.input-with-icon {
+    position: relative;
+    width: 200px;
+}
 
-    .lcbo-date-selection{
-        margin-bottom:20px;
+    .input-with-icon input {
+        width: 100%;
+        padding: 7px 12px 7px 36px; /* ✅ space for icon */
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        font-size: 16px;
+    }
+
+    /* icon positioning */
+    .input-with-icon .icon {
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 16px;
+        height: 16px;
+        pointer-events: none;
+    }
+
+
+    .input-with-icon::before {
+        content: "";
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 20px;
+        height: 20px;
+        background: url("/image/icons/bullet-list.svg") no-repeat center / contain;
+    }
+
+    .input-with-icon input {
+        padding-left: 36px;
+        font-size: 1.4rem;
+    }
+
+.select-col-1, .select-col-2 {
+    width: 220px;
+    margin-left: 25px;
+    /*padding-right:200px;*/
+}
+
+.select-col-2 {
+    margin-left: 20px;
+}
+
+.select-text {
+    margin-top: 10px;
+}
+
+.select-col-text{
+    width:270px;
+}
+
+
+.submit-pannel {
+    width: 100%;
+    height: 100px;
+    background-color: #F2FAF6;
+    align-items: center;
+    padding: 40px 40px 40px 40px;
+    border-top: 1px solid #EAF6F0;
+}
+
+
+.info-icon {
+    display: flex;
+    justify-content: center; /* Aligns horizontally */
+    align-items: center; /* Aligns vertically */
+    border-radius: 50%;
+    background-color: #F2FAF6;
+    box-shadow: 0px 1px 10px rgba(0, 0, 0, 0.15);
+    height: 28px;
+    width: 28px;
+    opacity: 1;
+    text-align: center;
+    margin-right: 15px;
+    margin-left: 10px;
+}
+
+.btn-submit {
+    /*display: block;*/
+    margin-top: 0px;
+    margin-left:290px;
+    padding: 6px 8px 8px 7px;
+    background-color: #28a745;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 1.4rem;
+    font-weight: 600;
+    cursor: pointer;
+    height: 45px;
+    width: 120px;
+}
+
+.div-intro {
+    height: 30px;
+    font-size: 1rem;
+    background-color: #EAF6F0;
+    padding: 10px 10px 10px 10px;
+    height: 48px;
+    border-radius: 5px;
+    width:400px;
+    
+}
+/**==============================**/
+.fiscal_info {
+    margin-bottom: 50px;
+
+    * {
+        height: 38px;
+    }
+
+    select {
+        width: 100px;
+    }
+}
+
+    .flex-container {
+        display: flex;
+        flex-direction: row;
+    }
+
+
+
+
+    .lcbo-date-selection {
+        margin-bottom: 20px;
     }
 
     .fiscal-link {
@@ -42,55 +251,39 @@
         font-size: 12px;
     }
 
-.btn-lcbo-sales {
-    background-color: #c4c8cb !important;
-}
+    .btn-lcbo-sales {
+        background-color: #c4c8cb !important;
+    }
 
 
-.download-container{
-    text-align:center;
-    margin:auto;
-    margin-bottom:30px;
-}
+    .download-container {
+        text-align: center;
+        margin: auto;
+        margin-bottom: 30px;
+    }
 
-.btn-lcbo-dist-download{
-    margin:auto;
-}
+    .btn-lcbo-dist-download {
+        margin: auto;
+    }
 
-.title-upload-dist{
-    font-weight:600;
-    font-size: 20px;
-    margin-bottom:20px;
-}
+    .title-upload-dist {
+        font-weight: 600;
+        font-size: 20px;
+        margin-bottom: 20px;
+    }
 
-.form_holder
-{
-    text-align:center;
-}
+    .form_holder {
+        text-align: center;
+    }
 
-.option-import-type{
-    
-    font-size: 18px;
-    margin-bottom:12px;
-}
+    .option-import-type {
+        font-size: 18px;
+        margin-bottom: 12px;
+    }
 
-.btn-submit {
-    /*display: block;*/
-    margin-top: 0px;
-    padding: 6px 8px 8px 7px;
-    background-color: #28a745;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    font-size: 1rem;
-    font-weight:600;
-    cursor: pointer;
-}
 
-.select-lcbo-period{
-    margin: 20px 0px 10px 0px;
-}
 
-input[type="radio"] {
-    accent-color: #28a745; /* Green */
-}
+
+    input[type="radio"] {
+        accent-color: #28a745; /* Green */
+    }

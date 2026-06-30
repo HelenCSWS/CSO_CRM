@@ -6,33 +6,97 @@
 }
 
 <link rel="stylesheet" href="~/css/onsales.css" asp-append-version="true" />
-<div class="LCBO-sales">
-       
+<div class="LCBO-sales div-shadow">
+       <div class="div-select-period">
+    <div class="select-lcbo-period flex-container">
+        <div class="bg-circle"><img class="div-icon" src="/image/icons/calendar.svg" /></div>
+        <div class="h2-select-period">Select the preiod from LCBO calendar</div>
+    </div>
+    <hr>
     <div class="lcbo-date-selection fiscal-start">
 
-        <div class="select-lcbo-period">Select the preiod from LCBO calendar:</div>
-        
-        <label id="label" for="start_year">Fiscal date start: </label>
+       
+        <div class="row lcbo-fical-info">
+            <div class="col-md-4 select-col-text">
+                <div class="fisal-period-info">Fisal date start</div>
+                <div class="select-text">Select the starting fiscal year and week.</div>
 
-        <select id="start_year" name="start_year">
-          
-            <option select value="2025">2025</option>
-            <option value="2026">2026</option>
-        </select>
-        <input id="start_week" name="start_week" class="ficai-week" value="1" min="1" max="53" step="1" type="number" placeholder="Fiscal Week" onkeydown="return blockInvalid(event)" />
+            </div>
+            <div class="col-md-3 select-col select-col-1">
+                <div class="period-date">Year</div>
+                <div class="select-with-icon">
+                <select class="period-control"id="start_year" name="start_year">
+
+                    <option select value="2025">2025</option>
+                    <option value="2026">2026</option>
+                </select>
+                </div>
+            </div>
+            <div class="col-md-3 select-col select-col-2">
+                <div class="period-date">Week</div>
+                <div class="input-with-icon">
+                <input id="start_week" name="start_week" class="ficai-week" value="1" min="1" max="53" step="1" type="number" placeholder="Fiscal Week" onkeydown="return blockInvalid(event)" /></div>
+                </div>
+        </div>
         
     </div>
 
-<div class="lcbo-date-selection fiscal-end">
-        <label id="label">Fiscal date end:&nbsp;</label>
-    <select id="end_year" name="start_year">
 
-        <option select value="2025">2025</option>
-        <option value="2026">2026</option>
+    <div class="lcbo-date-selection fiscal-end">
+               
+        <div class="row lcbo-fical-info">
+            <div class="col-md-4 select-col-text">
+                <div class="fisal-period-info">Fisal date end</div>
+                <div class="select-text">Select the ending fiscal year and week.</div>
+
+            </div>
+            <div class="col-md-3 select-col select-col-1">
+                <div class="period-date">Year</div>
+                <div class="select-with-icon">
+                    <select class="period-control" id="end_year" name="end_year">
+
+                        <option select value="2025">2025</option>
+                        <option value="2026">2026</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-3 select-col select-col-2">
+                <div class="period-date">Week</div>
+                <div class="input-with-icon">
+                    <input id="end_week" name="end_week" class="ficai-week" value="1" min="1" max="53" step="1" type="number" placeholder="Fiscal Week" onkeydown="return blockInvalid(event)" />
+                </div>
+            </div>
+        </div>
+
+    </div>
+    </div>
+    <div class="submit-pannel flex-container">
+        <div class="div-intro flex-container">
+            <img class="info-icon" src="/image/icons/info-fill.svg" />
+            <div>Weeks are based on the LDBO fiscal calendar.</div>
+            
+           
+        </div>
+        <button type="button" class="btn-submit" id="btn_get_lcbo_sales">Submit</button>
+   </div>
+
+   
+</div>
+
+@* 
+<div class="select-with-icon">
+    <select>
+        <option value="2023">2023</option>
+        <option value="2024">2024</option>
+        <option value="2025" selected>2025</option>
     </select>
-        <input id="end_week" class="ficai-week" name="end_week" value="1" min="1" max="53" step="1" type="number" placeholder="Fiscal Week" />
+</div> *@
+
+@* <div class="input-with-icon">
+    <img src="/image/icons/calendar.svg" class="icon" />
+    <input type="number" value="1" />
 </div>
-</div>
+ *@
 
 <div class="fiscal-link">
     <div>LCBO Fiscal Calendars</div>
@@ -41,9 +105,12 @@
         <li><a href="/Resources/ON/LCBO_Fiscal_2025_2026.pdf" target="_blank">LCBO Fical Calendar: 2025 - 2026</a></li>
         <li><a href="/Resources/ON/LCBO_Fiscal_2026_2027.pdf" target="_blank">LCBO Fical Calendar: 2026 - 2027</a></li>
     </ul>
+
+
+
 </div>
 
-<button type="button" class="btn-submit" id="btn_get_lcbo_sales">Submit</button>
+
 
 @section Scripts {
     <script src="~/js/onsales.js"></script>
