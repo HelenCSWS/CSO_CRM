@@ -216,16 +216,6 @@
 }
 
 /**==============================**/
-.fiscal_info {
-  margin-bottom: 50px;
-}
-.fiscal_info * {
-  height: 38px;
-}
-.fiscal_info select {
-  width: 100px;
-}
-
 .flex-container {
   display: flex;
   flex-direction: row;
@@ -285,11 +275,98 @@
 
 .option-import-type {
   font-size: 18px;
-  margin-bottom: 12px;
+  margin-bottom: 3px;
 }
 
 input[type=radio] {
   accent-color: #28a745; /* Green */
 }
 
-/*# sourceMappingURL=data:application/json;charset=utf-8,%7B%22version%22:3,%22sourceRoot%22:%22%22,%22sources%22:%5B%22file:///D:/MVCPractice/CSO_MVC/CSO_MVC/CSO_MVC/wwwroot/css/SCSS/onsales.scss%22%5D,%22names%22:%5B%5D,%22mappings%22:%22;AAAA;EACI;EAEA;;;AAGJ;EACI;;;AAEJ;EACI;EACA;EACA;;;AAEJ;EACI;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;;;AAGJ;EACI;;;AAEJ;EACI;EACA;;;AAGJ;AACI;;;AAGJ;EACI;EACA;;;AAEJ;EACI;EACA;EAEA;;;AAKJ;EACI;EACA;;;AAGA;EACI;EACA;EACA;EACA;EACA;EACA;;;AAGJ;AACA;EACI;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;;;AAGJ;AACA;EACI;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;;;AAGR;EACI;EACA;EACA;;AAEA;EACI;;AAGJ;EACI;EACA;;;AAIR;EACI;EACA;;;AAGA;EACI;EACA;EACA;EACA;EACA;;;AAGJ;AACA;EACI;EACA;EACA;EACA;EACA;EACA;EACA;;;AAIJ;EACI;EACA;EACA;EACA;EACA;EACA;EACA;EACA;;;AAGJ;EACI;EACA;;;AAGR;EACI;EACA;AACA;;;AAGJ;EACI;;;AAGJ;EACI;;;AAGJ;EACI;;;AAIJ;EACI;EACA;EACA;EACA;EACA;EACA;;;AAIJ;EACI;EACA;EACA;EACA;EACA;AACA;EACA;EACA;EACA;EACA;EACA;EACA;;;AAGJ;AACI;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;;;AAGJ;EACI;EACA;EACA;EACA;EACA;EACA;EACA;;;AAGJ;AACA;EACI;;AAEA;EACI;;AAGJ;EACI;;;AAIJ;EACI;EACA;;;AAIJ;EACI;;;AAGJ;EACI;EACA;EACA;EACA;EAEA;;;AAGJ;EACI;;;AAGJ;AAEA;EACI;EACA;EACA;EACA;EACA;EACA;EACA;;AAGJ;EACI;;AAGJ;EACI;EACA;;AAGJ;EACI;EACA;;;AAIR;EACI;;;AAGJ;EACI;EACA;EACA;;;AAGA;EACI;;;AAGJ;EACI;EACA;;;AAMJ;EACI%22%7D */
+/*** on sales*/
+.upload-onsales-container {
+  width: 700px;
+  margin: auto;
+}
+.upload-onsales-container .direct-panel {
+  border: 1px solid #D1E1D9;
+  padding: 15px;
+  border-radius: 10px;
+  background-color: #FFFFFF;
+  margin-top: 20px;
+  font-size: 1rem;
+}
+.upload-onsales-container .div-fiscal {
+  margin-left: 0px;
+}
+.upload-onsales-container .div-direct-input, .upload-onsales-container .div-direct-select {
+  width: 140px;
+}
+.upload-onsales-container .direct-fiscal-week {
+  font-size: 1rem;
+}
+.upload-onsales-container .select-col-1 {
+  width: 175px;
+}
+.upload-onsales-container .select-col-2 {
+  margin-left: 0px;
+  width: 155px;
+  padding-left: 0px;
+}
+.upload-onsales-container .btn-submit {
+  margin-left: 10px;
+  font-size: 1rem;
+  cursor: pointer;
+  height: 37px;
+  width: 200px;
+  margin-top: 33px;
+}
+
+.div-direct-import {
+  border: 1px solid #D1E1D9;
+  background-color: #FAFCFB;
+  padding: 25px;
+  margin-bottom: 30px;
+  border-radius: 10px;
+  margin-left: auto;
+  margin-right: auto;
+  width: 700px;
+}
+
+.info-import {
+  font-weight: 600;
+}
+
+.opt-import-type {
+  width: 18px;
+  height: 18px;
+}
+
+.sub-title {
+  font-size: 1rem;
+  margin-left: 20px;
+}
+
+.upload-container {
+  width: 700px;
+}
+
+.upload-on-sales {
+  margin-top: 20px;
+  width: 650px;
+}
+.upload-on-sales .upload-icon {
+  width: 35px;
+  height: 35px;
+}
+.upload-on-sales .div-icon {
+  width: 70%;
+}
+.upload-on-sales .title-upload-dist {
+  margin: 0px 0px 0px 15px;
+}
+
+.div-option-upload {
+  padding-left: 20px;
+}
+
+/*# sourceMappingURL=data:application/json;charset=utf-8,%7B%22version%22:3,%22sourceRoot%22:%22%22,%22sources%22:%5B%22file:///D:/MVCPractice/CSO_MVC/CSO_MVC/CSO_MVC/wwwroot/css/SCSS/onsales.scss%22%5D,%22names%22:%5B%5D,%22mappings%22:%22;AAAA;EACI;EAEA;;;AAGJ;EACI;;;AAEJ;EACI;EACA;EACA;;;AAEJ;EACI;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;;;AAGJ;EACI;;;AAEJ;EACI;EACA;;;AAGJ;AACI;;;AAGJ;EACI;EACA;;;AAEJ;EACI;EACA;EAEA;;;AAKJ;EACI;EACA;;;AAGA;EACI;EACA;EACA;EACA;EACA;EACA;;;AAGJ;AACA;EACI;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;;;AAGJ;AACA;EACI;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;;;AAGR;EACI;EACA;EACA;;AAEA;EACI;;AAGJ;EACI;EACA;;;AAIR;EACI;EACA;;;AAGA;EACI;EACA;EACA;EACA;EACA;;;AAGJ;AACA;EACI;EACA;EACA;EACA;EACA;EACA;EACA;;;AAIJ;EACI;EACA;EACA;EACA;EACA;EACA;EACA;EACA;;;AAGJ;EACI;EACA;;;AAGR;EACI;EACA;AACA;;;AAGJ;EACI;;;AAGJ;EACI;;;AAGJ;EACI;;;AAIJ;EACI;EACA;EACA;EACA;EACA;EACA;;;AAIJ;EACI;EACA;EACA;EACA;EACA;AACA;EACA;EACA;EACA;EACA;EACA;EACA;;;AAGJ;AACI;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;EACA;;;AAGJ;EACI;EACA;EACA;EACA;EACA;EACA;EACA;;;AAGJ;AAEI;EACI;EACA;;;AAIJ;EACI;;;AAGJ;EACI;EACA;EACA;EACA;EAEA;;;AAGJ;EACI;;;AAGJ;AAEA;EACI;EACA;EACA;EACA;EACA;EACA;EACA;;AAGJ;EACI;;AAGJ;EACI;EACA;;AAGJ;EACI;EACA;;;AAIR;EACI;;;AAGJ;EACI;EACA;EACA;;;AAGA;EACI;;;AAGJ;EACI;EACA;;;AAIJ;EACI;;;AAIJ;AAEJ;EACI;EACA;;AAEA;EACI;EACA;EACA;EACA;EACA;EACA;;AAGJ;EACI;;AAGJ;EACI;;AAGJ;EACI;;AAGJ;EACI;;AAGJ;EACI;EACA;EACA;;AAGJ;EACI;EACA;EACA;EACA;EACA;EACA;;;AAKJ;EACI;EACA;EACA;EACA;EACA;EACA;EACA;EACA;;;AAGJ;EACI;;;AAGJ;EACI;EACA;;;AAGJ;EACI;EACA;;;AAGR;EACI;;;AAEJ;EACI;EACA;;AACA;EACI;EACA;;AAGJ;EACI;;AAGJ;EACI;;;AAIR;EACI%22%7D */

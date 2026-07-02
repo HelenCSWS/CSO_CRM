@@ -274,8 +274,8 @@ $("#btn_get_lcbo_sales").on("click", function (e) {
 $("#btn_lcbo_products_distribution").on("click", function (e) {
     
     e.preventDefault();
-
-    $.ajax({
+    $('body').css('cursor', 'wait');
+        $.ajax({
         url: '/Reports/GetLCBOInventory',
         type: 'POST',
         xhrFields: {
@@ -296,8 +296,11 @@ $("#btn_lcbo_products_distribution").on("click", function (e) {
             a.click();
 
             window.URL.revokeObjectURL(url); // cleanup
+
+            $('body').css('cursor', 'default');
         },
-        error: function (err) {
+            error: function (err) {
+            $('body').css('cursor', 'default');
             console.error('Download failed', err);
         }
     });
@@ -307,7 +310,7 @@ $("#btn_lcbo_products_distribution").on("click", function (e) {
 
 $('input[name="import_type"]').on('change', function () {
     if ($(this).is(':checked')) {
-        console.log(this.value + ' is selected');
+        console.log(this.value + '1111 is selected');
 
         console.log($('input[name="import_type"]:checked').val())
 
@@ -317,10 +320,12 @@ $('input[name="import_type"]').on('change', function () {
         {
             $(".upload-container").show();
             $('.fiscal_info *').prop('disabled', true);
+            $("#frmLCBOFiscal").prop('disabled', true);
         }
         else {
             $(".upload-container").hide();
             $('.fiscal_info *').prop('disabled', false);
+            $("#frmLCBOFiscal").prop('disabled', false);
         }
     }
 

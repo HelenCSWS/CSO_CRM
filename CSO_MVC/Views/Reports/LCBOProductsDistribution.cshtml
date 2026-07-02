@@ -5,14 +5,21 @@
 
 @model dynamic
 
-<link rel="stylesheet" href="~/css/sales.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/uploads.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/onsales.css" asp-append-version="true" />
 
+<div class="LCBO-inventory">
+<div class="download-container flex-container">
+    <img src="~/image/icons/info-blue.svg" class="info-icon" />
+    <div>The lastest LCBO Products Distribution import date: <span id="sp_importdate" class="latest-date">@ViewBag.ImportDate</span></div>
+    @* <div>The lastest LCBO Products Distribution import date: <span id="sp_importdate" class="latest-date">2026-06-21</span></div> *@
+    <div class="flex-container download-link" id="btn_lcbo_products_distribution">
+        <img src="~/image/icons/download-blue.svg" class="info-icon lcbo-dist-dowload-icon" />
 
-<div class="download-container"> 
-    <div>The lastest LCBO Products Distribution import date:<span id="sp_importdate">@ViewBag.ImportDate</span></div>
-    <a href="#" id="btn_lcbo_products_distribution">Download the lastest report.</a>
-     @* <button type="button" id="btn_lcbo_products_distribution" class="btn btn-secondary btn-lcbo-dist-download">Download current report</button> *@
+        <a href="#"> Download the lastest report. </a>
+    </div>
+
+</div>
 </div>
 
 

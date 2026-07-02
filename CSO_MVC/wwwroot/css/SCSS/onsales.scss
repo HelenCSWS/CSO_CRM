@@ -220,17 +220,6 @@
     
 }
 /**==============================**/
-.fiscal_info {
-    margin-bottom: 50px;
-
-    * {
-        height: 38px;
-    }
-
-    select {
-        width: 100px;
-    }
-}
 
     .flex-container {
         display: flex;
@@ -298,12 +287,108 @@
 
     .option-import-type {
         font-size: 18px;
-        margin-bottom: 12px;
+        margin-bottom: 3px;
     }
-
-
 
 
     input[type="radio"] {
         accent-color: #28a745; /* Green */
     }
+
+
+    /*** on sales*/
+
+.upload-onsales-container {
+    width: 700px;
+    margin:auto;
+
+    .direct-panel {
+        border: 1px solid #D1E1D9;
+        padding: 15px;
+        border-radius: 10px;
+        background-color: #FFFFFF;
+        margin-top: 20px;
+        font-size: 1rem;
+    }
+
+    .div-fiscal {
+        margin-left: 0px;
+    }
+
+    .div-direct-input, .div-direct-select {
+        width: 140px;
+    }
+
+    .direct-fiscal-week {
+        font-size: 1rem;
+    }
+
+    .select-col-1 {
+        width: 175px;
+    }
+
+    .select-col-2 {
+        margin-left: 0px;
+        width: 155px;
+        padding-left: 0px;
+    }
+
+    .btn-submit {
+        margin-left: 10px;
+        font-size: 1rem;
+        cursor: pointer;
+        height: 37px;
+        width: 200px;
+        margin-top: 33px;
+    }
+}
+
+
+    .div-direct-import {
+        border: 1px solid #D1E1D9;
+        background-color: #FAFCFB;
+        padding: 25px;
+        margin-bottom:30px;
+        border-radius: 10px;
+        margin-left:auto;
+        margin-right:auto;
+        width:700px;
+    }
+
+    .info-import {
+        font-weight: 600;
+    }
+
+    .opt-import-type {
+        width: 18px;
+        height: 18px;
+    }
+
+    .sub-title {
+        font-size: 1rem;
+        margin-left: 20px;
+    }
+
+.upload-container{
+    width:700px;
+}
+.upload-on-sales {
+    margin-top: 20px;
+    width:650px;
+    .upload-icon {
+        width: 35px;
+        height: 35px;
+    }
+
+    .div-icon {
+        width: 70%;
+    }
+
+    .title-upload-dist {
+        margin: 0px 0px 0px 15px;
+    }
+}
+
+.div-option-upload{
+    padding-left:20px;
+}
