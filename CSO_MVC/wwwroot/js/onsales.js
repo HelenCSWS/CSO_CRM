@@ -3,7 +3,11 @@
         
     $("#import_lcbo_sales").on("click", function (e) {
 
+
         if(!isValidImportForm()) return;
+
+        
+
 
         $('body').css('cursor', 'wait');
         e.preventDefault(); // Prevents default form behavior
@@ -91,7 +95,7 @@
         itemsDisplay.style.display = 'none';
 
         container.style.display = 'block';
-
+        console.log(newItems.newProducts);
         // Populate customers list
         if (newItems.newCustomers && newItems.newCustomers.length > 0) {
             newItems.newCustomers.forEach(customer => {
@@ -108,7 +112,7 @@
                 const li = document.createElement('li');
                 li.textContent = product;
                 li.style.marginBottom = '4px';
-                newProducts.appendChild(li);
+                newProductsList.appendChild(li);
             });
         }
 
@@ -124,28 +128,26 @@
 });
 
 function isValidImportForm() {
-    if (!isNumeric($("#lcbo_fiscal_week").value)) {
+
+   
+    if (!isNumeric($("#lcbo_fiscal_week").val())) {
+        console.log("value my: ", $("#lcbo_fiscal_week").val());
         alert("Must be a number for fical week.")
         return false;
     }
-    else if (!isNumeric($("#lcbo_fiscal_week").value > 53))
-    {
+    else if (!isNumeric($("#lcbo_fiscal_week").val() > 53)) {
         alert("Wrong LCBO fical week.")
         return false;
+    }
+    else {
+        console.log("valid form");
     }
 
     return true;
 }
 
 function isNumeric(value) {
-    if (!isNaN(value) && value !== null && value !== "") {
-        return false;
-    }
-    else {
-        if (value < 0) {
-            return false;
-        }
-    }
+    return Number.isFinite(Number(value)) && value !== "";
 
 }
 
@@ -283,6 +285,9 @@ $("#btn_lcbo_products_distribution").on("click", function (e) {
         },
         success: function (data) {
             console.log("data sucessed");
+
+            $('body').css('cursor', 'default');
+
             const blob = new Blob([data], {
                 type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
             });
@@ -291,13 +296,12 @@ $("#btn_lcbo_products_distribution").on("click", function (e) {
 
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'Ontario Product Distribution.xlsx'; // ✅ fixed quotes
+            a.download = 'Ontario Product Distribution.xlsx'; // file name
             document.body.appendChild(a);
             a.click();
 
             window.URL.revokeObjectURL(url); // cleanup
 
-            $('body').css('cursor', 'default');
         },
             error: function (err) {
             $('body').css('cursor', 'default');

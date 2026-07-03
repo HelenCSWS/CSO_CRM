@@ -17,7 +17,7 @@
          <div class="sub-title">Select fiscal year and week, then import sales date directly from LCBO.</div>
         <div id="form_holder" class="direct-panel fiscal_info">
 
-                     @using (Html.BeginForm("DownloadLCBOSalesFromWeb", "Uploads", FormMethod.Post, new { id = "frmLCBOFiscal" }))
+    @using (Html.BeginForm("DownloadLCBOSalesFromWeb", "Uploads", FormMethod.Post, new { id = "frmLCBOFiscal" }))
     {
                 <div class="lcbo-date-selection fiscal-start">
 
@@ -28,7 +28,8 @@
                             <div class="select-with-icon div-direct-select">
                                 <select class="period-control" id="lcbo_fiscal_year" name="lcbo_fiscal_year">
 
-                                    <option select value="2025">2025</option>
+                                    <option select value="2024">2024</option>
+                                    <option value="2025">2025</option>
                                     <option value="2026">2026</option>
                                 </select>
                             </div>
@@ -101,6 +102,28 @@
     
     </div>
 
+
+    <!-- Server Response Result -->
+    <div id="upload-result" class="upload-result" style="display: none; margin-top:10px;"></div>
+
+    <!-- Container to show newly detected customers and products -->
+    <div id="new-items-container" style="display:none; margin-top:15px; padding:15px; background:#f9f9f9; border:1px solid #ddd; border-radius:4px;">
+        <div id="no-items-message" style="display:none; text-align:center; padding:20px; color:#666;">
+            <strong>No new customer, no new product in this week.</strong>
+        </div>
+        <div id="items-display" style="display:none;">
+            <div style="display:flex; gap:20px;">
+                <div style="flex:1;">
+                    <h3>New Customers</h3>
+                    <ul id="new-customers-list" style="padding-left:18px; margin:6px 0;"></ul>
+                </div>
+                <div style="flex:1;">
+                    <h3>New Products</h3>
+                    <ul id="new-products-list" style="padding-left:18px; margin:6px 0;"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
 
 </div>
 @section Scripts {

@@ -225,7 +225,8 @@ WHERE co.invoice_number = @invoiceNo
                                     LEFT JOIN users u 
                                         ON uc.user_id = u.user_id
      
-                                    WHERE ol.import_date = (
+                                    WHERE ol.licensee_number <900
+                                    AND     ol.import_date = (
                                         SELECT MAX(import_date)
                                         FROM on_lcbo_inventory)
       -- and ol.licensee_number =101  -- for test only

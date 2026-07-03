@@ -40,9 +40,9 @@ namespace CSO_MVC.Controllers
         public IActionResult LCBOInventory()
         {
             DAL_Reports dalReports = new DAL_Reports();
-           
-           // DateTime lastDate = dalReports.Get_Lastest_LCBO_Distribution_Date();
-          //  ViewBag.ImportDate = lastDate.ToString("yyyy-MM-dd");
+
+            DateTime lastDate = dalReports.Get_Lastest_LCBO_Distribution_Date();
+            ViewBag.ImportDate = lastDate.ToString("yyyy-MM-dd");
 
 
             return View();
@@ -151,8 +151,8 @@ namespace CSO_MVC.Controllers
                             {
                                 var record = new ONLCBOData
                                 {
-                                    licensee_number = line.Substring(0, 8),
-                                    SKU = line.Substring(8, 7),
+                                    licensee_number = line.Substring(0, 8).TrimStart('0'),
+                                    SKU = line.Substring(8, 7).TrimStart('0'),
                                     product_name = line.Substring(15, 17).Trim(),
                                     SetSubsetCode = line.Substring(32, 6),
                                     SetSubsetName = line.Substring(38, 17).Trim(),
@@ -612,8 +612,8 @@ namespace CSO_MVC.Controllers
                             {
                                 var record = new ONLCBOData
                                 {
-                                    licensee_number = line.Substring(0, 8),
-                                    SKU = line.Substring(8, 7),
+                                    licensee_number = line.Substring(0, 8).TrimStart('0'),
+                                    SKU = line.Substring(8, 7).TrimStart('0'),
                                     product_name = line.Substring(15, 17).Trim(),
                                     SetSubsetCode = line.Substring(32, 6),
                                     SetSubsetName = line.Substring(38, 17).Trim(),

@@ -26,7 +26,7 @@ namespace CSO_MVC.CSHelpers
         /**
          * Downloads a web file by its link.
          * @param filetype The type of the file to download.
-         * filetype: 1: on premist sales data; 2: lcbo inventory
+         * filetype: 1: on premise sales data; 2: lcbo inventory
          * @param f_year The year for the file. only used when filetype is "1".
          * @param f_week The week for the file.
          * @return A task that represents the asynchronous operation and returns the downloaded file as a byte array, or null if the operation fails.
@@ -36,13 +36,13 @@ namespace CSO_MVC.CSHelpers
             try
             {
                 string url = "";
-                if (filetype == 1)
+                if (filetype == 1) // on premise sales data
                 {
                     f_week = int.Parse(f_week).ToString("D2");
 
                     url = "https://sod.lcbo.com/api/download/Option%207b%20and%20Licensee%20Lookup%20" + f_year.ToString() + "/allw" + f_week.ToString() + "7b.zip";
                 }
-                else if(filetype == 2) 
+                else if(filetype == 2) // lcbo inventory
                 {
                     url = "https://sod.lcbo.com/api/downloads/agent/1019/13/Edlyinventory1019FRI.zip";
                 }
