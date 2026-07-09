@@ -97,6 +97,7 @@
     gap: 100px;
     font-size: 1.4rem;
     margin: auto;
+    width:835px;
 
     select {
         width: 200px;
@@ -232,11 +233,11 @@
     }
 
     .fiscal-link {
-        position: fixed; /* Fixes the element relative to the browser viewport */
-        bottom: 50px; /* Distance from the bottom edge (adds some spacing) */
-        right: 50px; /* Distance from the right edge (adds some spacing) */
-        z-index: 9999; /* Keeps the element on top of other content */
-
+        /*position: fixed;*/ /* Fixes the element relative to the browser viewport */
+        /*bottom: 50px;*/ /* Distance from the bottom edge (adds some spacing) */
+        /*right: 50px;*/ /* Distance from the right edge (adds some spacing) */
+        /*z-index: 9999;*/ /* Keeps the element on top of other content */
+        margin-top:40px;
         font-size: 12px;
     }
 

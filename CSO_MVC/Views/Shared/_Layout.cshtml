@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/CSO_MVC.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/menu.css" asp-append-version="true" />
     <link rel="icon" href="@Url.Content("~/Image/cslogo.ico")" type="image/x-icon">
 </head>
 <body>
@@ -42,7 +43,6 @@
                                 <li><a class="dropdown-item" asp-area="" asp-controller="Uploads" asp-action="ONCustomers">LCBO On Premise Customers</a></li>
                                 @* <li><a class="dropdown-item" asp-area="" asp-controller="Uploads" asp-action="ONSalesDownload">ON Sales Direct Importing</a></li> *@
                                 <li><a class="dropdown-item" asp-area="" asp-controller="Uploads" asp-action="ONSales">LCBO On Premise Sales Upload</a></li>
-
                                 <li><a class="dropdown-item" asp-area="" asp-controller="Uploads" asp-action="LCBOInventory">LCBO Inventory Upload</a></li>
                                 
                             </ul>
@@ -53,12 +53,12 @@
         </nav>
     </header>
     <div class="container">
-        <main role="main" class="pb-3">
+        <main role="main" class="pb-3 cso-container">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
+    <footer class="border-top footer text-muted cs-footer">
         <div class="container">
             &copy; 2026 - CSO - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>

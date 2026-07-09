@@ -10,3 +10,14 @@ function blockInvalid(e) {
         e.preventDefault();
     }
 }
+
+// menu
+
+//nav-link
+
+// $(".nav-link").on("click", function (e) {
+
+//     alert("click me");
+//     $(".nav-link").removeClass("active");
+//     $(this).addClass("active");
+// });
