@@ -515,9 +515,16 @@ namespace CSO_MVC.Controllers
                 usedRange.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
 
 
+                CreateSummarySheet(
+                              workbook,
+                              dtInventory,
+                              dtDisplayProducts,
+                              reportWeek,
+                              reportDate);
+
                 // Summary details
 
-                var summarySheet = workbook.Worksheets.Add("Summary");
+                var summarySheet = workbook.Worksheets.Add("Summary 2");
                 row = 1;
                 summarySheet.Cell(row, 1).Value = "LCBO store Distribution Summary";
                 summarySheet.Cell(row, 1).Style.Font.Bold = true;
@@ -545,7 +552,7 @@ namespace CSO_MVC.Controllers
                 }
 
                 endCol = col;
-                detailsWorksheet.Range(row, 1, row, endCol).Style.Font.Bold = true;
+               
 
                 // start data
                 DataTable dtSummary = dalOnReports.Get_LCBO_Inventory_Store_Counts(reportDate);
@@ -553,35 +560,71 @@ namespace CSO_MVC.Controllers
                 col = 1;
                 row++;
 
-                string lastUserName = "";
+                // Build a row per user and fill product columns with store_count
+                var userNames = dtSummary.AsEnumerable()
+                    .Select(r => r.Field<string>("first_name") ?? string.Empty)
+                    .Distinct();
 
-                foreach (DataRow dr in dtSummary.Rows)
+                foreach (var userName in userNames)
                 {
-                    string currentUserName = dr["first_name"].ToString();
+                    // write user name in first column
+                    summarySheet.Cell(row, 1).Value = userName;
 
-                    if (currentUserName == lastUserName)
-                        continue;
-                    string currentsku = dr["sku"].ToString();
+                    // find all sku rows for this user
+                    var rowsForUser = dtSummary.AsEnumerable()
+                        .Where(r => (r.Field<string>("first_name") ?? string.Empty) == userName);
 
-                    foreach (DataRow pdr in dtDisplayProducts.Rows)
+                    foreach (var urs in rowsForUser)
                     {
-                        if(currentSKU == pdr["sku"].ToString())
+                        // display_index should point to the product column (starting at 2)
+                        int displayIndex = 0;
+                        try
                         {
-                            col = 1 + (int)dr["display_index"];
-                            summarySheet.Cell(row, col).Value = dr["store_count"].ToString();
+                            displayIndex = Convert.ToInt32(urs["display_index"]);
                         }
+                        catch
+                        {
+                            continue; // skip if display_index invalid
+                        }
+
+                        int productCol = 1 + displayIndex; // matches header generation above
+
+                        //  summarySheet.Cell(row, productCol).Value = urs["store_count"].ToString();
+
+                        var cell = summarySheet.Cell(row, productCol);
+
+                        cell.Value = urs["store_count"] == DBNull.Value
+                            ? 0
+                            : Convert.ToInt32(urs["store_count"]);
                     }
 
-
-                    summarySheet.Cell(row, col).Value = currentUserName;
-
-                    lastUserName = currentUserName;
                     row++;
                 }
 
+                // Calculate totals per product column using Excel SUM formula
+                // dataStartRow is the first row where user data begins
+                int dataStartRow = 5; // current row is first user row when loop started
+
+                // After writing all users the variable 'row' points to the next empty row
+                // so dataEndRow is row - 1
+                int dataEndRow = dataStartRow + 3;
+
+                // Place totals immediately after the last user row
+                int totalRow = dataEndRow + 2;
+
+                // Write the Total label in the first column
+                summarySheet.Cell(totalRow, 1).Value = "Total";
+
+                // Fill totals for each product column
+                for ( i = 0; i < dtDisplayProducts.Rows.Count; i++)
+                {
+                    int productCol = 2 + i; // product columns start at column 2
+                    string columnLetter = XLHelper.GetColumnLetterFromNumber(productCol);
+                    // SUM from dataStartRow to dataEndRow for this product column
+                    summarySheet.Cell(totalRow, productCol).FormulaA1 = $"SUM({columnLetter}{dataStartRow}:{columnLetter}{dataEndRow})";
+                }
+
                 summarySheet.Columns().AdjustToContents();
-
-
 
                 using (var stream = new MemoryStream())
                 {
@@ -595,21 +638,116 @@ namespace CSO_MVC.Controllers
         private void CreateSummarySheet(
                              XLWorkbook workbook,
                              DataTable dtInventory,
-                             DataTable dtDisplayProducts)
+                             DataTable dtDisplayProducts,
+                             string reportWeek,
+                             DateTime reportDate)
         {
-            var sheet = workbook.Worksheets.Add("Summary");
 
-            sheet.Cell(1, 1).Value = "LCBO Inventory Summary";
-            sheet.Cell(1, 1).Style.Font.Bold = true;
-            sheet.Cell(1, 1).Style.Font.FontSize = 16;
+            DAL_Reports dalOnReports = new DAL_Reports();
 
-            sheet.Cell(3, 1).Value = "Total Inventory Records";
-            sheet.Cell(3, 2).Value = dtInventory.Rows.Count;
+            // Summary details
+            int row;
+            var summarySheet = workbook.Worksheets.Add("Summary");
+            row = 1;
+            summarySheet.Cell(row, 1).Value = "LCBO store Distribution Summary";
+            summarySheet.Cell(row, 1).Style.Font.Bold = true;
+            summarySheet.Cell(row, 1).Style.Font.FontSize = 16;
 
-            sheet.Cell(4, 1).Value = "Total Products";
-            sheet.Cell(4, 2).Value = dtDisplayProducts.Rows.Count;
+            row++;
+            summarySheet.Cell(row, 1).Value = $"Week {reportWeek} of 2026 - {reportDate:yyyy-MM-dd}";
+            //"Week "+reportWeek+" of 2026 - " + reportDate.ToString("yyyy-MM-dd");
 
-            sheet.Columns().AdjustToContents();
+            // start table header
+            row++;
+            row++;
+
+            summarySheet.Cell(row, 1).Value = "Sales Consultant";
+
+            int col = 2;
+            // products sku header
+            foreach (DataRow dr in dtDisplayProducts.Rows)
+            {
+
+                var cell = summarySheet.Cell(row, col);
+                cell.Value = dr["product_name"].ToString();
+
+                col++;
+            }
+
+           int endCol = col;
+          
+
+            // start data
+            DataTable dtSummary = dalOnReports.Get_LCBO_Inventory_Store_Counts(reportDate);
+
+            col = 1;
+            row++;
+
+            // Build a row per user and fill product columns with store_count
+            var userNames = dtSummary.AsEnumerable()
+                .Select(r => r.Field<string>("first_name") ?? string.Empty)
+                .Distinct();
+
+            foreach (var userName in userNames)
+            {
+                // write user name in first column
+                summarySheet.Cell(row, 1).Value = userName;
+
+                // find all sku rows for this user
+                var rowsForUser = dtSummary.AsEnumerable()
+                    .Where(r => (r.Field<string>("first_name") ?? string.Empty) == userName);
+
+                foreach (var urs in rowsForUser)
+                {
+                    // display_index should point to the product column (starting at 2)
+                    int displayIndex = 0;
+                    try
+                    {
+                        displayIndex = Convert.ToInt32(urs["display_index"]);
+                    }
+                    catch
+                    {
+                        continue; // skip if display_index invalid
+                    }
+
+                    int productCol = 1 + displayIndex; // matches header generation above
+
+                    //  summarySheet.Cell(row, productCol).Value = urs["store_count"].ToString();
+
+                    var cell = summarySheet.Cell(row, productCol);
+
+                    cell.Value = urs["store_count"] == DBNull.Value
+                        ? 0
+                        : Convert.ToInt32(urs["store_count"]);
+                }
+
+                row++;
+            }
+
+            // Calculate totals per product column using Excel SUM formula
+            // dataStartRow is the first row where user data begins
+            int dataStartRow = 5; // current row is first user row when loop started
+
+            // After writing all users the variable 'row' points to the next empty row
+            // so dataEndRow is row - 1
+            int dataEndRow = dataStartRow + 3;
+
+            // Place totals immediately after the last user row
+            int totalRow = dataEndRow + 2;
+
+            // Write the Total label in the first column
+            summarySheet.Cell(totalRow, 1).Value = "Total";
+
+            // Fill totals for each product column
+            for (int i = 0; i < dtDisplayProducts.Rows.Count; i++)
+            {
+                int productCol = 2 + i; // product columns start at column 2
+                string columnLetter = XLHelper.GetColumnLetterFromNumber(productCol);
+                // SUM from dataStartRow to dataEndRow for this product column
+                summarySheet.Cell(totalRow, productCol).FormulaA1 = $"SUM({columnLetter}{dataStartRow}:{columnLetter}{dataEndRow})";
+            }
+
+            summarySheet.Columns().AdjustToContents();
         }
     }
 }
