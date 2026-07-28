@@ -29,21 +29,41 @@
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle text-dark" href="#" id="reportsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">Reports</a>
                             <ul class="dropdown-menu" aria-labelledby="reportsDropdown">
+
                                 <li><a class="dropdown-item" asp-area="" asp-controller="Reports" asp-action="SalesReports">CSWS Products Sales Report</a></li>
                                 <li><a class="dropdown-item" asp-area="" asp-controller="Reports" asp-action="MarketSalesReport">Market Sales Reports</a></li>
-                                <li><a class="dropdown-item" asp-area="" asp-controller="Reports" asp-action="LCBOSalesReport">LCBO Sales Reports</a></li>
-                                <li><a class="dropdown-item" asp-area="" asp-controller="Reports" asp-action="LCBOProductsDistribution">LCBO Products Distribution</a></li>
-                            </ul>
+                                <li><a class="dropdown-item" asp-area="" asp-controller="Reports" asp-action="ONSalesReport">ON Licensee Sales Reports</a></li>
+                                <li><a class="dropdown-item" asp-area="" asp-controller="Reports" asp-action="LCBOProductsDistribution">LCBO Store Distribution</a></li>
+                            
+                            @*     <li class="dropdown-submenu submenu">
+                                        <a class="dropdown-item" href="#">Mom</a>
+
+                                        <ul class="dropdown-menu submenu">
+                                            <li>
+                                            <a class ="dropdown-item" href="#">Child</a>
+                                            </li>
+                                            <li>
+                                            <a class="dropdown-item" href="#">Child 2</a>
+                                            </li>
+                                        </ul>
+                                    </li>
+
+                                    <li>
+                                    <a class="dropdown-item" href="#">Child</a>
+                                    </li>
+ *@
+                                </ul>
+                            
                         </li>
 
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle text-dark" href="#" id="reportsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">Uploads</a>
                             <ul class="dropdown-menu" aria-labelledby="reportsDropdown">
                             
-                                <li><a class="dropdown-item" asp-area="" asp-controller="Uploads" asp-action="ONCustomers">LCBO On Premise Customers</a></li>
+                                <li><a class="dropdown-item" asp-area="" asp-controller="Uploads" asp-action="ONCustomers">On Licensee Customers</a></li>
                                 @* <li><a class="dropdown-item" asp-area="" asp-controller="Uploads" asp-action="ONSalesDownload">ON Sales Direct Importing</a></li> *@
-                                <li><a class="dropdown-item" asp-area="" asp-controller="Uploads" asp-action="ONSales">LCBO On Premise Sales Upload</a></li>
-                                <li><a class="dropdown-item" asp-area="" asp-controller="Uploads" asp-action="LCBOInventory">LCBO Inventory Upload</a></li>
+                                <li><a class="dropdown-item" asp-area="" asp-controller="Uploads" asp-action="ONSales">On Licensee Sales Upload</a></li>
+                                <li><a class="dropdown-item" asp-area="" asp-controller="Uploads" asp-action="LCBOInventory">LCBO Store Distribution Upload</a></li>
                                 
                             </ul>
                         </li>
@@ -57,6 +77,8 @@
             @RenderBody()
         </main>
     </div>
+
+
 
     <footer class="border-top footer text-muted cs-footer">
         <div class="container">

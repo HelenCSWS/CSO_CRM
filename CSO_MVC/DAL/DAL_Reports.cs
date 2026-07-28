@@ -282,6 +282,93 @@ WHERE co.invoice_number = @invoiceNo
             }
         }
 
+        public DataTable Get_LCBO_Inventory_Store_Counts(DateTime report_date)
+        {
+            try
+            {
+                string sqlCommand = @"
+                                    SELECT
+                                        u.user_id,
+                                        u.first_name,
+                                        i.sku,
+                                        i.product_name,
+                                        COUNT(DISTINCT c.customer_id) AS store_count
+                                    From users u
+                                   INNER JOIN users_customers uc
+                                                ON u.user_id = uc.user_id
+                                                AND uc.deleted = 0
+                                            INNER JOIN customers c
+                                                ON uc.customer_id = c.customer_id
+                                                AND c.deleted = 0
+                                                AND c.lkup_store_type_id = 25
+                                            INNER JOIN on_lcbo_inventory i
+                                                ON c.licensee_number = i.licensee_number
+                                            INNER JOIN on_distribution_products odp
+                                                ON i.sku = odp.sku
+                                            WHERE u.province_id = 5
+                                                AND u.deleted = 0
+                                                AND u.user_color <> ''
+                                                and i.import_date =@report_date
+                                            GROUP BY
+                                                u.user_id,
+                                                u.first_name,
+                                                i.sku,
+                                                i.product_name
+                                            ORDER BY
+                                                u.first_name,
+                                                i.product_name;
+                                    ";
+string sqlCommand_pro = @"
+                              SELECT
+                                    u.user_id,
+                                    u.first_name,
+                                    i.sku,
+                                    i.product_name,
+                                    COUNT(DISTINCT c.customer_id) AS store_count,
+                                    odp.display_index
+                                FROM users u
+                                INNER JOIN users_customers uc
+                                    ON u.user_id = uc.user_id
+                                    AND uc.deleted = 0
+                                INNER JOIN customers c
+                                    ON uc.customer_id = c.customer_id
+                                    AND c.deleted = 0
+                                    AND c.lkup_store_type_id = 25
+                                INNER JOIN on_lcbo_inventory i
+                                    ON c.licensee_number = i.licensee_number
+                                INNER JOIN on_distribution_products odp
+                                    ON odp.sku = i.sku
+                                WHERE u.province_id = 5
+                                    AND u.deleted = 0
+                                    AND u.user_color <> ''
+                                    AND i.import_date = '2026-07-26'
+                                   
+                                GROUP BY
+                                    u.user_id,
+                                    u.first_name,
+                                    i.sku,
+                                  
+                                    odp.display_index
+                                ORDER BY
+                                    u.first_name,
+                                    odp.display_index;
+                                    ";
+                Dictionary<string, string> parameters = new()
+                {
+                    { "import_date", report_date.Date.ToString() },
+                   
+                };
+
+                DataTable dt = _dbConnector.GetDataFromDatabase(false, sqlCommand, parameters);
+              
+                return dt;
+            }
+            catch (Exception ex)
+            {
+
+                return null;
+            }
+        }
 
     }
 }

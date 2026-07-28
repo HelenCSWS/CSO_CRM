@@ -69,3 +69,18 @@
     border-bottom: 0;
     border-left: 0em solid transparent;
 }
+
+.dropdown-submenu {
+    position: relative;
+}
+
+    .dropdown-submenu .submenu {
+        display: none;
+        position: absolute;
+        top: 0;
+        left: 100%;
+    }
+
+    .dropdown-submenu:hover > .submenu {
+        display: block;
+    }

@@ -1,4 +1,5 @@
 ﻿using DocumentFormat.OpenXml.Office2016.Excel;
+using System.Globalization;
 using System.Net.Http.Headers;
 using System.Text;
 
@@ -6,7 +7,15 @@ namespace CSO_MVC.CSHelpers
 {
     public class CSHelper
     {
-       
+        public static int GetWeekOfYear(DateTime date)
+        {
+            CultureInfo culture = CultureInfo.CurrentCulture;
+
+            return culture.Calendar.GetWeekOfYear(
+                date,
+                CalendarWeekRule.FirstFourDayWeek,
+                DayOfWeek.Monday);
+        }
         public static string FormatPostalCode(string input)
         {
             if (string.IsNullOrEmpty(input))
@@ -67,5 +76,7 @@ namespace CSO_MVC.CSHelpers
                 return null;
             }
         }
+
+
     }
 }
