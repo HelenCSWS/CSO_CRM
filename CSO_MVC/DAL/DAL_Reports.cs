@@ -286,7 +286,7 @@ WHERE co.invoice_number = @invoiceNo
         {
             try
             {
-                string sqlCommand = @"
+                string sqlCommand_org = @"
                                     SELECT
                                         u.user_id,
                                         u.first_name,
@@ -318,7 +318,7 @@ WHERE co.invoice_number = @invoiceNo
                                                 u.first_name,
                                                 i.product_name;
                                     ";
-string sqlCommand_pro = @"
+string sqlCommand = @"
                               SELECT
                                     u.user_id,
                                     u.first_name,

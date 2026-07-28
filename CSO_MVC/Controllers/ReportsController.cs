@@ -524,7 +524,8 @@ namespace CSO_MVC.Controllers
                 summarySheet.Cell(row, 1).Style.Font.FontSize = 16;
 
                 row++;
-                summarySheet.Cell(row, 1).Value = "Week"+reportWeek+"of 2026 - " + reportDate.ToString("yyyy-MM-dd");
+                summarySheet.Cell(row, 1).Value = $"Week {reportWeek} of 2026 - {reportDate:yyyy-MM-dd}";
+                //"Week "+reportWeek+" of 2026 - " + reportDate.ToString("yyyy-MM-dd");
 
                 // start table header
                 row++;
@@ -533,6 +534,7 @@ namespace CSO_MVC.Controllers
                 summarySheet.Cell(row, 1).Value = "Sales Consultant";
 
                 col = 2;
+                // products sku header
                 foreach (DataRow dr in dtDisplayProducts.Rows)
                 {
 
@@ -548,28 +550,34 @@ namespace CSO_MVC.Controllers
                 // start data
                 DataTable dtSummary = dalOnReports.Get_LCBO_Inventory_Store_Counts(reportDate);
 
-                col = 2;
-                string current_user_name = "";
-                string last_username = "";
+                col = 1;
+                row++;
+
+                string lastUserName = "";
 
                 foreach (DataRow dr in dtSummary.Rows)
                 {
-                    var cell = detailsWorksheet.Cell(row, col);
-                   
-                    current_user_name = dr["first_name"].ToString(); 
-                    if (current_user_name!= last_username)
+                    string currentUserName = dr["first_name"].ToString();
+
+                    if (currentUserName == lastUserName)
+                        continue;
+                    string currentsku = dr["sku"].ToString();
+
+                    foreach (DataRow pdr in dtDisplayProducts.Rows)
                     {
-                        col = 2;
-                        cell.Value = current_user_name;
-                        last_username = current_user_name;
+                        if(currentSKU == pdr["sku"].ToString())
+                        {
+                            col = 1 + (int)dr["display_index"];
+                            summarySheet.Cell(row, col).Value = dr["store_count"].ToString();
+                        }
                     }
 
-                    
 
-                    col++;
+                    summarySheet.Cell(row, col).Value = currentUserName;
+
+                    lastUserName = currentUserName;
+                    row++;
                 }
-
-
 
                 summarySheet.Columns().AdjustToContents();
 
