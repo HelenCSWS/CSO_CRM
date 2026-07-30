@@ -368,6 +368,7 @@ namespace CSO_MVC.Controllers
                             if (importDate == "")
                             {
                                 importDate = line.Substring(0, 8);
+
                             }
                             LCBOInventoryData record = new LCBOInventoryData
                             {
@@ -408,7 +409,7 @@ namespace CSO_MVC.Controllers
                         DAL_Sales dal = new DAL_Sales();
                         dal.clearLDBOInventory(importDate); // clear temp table before inserting new data
 
-                        dal.BulkInsertLCBOInventory(parsedRows);
+                        dal.BulkInsertLCBOInventory(parsedRows, importDate);
                     }
 
                     else

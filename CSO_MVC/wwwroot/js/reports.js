@@ -12,7 +12,7 @@ function toDateInputValue(date) {
 
 // Only set default dates when SalesReports view is loaded (inputs exist)
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('reports.js: DOMContentLoaded');
+  //  console.log('reports.js: DOMContentLoaded');
     var cpFromEl = document.getElementById('cp_from');
     var cpToEl = document.getElementById('cp_to');
     if (cpFromEl && cpToEl) {

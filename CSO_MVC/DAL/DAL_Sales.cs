@@ -234,6 +234,10 @@ namespace CSO_MVC.DAL
         public void Insert_lcbo_inventory(LCBOInventoryData mdData)
         {
             //MD_Sales mD_Sales = new MD_Sales();
+            DAL_Reports dal_Reports = new DAL_Reports();
+            DataTable reportDateInfo = dal_Reports.Get_LCBO_Fiscal_Week(Convert.ToDateTime(mdData.import_date));
+            string reportWeek = reportDateInfo.Rows.Count > 0 ? reportDateInfo.Rows[0]["year_week"].ToString() : "";
+            
             try
             {
                 string sqlCommand = @" INSERT INTO on_lcbo_inventory (
@@ -241,9 +245,10 @@ namespace CSO_MVC.DAL
                             
                             sku,  product_name, licensee_number,
                             listing_status,
-                            bottle_on_hand) 
+                            bottle_on_hand, 
+fiscal_week) 
                                 VALUES
-                            (@import_date,  @sku, @product_name, @licensee_number, @listing_status, @bottle_on_hand)";
+                            (@import_date,  @sku, @product_name, @licensee_number, @listing_status, @bottle_on_hand, @fiscal_week )";
 
                 Dictionary<string, string> parameters = new()
             {
@@ -252,7 +257,8 @@ namespace CSO_MVC.DAL
                 { "product_name", mdData.product_name },
                 { "licensee_number", mdData.licensee_number },
                 { "listing_status", mdData.listing_status },
-                { "bottle_on_hand", mdData.qty_on_hand.ToString() }
+                { "bottle_on_hand", mdData.qty_on_hand.ToString()},
+                { "fiscal_week", reportWeek }
             };
 
                 _CSWSGlobalDAL.Exe_SQL(false, sqlCommand, parameters);
@@ -267,17 +273,27 @@ namespace CSO_MVC.DAL
 
 
 
-        public void BulkInsertLCBOInventory(List<LCBOInventoryData> list)
+        public void BulkInsertLCBOInventory(List<LCBOInventoryData> list, string import_date)
         {
             if (list == null || list.Count == 0) return;
 
-            string sqlCommand = @" INSERT INTO on_lcbo_inventory (
+            DAL_Reports dal_Reports = new DAL_Reports();
+
+            DateTime reportDate = DateTime.ParseExact(
+                                                    import_date,    "yyyyMMdd",
+                                                    System.Globalization.CultureInfo.InvariantCulture);
+
+            DataTable reportDateInfo = dal_Reports.Get_LCBO_Fiscal_Week(reportDate);
+            string? fiscal_week = reportDateInfo.Rows.Count > 0 ? reportDateInfo.Rows[0]["year_week"].ToString() : "";
+
+            string sqlCommand = @"INSERT INTO on_lcbo_inventory (
                             import_date,                                                     
                             sku, product_name, licensee_number,                        
                             listing_status,                        
-                            bottle_on_hand)                             
+                            bottle_on_hand,
+                            fiscal_week)                             
                             VALUES                        
-                            (@import_date, @sku, @product_name, @licensee_number, @listing_status, @bottle_on_hand)";
+                            (@import_date, @sku, @product_name, @licensee_number, @listing_status, @bottle_on_hand, @fiscal_week)";
 
             // Use your working DB Connector to get a raw connection
             using (MySqlConnection conn = new DBConnector().GetConnection())
@@ -298,6 +314,7 @@ namespace CSO_MVC.DAL
                             cmd.Parameters.Add("@licensee_number", MySqlDbType.VarChar);
                             cmd.Parameters.Add("@listing_status", MySqlDbType.VarChar);
                             cmd.Parameters.Add("@bottle_on_hand", MySqlDbType.VarChar);
+                            cmd.Parameters.Add("@fiscal_week", MySqlDbType.VarChar);
 
                             foreach (var item in list)
                             {
@@ -308,6 +325,7 @@ namespace CSO_MVC.DAL
                                 cmd.Parameters["@licensee_number"].Value = item.licensee_number ?? (object)DBNull.Value;
                                 cmd.Parameters["@listing_status"].Value = item.listing_status ?? (object)DBNull.Value;
                                 cmd.Parameters["@bottle_on_hand"].Value = item.qty_on_hand.ToString();
+                                cmd.Parameters["@fiscal_week"].Value = fiscal_week;
 
                                 // Executes to the transaction stream instantly
                                 cmd.ExecuteNonQuery();

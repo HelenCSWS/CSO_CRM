@@ -284,7 +284,7 @@ $("#btn_lcbo_products_distribution").on("click", function (e) {
             responseType: 'blob' // Required for file download
         },
         success: function (data) {
-            console.log("data sucessed");
+           // console.log("data sucessed");
 
             $('body').css('cursor', 'default');
 
@@ -294,9 +294,11 @@ $("#btn_lcbo_products_distribution").on("click", function (e) {
 
             const url = window.URL.createObjectURL(blob);
 
+            let reportDate = $("#sp_importdate").text().trim();
+            console.log("date: ", $("#sp_importdate").text());
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'Ontario Product Distribution.xlsx'; // file name
+            a.download = 'Ontario Product Distribution - ' + reportDate +   '.xlsx'; // file name
             document.body.appendChild(a);
             a.click();
 
@@ -305,7 +307,7 @@ $("#btn_lcbo_products_distribution").on("click", function (e) {
         },
             error: function (err) {
             $('body').css('cursor', 'default');
-            console.error('Download failed', err);
+           // console.error('Download failed', err);
         }
     });
 });

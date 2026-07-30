@@ -1,0 +1,487 @@
+﻿using ClosedXML.Excel;
+using CSO_MVC.DAL;
+using DocumentFormat.OpenXml.ExtendedProperties;
+using DocumentFormat.OpenXml.Spreadsheet;
+using System.Data;
+
+namespace CSO_MVC.BAL
+{
+    public class BAL_ON_Reports
+    {
+        public void CreateLCBOInventoryDetialsSheet(XLWorkbook workbook,
+       DataTable dtInventory,
+       DataTable dtDisplayProducts)
+        {
+
+            var detailsWorksheet = workbook.Worksheets.Add("LCBO Products Distribution");
+
+            detailsWorksheet.Style.Font.FontName = "Aptos Narrow";  // font for whole sheet
+            detailsWorksheet.Style.Font.FontSize = 9;
+
+
+            // entire sheet Center align horizontally and vertically in row 1
+            detailsWorksheet.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+            detailsWorksheet.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+            detailsWorksheet.ShowGridLines = false;
+
+            int endCol = 7 + dtDisplayProducts.Rows.Count - 1;
+
+
+            int row = 2;
+
+            detailsWorksheet.Cell(row, 1).Value = "ONTARIO PRODUCT DISTRIBUTION ";
+            detailsWorksheet.Cell(row, 1).Style.Font.FontSize = 24;
+            detailsWorksheet.Range(row, 1, row, 6).Merge();
+
+            detailsWorksheet.Row(2).Height = 130;
+            // worksheet.Row(2).Style.Font.Bold = true;
+
+            detailsWorksheet.Range(row, 7, row, endCol).Style.Font.Bold = true;
+
+
+
+            row = 2;
+
+            int col = 7;
+
+            // display products on for header
+            foreach (DataRow dr in dtDisplayProducts.Rows)
+            {
+
+                var cell = detailsWorksheet.Cell(row, col);
+                cell.Value = dr["product_name"].ToString();
+
+                // Rotate text vertically
+                cell.Style.Alignment.TextRotation = 90;
+
+                col++;
+            }
+            detailsWorksheet.Range(row, 7, row, endCol).Style.Font.Bold = true;
+
+            // sub header
+            row = 3;
+
+            detailsWorksheet.Row(3).Height = 50;
+            detailsWorksheet.Row(3).Style.Font.Bold = true;
+            detailsWorksheet.Row(3).Style.Font.FontSize = 10;
+            detailsWorksheet.Range(row, 1, row, 6).Style.Fill.BackgroundColor = XLColor.FromHtml("#A6C9EC");
+
+            var headers = new string[] { "Store", "Dist", "Class", "Address", "City", "Sales Rep" };
+            int i = 0;
+
+
+            for (i = 0; i < headers.Length; i++) detailsWorksheet.Cell(row, i + 1).Value = headers[i];
+
+            // Apply filter to header row
+            detailsWorksheet.Range(row, 1, row, endCol).SetAutoFilter();
+            //products sku
+            col = 7;
+            foreach (DataRow dr in dtDisplayProducts.Rows)
+            {
+                var cell = detailsWorksheet.Cell(row, col);
+
+                if (long.TryParse(dr["sku"].ToString(), out long skuNumber))
+                {
+                    cell.Value = skuNumber;
+                }
+                else
+                {
+                    // Fallback to string if it contains letters
+                    cell.Value = dr["sku"].ToString();
+                }
+
+                // Ensure Excel treats it as text
+                cell.Style.NumberFormat.Format = "@";
+
+                // Rotate text vertically
+                cell.Style.Alignment.TextRotation = 90;
+
+                col++;
+            }
+
+
+            // Distribution Details
+            string currentSKU = "";
+            string displaySKU = "";
+            string currentStore = "";
+
+            string lastStore = "";
+
+
+            foreach (DataRow dtRow in dtInventory.Rows)
+            {
+
+                currentStore = dtRow["licensee_number"]?.ToString() ?? string.Empty; //salesRow["skua"].ToString();
+                currentSKU = dtRow["sku"]?.ToString() ?? string.Empty; //salesRow["skua"].ToString();
+                if (currentStore != lastStore)
+                {
+                    row++;
+
+                    detailsWorksheet.Row(row).Height = 24;
+
+                    if (long.TryParse(dtRow["licensee_number"].ToString(), out long lic_number))
+                    {
+                        detailsWorksheet.Cell(row, 1).Value = lic_number;
+                    }
+                    else
+                    {
+                        // Fallback to string if it contains letters
+                        detailsWorksheet.Cell(row, 1).Value = dtRow["licensee_number"].ToString();
+                    }
+
+                    if (long.TryParse(dtRow["dist"].ToString(), out long dist))
+                    {
+                        detailsWorksheet.Cell(row, 2).Value = dist;
+                    }
+                    else
+                    {
+                        // Fallback to string if it contains letters
+                        detailsWorksheet.Cell(row, 2).Value = dtRow["dist"].ToString();
+                    }
+
+
+                    detailsWorksheet.Cell(row, 3).Value = dtRow["class"].ToString();
+                    detailsWorksheet.Cell(row, 4).Value = dtRow["address"].ToString();
+                    detailsWorksheet.Cell(row, 5).Value = dtRow["city"].ToString();
+                    detailsWorksheet.Cell(row, 6).Value = dtRow["first_name"].ToString();
+
+                    string usercolor = dtRow["user_color"].ToString();
+                    if (usercolor != null && usercolor != "")
+                    {
+                        usercolor = "#" + usercolor;
+
+                        detailsWorksheet.Cell(row, 6).Style.Fill.BackgroundColor = XLColor.FromHtml(usercolor);
+                    }
+                    detailsWorksheet.Range(row, 7, row, endCol).Value = "-";// prefill with dash if no data for the skus for current store
+
+                    lastStore = currentStore;
+                }
+
+
+                int colIndex = 7;
+                foreach (DataRow titleProduct in dtDisplayProducts.Rows)
+                {
+
+
+                    displaySKU = titleProduct["sku"]?.ToString() ?? string.Empty; //salesRow["skua"].ToString();
+                    if (currentSKU == displaySKU)
+                    {
+                        colIndex = 7 + dtDisplayProducts.Rows.IndexOf(titleProduct);
+
+                        string units = dtRow["listing_status"].ToString() + ' ' + dtRow["bottle_on_hand"].ToString();
+                        if (dtRow["listing_status"].ToString() == "F") // green color
+                        {
+                            detailsWorksheet.Cell(row, colIndex).Style.Fill.BackgroundColor = XLColor.FromHtml("#C6EFCE");
+                        }
+
+                        detailsWorksheet.Cell(row, colIndex).Value = dtRow["listing_status"].ToString() + ' ' + dtRow["bottle_on_hand"].ToString();
+                        break;
+                    }
+                    colIndex++;
+                }
+
+            }
+
+            detailsWorksheet.Columns().AdjustToContents();
+
+
+
+            var usedRange = detailsWorksheet.RangeUsed();
+
+            usedRange.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+            usedRange.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+
+
+            // Summary details
+
+
+        }
+        public void CreateSummarySheet(
+                          XLWorkbook workbook,
+                          DataTable dtInventory,
+                          DataTable dtDisplayProducts,
+                          DateTime reportDate,
+                          bool ishistory=false)
+        {
+            DAL_Reports dalOnReports = new DAL_Reports();
+            DataTable reportDateInfo = dalOnReports.Get_LCBO_Fiscal_Week(reportDate);
+            string reportWeek = reportDateInfo.Rows.Count > 0 ? reportDateInfo.Rows[0]["week"].ToString(): "";
+
+            // Summary details
+            int row;
+            var summarySheet = workbook.Worksheets.Add("Summary");
+            row = 1;
+            summarySheet.Cell(row, 1).Value = "LCBO Store Distribution Summary";
+            summarySheet.Cell(row, 1).Style.Font.Bold = true;
+            summarySheet.Cell(row, 1).Style.Font.FontSize = 16;
+
+            row++;
+            summarySheet.Cell(row, 1).Value = $"Week {reportWeek} of 2026 ( {reportDate:MMMM d,yyyy} )";
+            //"Week "+reportWeek+" of 2026 - " + reportDate.ToString("yyyy-MM-dd");
+
+            // start table header
+            row++;
+            row++;
+
+            summarySheet.Cell(row, 1).Value = "Sales Consultant";
+
+            int col = 2;
+            // products sku header
+            foreach (DataRow dr in dtDisplayProducts.Rows)
+            {
+                var cell = summarySheet.Cell(row, col);
+                cell.Value = dr["product_name"].ToString();
+                col++;
+            }
+
+            int endCol = col;
+
+            // start data
+            DataTable dtSummary = dalOnReports.Get_LCBO_Inventory_Store_Counts(reportDate);
+            col = 1;
+            row++;
+
+            // Build a row per user and fill product columns with store_count
+            var userNames = dtSummary.AsEnumerable()
+                .Select(r => r.Field<string>("first_name") ?? string.Empty)
+                .Distinct();
+
+            foreach (var userName in userNames)
+            {
+                // write user name in first column
+                summarySheet.Cell(row, 1).Value = userName;
+
+                // find all sku rows for this user
+                var rowsForUser = dtSummary.AsEnumerable()
+                    .Where(r => (r.Field<string>("first_name") ?? string.Empty) == userName);
+
+                foreach (var urs in rowsForUser)
+                {
+                    // display_index should point to the product column (starting at 2)
+                    int displayIndex = 0;
+                    try
+                    {
+                        displayIndex = Convert.ToInt32(urs["display_index"]);
+                    }
+                    catch
+                    {
+                        continue; // skip if display_index invalid
+                    }
+
+                    int productCol = 1 + displayIndex; // matches header generation above
+
+                    //  summarySheet.Cell(row, productCol).Value = urs["store_count"].ToString();
+
+                    var cell = summarySheet.Cell(row, productCol);
+
+                    cell.Value = urs["store_count"] == DBNull.Value
+                        ? 0
+                        : Convert.ToInt32(urs["store_count"]);
+                }
+
+                row++;
+            }
+            int dataStartRow = 5; // current row is first user row when loop started
+
+            int dataEndRow = dataStartRow + 3;
+
+            // Place totals immediately after the last user row
+            int totalRow = dataEndRow + 2;
+
+            // Write the Total label in the first column
+            summarySheet.Cell(totalRow, 1).Value = "Total";
+
+            // Fill totals for each product column
+            for (int i = 0; i < dtDisplayProducts.Rows.Count; i++)
+            {
+                int productCol = 2 + i; // product columns start at column 2
+                string columnLetter = XLHelper.GetColumnLetterFromNumber(productCol);
+                // SUM from dataStartRow to dataEndRow for this product column
+                summarySheet.Cell(totalRow, productCol).FormulaA1 = $"SUM({columnLetter}{dataStartRow}:{columnLetter}{dataEndRow})";
+            }
+
+            summarySheet.Columns().AdjustToContents();
+        }
+
+        public void CreateSummaryHistorySheet(
+                         XLWorkbook workbook,
+                         DataTable dtInventory,
+                         DataTable dtDisplayProducts,
+
+                         DateTime reportDate,
+                         bool ishistory = false)
+        {
+            DAL_Reports _dalONReports = new DAL_Reports();
+            //DataTable reportDateInfo = dalOnReports.Get_LCBO_Fiscal_Week(reportDate);
+            string reportWeek = "";
+
+            DataTable reportWeeks = _dalONReports.Get_LCBO_Report_Weeks(reportDate);
+            // Summary details
+            int row=1;
+            int col = 1;
+            int endCol = 1;
+            var summarySheet = workbook.Worksheets.Add("Summary");
+
+            summarySheet.Style.Font.FontName = "Aptos Narrow";  // font for whole sheet
+            summarySheet.Style.Font.FontSize = 11;
+
+
+            // entire sheet Center align horizontally and vertically in row 1
+            summarySheet.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+            summarySheet.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+            
+           summarySheet.ShowGridLines = false;
+
+
+            summarySheet.Cell(row, 1).Value = "LCBO Store Distribution Summary";
+            summarySheet.Cell(row, 1).Style.Font.Bold = true;
+            summarySheet.Cell(row, 1).Style.Font.FontSize = 20;
+
+           
+            summarySheet.Range(row, 1, row, 6).Merge();
+            summarySheet.Row(row).Height = 38;
+
+            summarySheet.Cell(row, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Left;
+
+           
+
+            foreach (DataRow rpDT in reportWeeks.Rows)
+            {
+
+                DateTime currentReportDate = Convert.ToDateTime(rpDT["import_date"]);
+
+                reportWeek = rpDT["fiscal_week"].ToString();
+
+                row++;
+                summarySheet.Cell(row, 1).Value =
+                    $"Week {reportWeek.Substring(4,2)} of {reportWeek.Substring(0, 4)} ( {currentReportDate:MMMM d, yyyy} )";
+
+                summarySheet.Cell(row, 1).Style.Font.Bold = true;
+                summarySheet.Row(row).Height = 30;
+                summarySheet.Cell(row, 1).Style.Font.FontSize = 11;
+                summarySheet.Cell(row, 1).Style.Font.Italic = true;
+                summarySheet.Cell(row, 1).Style.Font.FontColor = XLColor.FromHtml("#C00000");
+                summarySheet.Range(row, 1, row, 6).Merge();
+                summarySheet.Range(row, 1, row, 6).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Left;
+                summarySheet.Range(row, 1, row, 6).Style.Alignment.Vertical = XLAlignmentVerticalValues.Bottom;
+
+                // start table header
+                row++;
+                
+                summarySheet.Cell(row, 1).Value = "Sales Consultant";
+
+                int sumStartRow = 5; // current row is first user row when loop started
+
+                int sumEndRow = sumStartRow + 3;
+                // products sku header
+                col = 2;
+                foreach (DataRow dr in dtDisplayProducts.Rows)
+                {
+                    var cell = summarySheet.Cell(row, col);
+                    cell.Value = dr["product_name"].ToString();
+                    col++;
+                }
+
+                endCol = col;
+
+                var tableRange = summarySheet.Range(row, 1, row, endCol-1);
+                tableRange.Style.Alignment.WrapText = true;
+                tableRange.Style.Fill.BackgroundColor = XLColor.FromHtml("#DCE6F1");
+                tableRange.Style.Font.Bold = true;
+                tableRange.Style.Border.OutsideBorder = XLBorderStyleValues.Thin; 
+                tableRange.Style.Border.OutsideBorderColor = XLColor.White;
+
+
+
+                DataTable dtSummary = _dalONReports.Get_LCBO_Inventory_Store_Counts_by_week(reportWeek);
+
+                col = 1;
+                row++;
+
+                // Build a row per user and fill product columns with store_count
+                var userNames = dtSummary.AsEnumerable()
+                    .Select(r => r.Field<string>("first_name") ?? string.Empty)
+                    .Distinct();
+
+                sumStartRow = row;
+                foreach (var userName in userNames)
+                {
+                    // write user name in first column
+                    summarySheet.Cell(row, 1).Value = userName;
+
+                    summarySheet.Cell(row, 1).Style.Font.Bold = true;
+
+                    // find all sku rows for this user
+                    var rowsForUser = dtSummary.AsEnumerable()
+                        .Where(r => (r.Field<string>("first_name") ?? string.Empty) == userName);
+
+                  
+                    foreach (var urs in rowsForUser)
+                    {
+                        // display_index should point to the product column (starting at 2)
+                        int displayIndex = 0;
+                        try
+                        {
+                            displayIndex = Convert.ToInt32(urs["display_index"]);
+                        }
+                        catch
+                        {
+                            continue; // skip if display_index invalid 
+
+                        }
+
+                        int productCol = 1 + displayIndex; // matches header generation above
+
+                        //  summarySheet.Cell(row, productCol).Value = urs["store_count"].ToString();
+
+                        var cell = summarySheet.Cell(row, productCol);
+
+                        cell.Value = urs["store_count"] == DBNull.Value
+                            ? 0
+                            : Convert.ToInt32(urs["store_count"]);
+                    }
+
+                    tableRange = summarySheet.Range(row, 1, row, endCol-1);
+                    tableRange.Style.Fill.BackgroundColor = XLColor.FromHtml("#F2F2F2");
+                    tableRange.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                    tableRange.Style.Border.OutsideBorderColor = XLColor.White;
+
+                    row++;
+                }
+
+                
+                sumEndRow = row-1;
+                // Place totals immediately after the last user row
+                int totalRow = sumEndRow + 2;
+
+                // Write the Total label in the first column
+                summarySheet.Cell(totalRow, 1).Value = "Total";
+
+                // Fill totals for each product column
+                for (int i = 0; i < dtDisplayProducts.Rows.Count; i++)
+                {
+                    int productCol = 2 + i; // product columns start at column 2
+                    string columnLetter = XLHelper.GetColumnLetterFromNumber(productCol);
+                    // SUM from dataStartRow to dataEndRow for this product column
+                    summarySheet.Cell(totalRow, productCol).FormulaA1 = $"SUM({columnLetter}{sumStartRow}:{columnLetter}{sumEndRow})";                  
+                }
+
+                tableRange = summarySheet.Range(totalRow, 1, totalRow, endCol-1);
+                tableRange.Style.Fill.BackgroundColor = XLColor.FromHtml("#DCE6F1");
+                tableRange.Style.Font.Bold = true;
+                tableRange.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                tableRange.Style.Border.OutsideBorderColor = XLColor.White;
+
+                row = totalRow+1;
+
+                summarySheet.Columns(1, endCol).Width = 18;
+                //  summarySheet.Columns().AdjustToContents();
+
+            }
+
+
+            
+        }
+    }
+}
+

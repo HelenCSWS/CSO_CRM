@@ -1,10 +1,13 @@
-﻿using MySqlConnector;
+﻿using CSO_MVC.BAL;
+using CSO_MVC.DAL;
 using CSO_MVC.Models;
+using DocumentFormat.OpenXml.Office2010.CustomUI;
+using Microsoft.Extensions.Logging;
+using MySqlConnector;
 using System;
 using System.Collections.Generic;
 using System.Data;
-using CSO_MVC.DAL;
-using Microsoft.Extensions.Logging;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace CSO_MVC.DAL
 {
@@ -282,6 +285,65 @@ WHERE co.invoice_number = @invoiceNo
             }
         }
 
+        //get single lcbo fiscal week by given reportDate
+        public DataTable Get_LCBO_Fiscal_Week(DateTime reportDate)
+        {
+            try
+            {
+                string sqlCommand = @"
+            SELECT *
+            FROM on_fiscal
+            WHERE @report_date BETWEEN start_date AND end_date";
+
+                Dictionary<string, string> parameters = new()
+                {
+                    { "report_date", reportDate.ToString("yyyy-MM-dd") }
+                };
+
+                return _dbConnector.GetDataFromDatabase(
+                    false,
+                    sqlCommand,
+                    parameters);
+            }
+            catch (Exception ex)
+            {
+                // Log exception here
+                return null;
+            }
+        }
+
+
+        public DataTable Get_LCBO_Report_Weeks(DateTime currentReportDate)
+        {
+            
+            DataTable reportDateInfo = Get_LCBO_Fiscal_Week(currentReportDate);
+            string? fiscal_week = reportDateInfo.Rows.Count > 0 ? reportDateInfo.Rows[0]["year_week"].ToString() : "0";
+
+            string fiscalWeekFilter =(int.Parse(fiscal_week) -8).ToString();
+            try
+            {
+                string sqlCommand = @"
+                                    SELECT distinct import_date, fiscal_week
+                                    FROM on_lcbo_inventory
+                                    where fiscal_week > @fiscalWeekFilter
+                                    order by fiscal_week desc";
+
+                Dictionary<string, string> parameters = new()
+                {
+                    { "fiscalWeekFilter", fiscalWeekFilter }
+                };
+
+                return _dbConnector.GetDataFromDatabase(
+                    false,
+                    sqlCommand,
+                    parameters);
+            }
+            catch (Exception ex)
+            {
+                // Log exception here
+                return null;
+            }
+        }
         public DataTable Get_LCBO_Inventory_Store_Counts(DateTime report_date)
         {
             try
@@ -370,5 +432,64 @@ string sqlCommand = @"
             }
         }
 
+        public DataTable Get_LCBO_Inventory_Store_Counts_by_week(string fiscal_week)
+        {
+            //string fiscal_week_str = fiscal_year.ToString() + fiscal_week.ToString("D2");
+            try
+            {
+                
+                string sqlCommand = @"
+                              SELECT
+                                    u.user_id,
+                                    u.first_name,
+                                    i.sku,
+                                    i.product_name,
+                                    COUNT(DISTINCT c.customer_id) AS store_count,
+                                    odp.display_index
+                                FROM users u
+                                INNER JOIN users_customers uc
+                                    ON u.user_id = uc.user_id
+                                    AND uc.deleted = 0
+                                INNER JOIN customers c
+                                    ON uc.customer_id = c.customer_id
+                                    AND c.deleted = 0
+                                    AND c.lkup_store_type_id = 25
+                                INNER JOIN on_lcbo_inventory i
+                                    ON c.licensee_number = i.licensee_number
+                                INNER JOIN on_distribution_products odp
+                                    ON odp.sku = i.sku
+                                WHERE u.province_id = 5
+                                    AND u.deleted = 0
+                                    AND u.user_color <> ''
+                                    AND i.fiscal_week = @fiscal_week
+                                   
+                                GROUP BY
+                                    u.user_id,
+                                    u.first_name,
+                                    i.sku,
+                                  
+                                    odp.display_index
+                                ORDER BY
+                                    u.first_name,
+                                    odp.display_index;
+                                    ";
+                Dictionary<string, string> parameters = new()
+                {
+                    { "fiscal_week",fiscal_week },
+
+                };
+
+                DataTable dt = _dbConnector.GetDataFromDatabase(false, sqlCommand, parameters);
+
+                return dt;
+            }
+            catch (Exception ex)
+            {
+
+                return null;
+            }
+        }
+
+              
     }
 }
