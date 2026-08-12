@@ -248,7 +248,7 @@ WHERE co.invoice_number = @invoiceNo
 
         public DataTable Get_LCBO_Distribution_Products()
         {
-            const string sql = "SELECT * FROM on_distribution_products ORDER BY display_index";
+            const string sql = "SELECT * FROM distribution_products where province_id =5 ORDER BY display_index";
 
             try
             {
@@ -365,8 +365,9 @@ WHERE co.invoice_number = @invoiceNo
                                                 AND c.lkup_store_type_id = 25
                                             INNER JOIN on_lcbo_inventory i
                                                 ON c.licensee_number = i.licensee_number
-                                            INNER JOIN on_distribution_products odp
+                                            INNER JOIN distribution_products odp
                                                 ON i.sku = odp.sku
+                                                and odp.province_id=5
                                             WHERE u.province_id = 5
                                                 AND u.deleted = 0
                                                 AND u.user_color <> ''
@@ -398,8 +399,9 @@ string sqlCommand = @"
                                     AND c.lkup_store_type_id = 25
                                 INNER JOIN on_lcbo_inventory i
                                     ON c.licensee_number = i.licensee_number
-                                INNER JOIN on_distribution_products odp
+                                INNER JOIN distribution_products odp
                                     ON odp.sku = i.sku
+                                    and odp.province_id =5
                                 WHERE u.province_id = 5
                                     AND u.deleted = 0
                                     AND u.user_color <> ''
@@ -456,8 +458,9 @@ string sqlCommand = @"
                                     AND c.lkup_store_type_id = 25
                                 INNER JOIN on_lcbo_inventory i
                                     ON c.licensee_number = i.licensee_number
-                                INNER JOIN on_distribution_products odp
+                                INNER JOIN distribution_products odp
                                     ON odp.sku = i.sku
+                                    and odp.province_id =5
                                 WHERE u.province_id = 5
                                     AND u.deleted = 0
                                     AND u.user_color <> ''

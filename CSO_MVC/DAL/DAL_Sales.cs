@@ -215,11 +215,15 @@ namespace CSO_MVC.DAL
 
         
 
-        public void clearLDBOInventory(string importdate)
+        public void clearInventory(string importdate, int province_id =5)
         {
+            // yyyy-mm-dd
             string import_date = $"{importdate.Substring(0, 4)}-{importdate.Substring(4, 2)}-{importdate.Substring(6, 2)}";
 
-            // region 1
+            if(province_id==3)
+            {
+
+            }
             string sqlCommand = "DELETE FROM on_lcbo_inventory WHERE import_date = @import_date";
 
             Dictionary<string, string> parameters = new()
@@ -236,30 +240,28 @@ namespace CSO_MVC.DAL
             //MD_Sales mD_Sales = new MD_Sales();
             DAL_Reports dal_Reports = new DAL_Reports();
             DataTable reportDateInfo = dal_Reports.Get_LCBO_Fiscal_Week(Convert.ToDateTime(mdData.import_date));
-            string reportWeek = reportDateInfo.Rows.Count > 0 ? reportDateInfo.Rows[0]["year_week"].ToString() : "";
+            string? reportWeek = reportDateInfo.Rows.Count > 0 ? reportDateInfo.Rows[0]["year_week"].ToString() : "";
             
             try
             {
                 string sqlCommand = @" INSERT INTO on_lcbo_inventory (
-                        import_date, 
-                            
+                            import_date, 
                             sku,  product_name, licensee_number,
                             listing_status,
                             bottle_on_hand, 
-fiscal_week) 
-                                VALUES
+                            fiscal_week) VALUES
                             (@import_date,  @sku, @product_name, @licensee_number, @listing_status, @bottle_on_hand, @fiscal_week )";
 
                 Dictionary<string, string> parameters = new()
-            {
-                { "import_date", mdData.import_date },
-                { "sku", mdData.sku },
-                { "product_name", mdData.product_name },
-                { "licensee_number", mdData.licensee_number },
-                { "listing_status", mdData.listing_status },
-                { "bottle_on_hand", mdData.qty_on_hand.ToString()},
-                { "fiscal_week", reportWeek }
-            };
+                {
+                    { "import_date", mdData.import_date },
+                    { "sku", mdData.sku },
+                    { "product_name", mdData.product_name },
+                    { "licensee_number", mdData.licensee_number },
+                    { "listing_status", mdData.listing_status },
+                    { "bottle_on_hand", mdData.qty_on_hand.ToString()},
+                    { "fiscal_week", reportWeek }
+                };
 
                 _CSWSGlobalDAL.Exe_SQL(false, sqlCommand, parameters);
 

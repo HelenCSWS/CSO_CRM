@@ -392,26 +392,13 @@ namespace CSO_MVC.Controllers
 
                     }
 
-                    //// If validation passed and we have parsed rows, insert to temp and import
-                    //if (parsedRows.Count > 0)
-                    //{
-                    //    DAL_Sales dal = new DAL_Sales();
-                    //    dal.clearLDBOInventory(importDate); // clear temp table before inserting new data
-
-                    //    foreach (var r in parsedRows)
-                    //    {
-                    //        dal.Insert_lcbo_inventory(r);
-                    //    }
-                    //}
-
                     if (parsedRows.Count > 0)
                     {
                         DAL_Sales dal = new DAL_Sales();
-                        dal.clearLDBOInventory(importDate); // clear temp table before inserting new data
+                        dal.clearInventory(importDate); // clear temp table before inserting new data
 
                         dal.BulkInsertLCBOInventory(parsedRows, importDate);
                     }
-
                     else
                     {
                         // No valid parsed rows
@@ -535,6 +522,220 @@ namespace CSO_MVC.Controllers
                 Console.WriteLine($"[UploadONSales] Exception: {ex.Message}");
                 Console.WriteLine($"[UploadONSales] Stack Trace: {ex.StackTrace}");
                 return BadRequest(new { error = $"Upload failed: {ex.Message}" });
+            }
+        }
+
+
+        [HttpPost]
+        public IActionResult UploadMBItems(IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+            {
+                return BadRequest("No valid file detected.");
+            }
+            var fileName = file.FileName;
+
+            Stream? datFileStream = null;
+            string? datFileName = null;
+
+            try
+            {
+                // Check file extension - must be .dat or .zip
+            
+                bool isDat = file.FileName.EndsWith(".txt", StringComparison.OrdinalIgnoreCase);
+
+                if (!isDat)
+                {
+                    return BadRequest("Please upload a correct .txt file.");
+                }
+
+                if (isDat)
+                {
+                    // Direct .dat file
+                    datFileStream = new MemoryStream();
+                    file.OpenReadStream().CopyTo(datFileStream);
+                    datFileStream.Position = 0;
+                    datFileName = file.FileName;
+                }
+
+                // Parse the .dat file
+                var parsedRows = new List<MBItems>();
+
+                using (var reader = new StreamReader(datFileStream))
+                {
+                    string? line;
+                    int lineNumber = 0;
+
+                    while ((line = reader.ReadLine()) != null)
+                    {
+                        lineNumber++;
+
+                        // Skip empty lines
+                        if (string.IsNullOrWhiteSpace(line))
+                            continue;
+
+                        string[] columns = line.Split('\t');
+
+                        if (columns.Length != 34)
+                        {
+                            return BadRequest(
+                                $"Invalid file format. Line {lineNumber} contains {columns.Length} columns. Expected exactly 34 columns.");
+                        }
+
+                        try
+                        {
+                            MBItems record = new MBItems
+                            {
+                                item_number = CSHelper.GetStringFromTxt(columns, 1),
+                                status = CSHelper.GetStringFromTxt(columns, 2),
+                                listing = CSHelper.GetIntFromTxt(columns, 4),
+                                format = CSHelper.GetStringFromTxt(columns, 5),
+                                retail_price = CSHelper.GetDecimalFromTxt(columns, 6),
+                                desciption = CSHelper.GetStringFromTxt(columns, 11),
+                                ava_cases = CSHelper.GetIntFromTxt(columns, 16),
+                                ava_bottles = CSHelper.GetIntFromTxt(columns, 17),
+                                cases_allocation = CSHelper.GetIntFromTxt(columns, 19),
+                                units_allocation = CSHelper.GetIntFromTxt(columns, 20),
+                                po_number = CSHelper.GetStringFromTxt(columns, 24),
+                                po_due = CSHelper.GetStringFromTxt(columns, 25),
+                                po_total = CSHelper.GetIntFromTxt(columns, 26),
+                                total_on_order = CSHelper.GetIntFromTxt(columns, 33)
+                            };
+
+                            parsedRows.Add(record);
+                        }
+                        catch (Exception ex)
+                        {
+                            return BadRequest($"Error parsing line {lineNumber}: {ex.Message}");
+                        }
+                    }
+
+                    if (parsedRows.Count == 0)
+                    {
+                        return BadRequest("The file does not contain any valid data.");
+                    }
+                }
+
+
+
+                return Json(new
+                {
+                    success = true,
+                    
+                });
+
+
+            }
+            catch (Exception ex)
+            {
+                return BadRequest("Error processing the file: " + ex.Message);
+            }
+            finally
+            {
+                datFileStream?.Dispose();
+            }
+        }
+
+
+        [HttpPost]
+        public IActionResult UploadMBInventory(IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+            {
+                return BadRequest("No valid file detected.");
+            }
+            var fileName = file.FileName;
+
+            Stream? datFileStream = null;
+            string? datFileName = null;
+
+            try
+            {
+                // Check file extension - must be .dat or .zip
+
+                bool isDat = file.FileName.EndsWith(".txt", StringComparison.OrdinalIgnoreCase);
+
+                if (!isDat)
+                {
+                    return BadRequest("Please upload a correct .txt file.");
+                }
+
+                if (isDat)
+                {
+                    // Direct .dat file
+                    datFileStream = new MemoryStream();
+                    file.OpenReadStream().CopyTo(datFileStream);
+                    datFileStream.Position = 0;
+                    datFileName = file.FileName;
+                }
+
+                // Parse the .dat file
+                var parsedRows = new List<MB_Inventory>();
+
+                using (var reader = new StreamReader(datFileStream))
+                {
+                    string? line;
+                    int lineNumber = 0;
+
+                    while ((line = reader.ReadLine()) != null)
+                    {
+                        lineNumber++;
+
+                        // Skip empty lines
+                        if (string.IsNullOrWhiteSpace(line))
+                            continue;
+
+                        string[] columns = line.Split('\t');
+
+                        if (columns.Length != 5)
+                        {
+                            return BadRequest(
+                                $"Invalid file format. Line {lineNumber} contains {columns.Length} columns. Expected exactly 34 columns.");
+                        }
+
+                        try
+                        {
+                            MB_Inventory record = new MB_Inventory
+                            {
+                                sku = CSHelper.GetStringFromTxt(columns, 1),
+                                licensee_number = CSHelper.GetStringFromTxt(columns, 2),
+                                onhand_cases = CSHelper.GetIntFromTxt(columns, 3),
+                                onhand_bottles = CSHelper.GetIntFromTxt(columns, 4),
+                                import_date = "",
+
+                            };
+
+                            parsedRows.Add(record);
+                        }
+                        catch (Exception ex)
+                        {
+                            return BadRequest($"Error parsing line {lineNumber}: {ex.Message}");
+                        }
+                    }
+
+                    if (parsedRows.Count == 0)
+                    {
+                        return BadRequest("The file does not contain any valid data.");
+                    }
+                }
+
+
+
+                return Json(new
+                {
+                    success = true,
+
+                });
+
+
+            }
+            catch (Exception ex)
+            {
+                return BadRequest("Error processing the file: " + ex.Message);
+            }
+            finally
+            {
+                datFileStream?.Dispose();
             }
         }
 

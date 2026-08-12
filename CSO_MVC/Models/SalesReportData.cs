@@ -42,4 +42,34 @@ namespace CSO_MVC.Models
         public List<string> NewCustomers { get; set; } = new List<string>();
         public List<string> NewProducts { get; set; } = new List<string>();
     }
+
+    public class MBItems
+    {
+        public string item_number { get; set; }
+        public string status { get; set; }
+        public int listing { get; set; }
+        public string format { get; set; }
+        public decimal retail_price { get; set; }
+        public string desciption { get; set; }
+
+        public int ava_cases { get; set; }
+        public int ava_bottles { get; set; }
+        public int cases_allocation { get; set; }
+        public int units_allocation { get; set; }
+        public string po_number { get; set; }
+        public string po_due { get; set; }
+        public int po_total { get; set; }
+        public int total_on_order { get; set; }
+    }
+
+
+    public class MB_Inventory
+    {
+        public string sku { get; set; }
+        public string licensee_number { get; set; }
+        public int onhand_cases { get; set; }
+        public int onhand_bottles { get; set; }
+        public string import_date { get; set; }
+
+    }
 }

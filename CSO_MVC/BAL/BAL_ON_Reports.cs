@@ -1,8 +1,8 @@
 ﻿using ClosedXML.Excel;
 using CSO_MVC.DAL;
-using DocumentFormat.OpenXml.ExtendedProperties;
-using DocumentFormat.OpenXml.Spreadsheet;
+
 using System.Data;
+using System.Net;
 
 namespace CSO_MVC.BAL
 {
@@ -482,6 +482,32 @@ namespace CSO_MVC.BAL
 
             
         }
+
+        public void CreateFiscoCalendarSheet(XLWorkbook workbook)
+        {
+            var summarySheet = workbook.Worksheets.Add("Fiscal Calendar");
+
+            string imageUrl = "https://crm.christopherstewart.com/Resources/ON/LCBO_Fiscal_2026_2027.jpg";
+
+            // Download the image
+            using (var webClient = new WebClient())
+            {
+                byte[] imageBytes = webClient.DownloadData(imageUrl);
+
+                using (var stream = new MemoryStream(imageBytes))
+                {
+                    var picture = summarySheet.AddPicture(stream)
+                                              .MoveTo(summarySheet.Cell("B2"));
+
+                    // Optional: Resize
+                    picture.Width = 583;
+                    picture.Height = 895;
+                }
+            }
+
+            summarySheet.Columns().AdjustToContents();
+        }
+
     }
 }
 

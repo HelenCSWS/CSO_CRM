@@ -1,0 +1,29 @@
+﻿@{
+    ViewData["Title"] = "ON LCBO Products Distribution";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@model dynamic
+
+<link rel="stylesheet" href="~/css/uploads.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/onsales.css" asp-append-version="true" />
+
+<div class="LCBO-inventory">
+<div class="download-container flex-container">
+    <img src="~/image/icons/info-blue.svg" class="info-icon" />
+    <div>The latest LCBO Products Distribution import date: <span id="sp_importdate" class="latest-date">@ViewBag.ImportDate</span></div>
+    @* <div>The latest LCBO Products Distribution import date: <span id="sp_importdate" class="latest-date">2026-06-21</span></div> *@
+    <div class="flex-container download-link" id="btn_lcbo_products_distribution">
+        <img src="~/image/icons/download-blue.svg" class="info-icon lcbo-dist-dowload-icon" />
+
+        <a href="#"> Download the latest report </a>
+    </div>
+
+</div>
+</div>
+
+
+
+@section Scripts {
+    <script src="~/js/onsales.js"></script>
+}

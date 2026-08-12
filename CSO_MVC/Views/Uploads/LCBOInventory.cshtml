@@ -12,25 +12,21 @@
 <div class="LCBO-inventory">
     <div class="download-container flex-container"> 
         <img src="~/image/icons/info-blue.svg" class="info-icon" />
-        <div>The lastest LCBO Products Distribution import date: <span id="sp_importdate" class="latest-date">@ViewBag.ImportDate</span></div>
+        <div>The latest LCBO Products Distribution import date: <span id="sp_importdate" class="latest-date">@ViewBag.ImportDate</span></div>
         @* <div>The lastest LCBO Products Distribution import date: <span id="sp_importdate" class="latest-date">2026-06-21</span></div> *@
         <div class="flex-container download-link" id="btn_lcbo_products_distribution">
-        <img src="~/image/icons/download-blue.svg" class="info-icon lcbo-dist-dowload-icon" />
-                  
-            <a href="#"> Download the lastest report. </a>
+            <img src="~/image/icons/download-blue.svg" class="info-icon lcbo-dist-dowload-icon" />
+            <a href="#"> Download the latest report </a>
         </div>
-         
     </div>
-
+                        
     <div class="upload-container">
-
         <div class="select-lcbo-period flex-container">
             <div class="bg-circle upload-icon"><img class="div-icon" src="/image/icons/upload-cloud.svg" /></div>
             <div class="title-upload-dist">Upload LCBO Inventory Distribution Document</div>
         </div>
         <hr />
       
-
         <!-- Drag and Drop Zone -->
         <div id="drop-zone" class="drop-zone">
             <div class="bg-circle upload-file-icon"><img class="div-icon" src="/image/icons/upload-file.svg" /></div>
@@ -49,10 +45,9 @@
         </div>
 
         <!-- Upload Button -->
-        
-            <button type="button" id="upload-btn"  class="btn-upload" disabled data-report-type="52">
+        <button type="button" id="upload-btn"  class="btn-upload" disabled data-report-type="52">
             <img class="upload-btn-icon" src="~/image/icons/upload-white.svg" /> Upload File
-            </button>
+        </button>
         
         <!-- Progress Bar -->
         <div id="upload-progress" class="upload-progress" style="display:none; margin-top:10px; background:#f3f3f3; border:1px solid #ccc; height:20px; width:100%;">
@@ -61,10 +56,7 @@
 
         <!-- Server Response Result -->
         <div id="upload-result" class="upload-result" style="display: none; margin-top:10px;"></div>
-
-    
     </div>
-
 </div>
 
 @section Scripts {

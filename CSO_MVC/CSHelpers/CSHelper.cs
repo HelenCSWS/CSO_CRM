@@ -77,6 +77,41 @@ namespace CSO_MVC.CSHelpers
             }
         }
 
+        public static string GetStringFromTxt(string[] cols, int index)
+        {
+            return index < cols.Length ? cols[index].Trim() : "";
+        }
 
+        public static int GetIntFromTxt(string[] cols, int index)
+        {
+            if (index >= cols.Length)
+                return 0;
+
+            int.TryParse(cols[index].Replace(",", "").Trim(), out int value);
+            return value;
+        }
+
+        public static decimal GetDecimalFromTxt(string[] cols, int index)
+        {
+            if (index >= cols.Length)
+                return 0;
+
+            decimal.TryParse(
+                cols[index].Replace("$", "").Replace(",", "").Trim(),
+                out decimal value);
+
+            return value;
+        }
+
+        public static DateTime? GetDateFromTxt(string[] cols, int index)
+        {
+            if (index >= cols.Length)
+                return null;
+
+            if (DateTime.TryParse(cols[index].Trim(), out DateTime dt))
+                return dt;
+
+            return null;
+        }
     }
 }

@@ -108,6 +108,10 @@
             formData.append("file", selectedFiles[0]);      
             $("#btn_lcbo_products_distribution").hide();
         }
+        else if (report_type === "31") {
+            formData.append("file", selectedFiles[0]);
+            $("#btn_lcbo_products_distribution").hide();
+        }
 
         // prepare UI
         uploadResult.style.display = 'none';
@@ -208,8 +212,6 @@
                 uploadResult.className = 'upload-result success';
                 uploadResult.innerHTML = '<strong>Upload processed.</strong>';
 
-                console.log(data);
-                console.log("data:", data["import_date"]);
                 $("#sp_importdate").text(data["import_date"]);
 
                 // Hide upload controls on success
@@ -217,7 +219,7 @@
                     dropZone.style.display = 'none';
                     fileInput.style.display = 'none';
                     uploadBtn.style.display = 'none';
-                    fileInfo.style.display = 'none';
+                    fileInfo.style.display = 'none'; 
                 } catch (e) {
                     // ignore if elements not present
                 }
@@ -242,8 +244,7 @@
         };
         xhr.send(formData);
     });
-
-  
+     c 
         // Render new items (customers and products) in the container
         window.renderNewItems = function (newItems, container) {
             const newCustomersList = document.getElementById('new-customers-list');
