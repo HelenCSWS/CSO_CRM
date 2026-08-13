@@ -48,7 +48,20 @@ namespace CSO_MVC.Controllers
             return View();
         }
 
-     
+        public IActionResult MBLInventory()
+        {
+            //DAL_Reports dalReports = new DAL_Reports();
+
+            //DateTime lastDate = dalReports.Get_Lastest_LCBO_Distribution_Date();
+            //ViewBag.ImportDate = lastDate.ToString("yyyy-MM-dd");
+
+            ViewBag.ImportDate = "2026-08-12";
+
+
+            return View();
+        }
+
+
 
         public async Task<byte[]?> DownloadLcboFile()
         {
@@ -394,8 +407,9 @@ namespace CSO_MVC.Controllers
 
                     if (parsedRows.Count > 0)
                     {
-                        DAL_Sales dal = new DAL_Sales();
-                        dal.clearInventory(importDate); // clear temp table before inserting new data
+                        DAL_Inventory dal = new DAL_Inventory();
+                        string ficalweek = dal.Get_LCBO_FiscalWeek(importDate);
+                        dal.clearInventory(ficalweek, 5); // clear temp table before inserting new data
 
                         dal.BulkInsertLCBOInventory(parsedRows, importDate);
                     }
@@ -638,7 +652,7 @@ namespace CSO_MVC.Controllers
 
 
         [HttpPost]
-        public IActionResult UploadMBInventory(IFormFile file)
+        public IActionResult UploadMBLInventory(IFormFile file)
         {
             if (file == null || file.Length == 0)
             {
@@ -670,13 +684,14 @@ namespace CSO_MVC.Controllers
                 }
 
                 // Parse the .dat file
-                var parsedRows = new List<MB_Inventory>();
+                var parsedRows = new List<MBInventoryData>();
 
                 using (var reader = new StreamReader(datFileStream))
                 {
                     string? line;
                     int lineNumber = 0;
-
+                    string agent_number = "";
+                    string current_year_week = "";
                     while ((line = reader.ReadLine()) != null)
                     {
                         lineNumber++;
@@ -685,24 +700,42 @@ namespace CSO_MVC.Controllers
                         if (string.IsNullOrWhiteSpace(line))
                             continue;
 
-                        string[] columns = line.Split('\t');
+                        string[] columns = line.Split(',');
 
-                        if (columns.Length != 5)
+                        if (columns.Length != 6)
                         {
                             return BadRequest(
-                                $"Invalid file format. Line {lineNumber} contains {columns.Length} columns. Expected exactly 34 columns.");
+                                $"Invalid file format. Line {lineNumber} contains {columns.Length} columns. Expected exactly 6 columns.");
+                        }
+
+                        if (agent_number == "")
+                        {
+                            agent_number = CSHelper.GetStringFromTxt(columns, 0);
+                            if (agent_number != "74717")
+                            {
+                                return BadRequest($"Invalid file.");
+                            }
                         }
 
                         try
                         {
-                            MB_Inventory record = new MB_Inventory
+                            if (current_year_week == "")
                             {
+                                current_year_week = DateTime.Now.ToString("yyyy") + CSHelper.GetWeekOfYear(DateTime.Today).ToString();
+                            }
+
+                            MBInventoryData record = new MBInventoryData
+                            {
+
                                 sku = CSHelper.GetStringFromTxt(columns, 1),
                                 licensee_number = CSHelper.GetStringFromTxt(columns, 2),
-                                onhand_cases = CSHelper.GetIntFromTxt(columns, 3),
-                                onhand_bottles = CSHelper.GetIntFromTxt(columns, 4),
-                                import_date = "",
+                                
 
+                                onhand_cases = CSHelper.GetIntFromTxt(columns, 4),
+                                onhand_bottles = CSHelper.GetIntFromTxt(columns, 5),
+                                import_date = DateTime.Today.ToString("yyyy-MM-dd"),
+                                year_week = DateTime.Now.ToString("yyyy")+CSHelper.GetWeekOfYear(DateTime.Today).ToString(),
+                               
                             };
 
                             parsedRows.Add(record);
@@ -717,9 +750,22 @@ namespace CSO_MVC.Controllers
                     {
                         return BadRequest("The file does not contain any valid data.");
                     }
+
+                    if (parsedRows.Count > 0)
+                    {
+                        DAL_Inventory dal = new DAL_Inventory();
+                        //string ficalweek = 
+                        dal.clearInventory(current_year_week, 3); // clear temp table before inserting new data
+
+                        dal.BulkInsertMBLInventory(parsedRows);
+                    }
+                    else
+                    {
+                        // No valid parsed rows
+                        return BadRequest("Please upload a correct .dat file.");
+                    }
+                   
                 }
-
-
 
                 return Json(new
                 {

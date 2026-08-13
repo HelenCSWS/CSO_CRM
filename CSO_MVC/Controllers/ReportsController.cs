@@ -51,6 +51,17 @@ namespace CSO_MVC.Controllers
             return View();
         }
 
+        public IActionResult MBLProductsDistribution()
+        {
+            //DAL_Reports dalReports = new DAL_Reports();
+
+            //DateTime lastDate = dalReports.Get_Lastest_LCBO_Distribution_Date();
+           ViewBag.ImportDate = "2026-08-12";
+
+
+            return View();
+        }
+
         // Returns JSON array of years (or months if year provided) for a province
         [HttpGet]
         public IActionResult GetMarketSalePeriod(int provinceId, int? year)
@@ -175,29 +186,6 @@ namespace CSO_MVC.Controllers
 
                     string currentProductName = salesRow["product_name"]?.ToString() ?? string.Empty;// salesRow["product_name"].ToString();
                     string currentSKU = salesRow["skua"]?.ToString() ?? string.Empty; //salesRow["skua"].ToString();
-
-             
-                    //// Only write product name if it's different from previous row
-                    //if (currentProductName != lastProductName)
-                    //{
-                    //    worksheet.Cell(row, 1).Value = currentProductName;
-                    //    lastProductName = currentProductName;
-                    //}
-                    //else
-                    //{
-                    //    worksheet.Cell(row, 1).Value = ""; // or skip entirely
-                    //}
-
-                    //if(currentSKU != lastSKU)   {
-                    //    worksheet.Cell(row, 2).Value = currentSKU;
-                    //    lastSKU= currentSKU;
-                    //}
-                    //else
-                    //{
-                    //    worksheet.Cell(row, 2).Value = ""; // or skip entirely
-                    //}
-
-
 
                     worksheet.Cell(row, 1).Value = salesRow["product_name"].ToString();
                     worksheet.Cell(row, 2).Value = salesRow["skua"].ToString();

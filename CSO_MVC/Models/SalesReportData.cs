@@ -63,13 +63,16 @@ namespace CSO_MVC.Models
     }
 
 
-    public class MB_Inventory
+    public class MBInventoryData
     {
         public string sku { get; set; }
+        public string product_name { get; set; }
         public string licensee_number { get; set; }
         public int onhand_cases { get; set; }
         public int onhand_bottles { get; set; }
         public string import_date { get; set; }
+
+        public string year_week { get; set; }
 
     }
 }

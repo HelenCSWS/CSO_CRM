@@ -92,7 +92,7 @@
     uploadBtn.addEventListener("click", function () {
 
         var report_type = this.getAttribute("data-report-type");
-
+       
         if (selectedFiles.length === 0) return;
 
         const formData = new FormData();
@@ -108,10 +108,11 @@
             formData.append("file", selectedFiles[0]);      
             $("#btn_lcbo_products_distribution").hide();
         }
-        else if (report_type === "31") {
+        else if (report_type === "32") {
             formData.append("file", selectedFiles[0]);
-            $("#btn_lcbo_products_distribution").hide();
+            $("#btn_mbll_products_distribution").hide();
         }
+
 
         // prepare UI
         uploadResult.style.display = 'none';
@@ -125,6 +126,12 @@
 
         if (report_type == 52)
             controllerlink = '/Uploads/UploadLDBOInventory'; // 52
+
+        if (report_type == 32)// MB inventory
+            controllerlink = '/Uploads/UploadMBLInventory'; // 32
+
+        console.log("controllerlink", controllerlink);
+
 
         const xhr = new XMLHttpRequest();
         xhr.open('POST',controllerlink , true);
@@ -244,7 +251,7 @@
         };
         xhr.send(formData);
     });
-     c 
+     
         // Render new items (customers and products) in the container
         window.renderNewItems = function (newItems, container) {
             const newCustomersList = document.getElementById('new-customers-list');

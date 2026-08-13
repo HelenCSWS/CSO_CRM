@@ -1,0 +1,65 @@
+﻿@{
+    ViewData["Title"] = "ON Upload LCBO Distribution";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@model dynamic
+
+<link rel="stylesheet" href="~/css/onsales.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/uploads.css" asp-append-version="true" />
+
+<input hidden="" value="3" />
+<div class="LCBO-inventory">
+    <div class="download-container flex-container"> 
+        <img src="~/image/icons/info-blue.svg" class="info-icon" />
+        <div>The latest MBL Products Distribution import date: <span id="sp_importdate" class="latest-date">@ViewBag.ImportDate</span></div>
+        @* <div>The lastest LCBO Products Distribution import date: <span id="sp_importdate" class="latest-date">2026-06-21</span></div> *@
+        <div class="flex-container download-link" id="btn_mbll_products_distribution">
+            <img src="~/image/icons/download-blue.svg" class="info-icon lcbo-dist-dowload-icon" />
+            <a href="#"> Download the latest report </a>
+        </div>
+    </div>
+                        
+    <div class="upload-container">
+        <div class="select-lcbo-period flex-container">
+            <div class="bg-circle upload-icon"><img class="div-icon" src="/image/icons/upload-cloud.svg" /></div>
+            <div class="title-upload-dist">Upload MBL Inventory Distribution Document</div>
+        </div>
+        <hr />
+      
+        <!-- Drag and Drop Zone -->
+        <div id="drop-zone" class="drop-zone">
+            <div class="bg-circle upload-file-icon"><img class="div-icon" src="/image/icons/upload-file.svg" /></div>
+            <div class="info-drag">Drag & drop your file here  </div>
+            <div class="info-browse">or <span class="browse-btn"> browse file </span></div>
+            <div class="info-accept">Accept files types: MBL formated .txt | Max file size:20MB</div>
+        </div>
+
+        <!-- Hidden File Input (Kept outside drop-zone to prevent click looping) -->
+        <input type="file" id="file-input" name="files" multiple style="display: none;" />
+
+        <!-- File Preview Info -->
+        <div id="file-info" class="file-info" style="display: none;">
+            <strong>Selected Files:</strong>
+            <ul id="selected-files-list" style="margin: 8px 0; padding-left: 20px;"></ul>
+        </div>
+
+        <!-- Upload Button -->
+        <button type="button" id="upload-btn"  class="btn-upload" disabled data-report-type="32">
+            <img class="upload-btn-icon" src="~/image/icons/upload-white.svg" /> Upload File
+        </button>
+        
+        <!-- Progress Bar -->
+        <div id="upload-progress" class="upload-progress" style="display:none; margin-top:10px; background:#f3f3f3; border:1px solid #ccc; height:20px; width:100%;">
+            <div id="upload-progress-bar" class="upload-progress-bar" style="height:100%; width:0%; background:#2F5597"></div>
+        </div>
+
+        <!-- Server Response Result -->
+        <div id="upload-result" class="upload-result" style="display: none; margin-top:10px;"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/sales.js"></script>
+    <script src="~/js/onsales.js"></script>
+}

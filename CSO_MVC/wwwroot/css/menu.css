@@ -84,3 +84,8 @@
     .dropdown-submenu:hover > .submenu {
         display: block;
     }
+
+.cs-submenu li
+{
+    color: black;
+}
