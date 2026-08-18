@@ -1,6 +1,11 @@
 ﻿@{
     ViewData["Title"] = "ON Upload LCBO Distribution";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    DistributionReportData reportData = new DistributionReportData();
+
+    reportData.report_date = ViewBag.ImportDate;
+    reportData.report_week = ViewBag.reportWeek;
+    reportData.province_id = 5;
 }
 
 @model dynamic
@@ -10,18 +15,7 @@
 <input hidden="" value="5" />
 
 <div class="store-distribution-container">
-    <div class="download-container flex-container"> 
-        <img src="~/image/icons/info-blue.svg" class="info-icon" />
-        <div class="date-info">
-            The latest import date: <span id="sp_importdate" class="latest-date">@ViewBag.ImportDate</span>;
-            <span id="sp_report_week" class="latest-date"> Week: @ViewBag.reportWeek</span>
-        </div>
-        @* <div>The lastest LCBO Products Distribution import date: <span id="sp_importdate" class="latest-date">2026-06-21</span></div> *@
-        <div class="flex-container download-link" id="btn_lcbo_products_distribution">
-            <img src="~/image/icons/download-blue.svg" class="info-icon lcbo-dist-dowload-icon" />
-            <a href="#"> Download the latest report </a>
-        </div>
-    </div>
+    @Html.Partial("~/Views/Shared/PartialViews/_StoreProductDistribution.cshtml", reportData)
                         
     <div class="upload-container">
         <div class="select-lcbo-period flex-container">
@@ -64,5 +58,5 @@
 
 @section Scripts {
     <script src="~/js/sales.js"></script>
-    <script src="~/js/onsales.js"></script>
+    <script src="~/js/reports.js"></script>
 }

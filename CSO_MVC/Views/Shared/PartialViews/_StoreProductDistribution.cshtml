@@ -1,0 +1,16 @@
+﻿@model DistributionReportData
+
+<div class="download-container flex-container">
+    <img src="~/image/icons/info-blue.svg" class="info-icon" />
+    <div class="date-info">
+        The latest report date: <span id="sp_importdate" class="latest-date">@Model.report_date</span>
+        <span id="sp_report_week" class="latest-date">Week: @Model.report_week</span>
+    </div>
+    @* <div>The latest LCBO Products Distribution import date: <span id="sp_importdate" class="latest-date">2026-06-21</span></div> *@
+    <div class="flex-container download-link" id="products_distribution" data-province-id="@Model.province_id.ToString()">
+        <img src="~/image/icons/download-blue.svg" class="info-icon lcbo-dist-dowload-icon" />
+
+        <a href="#"> Download the latest report </a>
+    </div>
+
+</div>

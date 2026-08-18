@@ -1,28 +1,21 @@
-﻿@{
+﻿@using CSO_MVC.Models
+@{
     ViewData["Title"] = "ON Upload LCBO Distribution";
     Layout = "~/Views/Shared/_Layout.cshtml";
-}
+    DistributionReportData reportData = new DistributionReportData();
 
-@model dynamic
+    reportData.report_date = ViewBag.ImportDate;
+    reportData.report_week = ViewBag.reportWeek;
+    reportData.province_id = 3;
+}
 
 <link rel="stylesheet" href="~/css/onsales.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/uploads.css" asp-append-version="true" />
 
 <input hidden="" value="3" />
 <div class="store-distribution-container">
-    <div class="download-container flex-container"> 
-        <img src="~/image/icons/info-blue.svg" class="info-icon" />
-        <div class="date-info">
-            The latest report date: <span id="sp_importdate" class="latest-date">@ViewBag.ImportDate</span>
-            <span id="sp_report_week" class="latest-date"> Week: @ViewBag.reportWeek</span>
-        </div>
-        @* <div>The lastest LCBO Products Distribution import date: <span id="sp_importdate" class="latest-date">2026-06-21</span></div> *@
-        <div class="flex-container download-link" id="products_distribution" data-province-id="3">
-            <img src="~/image/icons/download-blue.svg" class="info-icon lcbo-dist-dowload-icon" />
-
-            <a href="#"> Download the latest report </a>
-        </div>
-    </div>
+   
+    @Html.Partial("~/Views/Shared/PartialViews/_StoreProductDistribution.cshtml", reportData)
                         
     <div class="upload-container">
         <div class="select-lcbo-period flex-container">

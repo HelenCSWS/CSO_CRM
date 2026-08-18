@@ -61,16 +61,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
-//$('#csws_products').select2({
-//    placeholder: '-- Select Product --',
-//    allowClear: true,
-//    width: '300px'
-//});
-
-// view/create handlers are registered on DOMContentLoaded only when SalesReports inputs exist
-
-
-// --- Merged market period script (previously in report.js) ---
 $(function() {
     var $province = $('#province_id');
     var $year = $('#sale_year');
@@ -78,7 +68,7 @@ $(function() {
     var $reportType = $('#report_type');
 
     function populateYears(provinceId) {
-        console.log('reports.js: populateYears for province', provinceId);
+      //  console.log('reports.js: populateYears for province', provinceId);
         $year.empty();
         $month.empty();
         $.getJSON('/Reports/GetMarketSalePeriod', { provinceId: provinceId })
@@ -224,7 +214,7 @@ $("#products_distribution").on("click", function (e) {
             const url = window.URL.createObjectURL(blob);
 
             let reportDate = $("#sp_importdate").text().trim();
-            console.log("date: ", $("#sp_importdate").text());
+           // console.log("date: ", $("#sp_importdate").text());
             const a = document.createElement('a');
             a.href = url;
             a.download = filename + reportDate + '.xlsx'; // file name

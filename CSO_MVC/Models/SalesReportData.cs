@@ -75,4 +75,12 @@ namespace CSO_MVC.Models
         public string year_week { get; set; }
 
     }
+
+    public class DistributionReportData {
+        public string report_date { get; set; }
+
+        public string report_week { get; set; }
+
+        public int province_id { get; set; }
+    }
 }
