@@ -11,6 +11,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="Resources\ON\LCBO_Fiscal_2026_2027.jpg" >
+		<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	</Content>
+ </ItemGroup>
+	
+  <ItemGroup>
     <None Include="compilerconfig.json" />
   </ItemGroup>
 

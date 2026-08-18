@@ -188,3 +188,55 @@ $(function() {
             '&province_id=' + provinceId;
     });
 });
+
+
+
+$("#products_distribution").on("click", function (e) {
+  //  alert("click on me!");
+    let province_id = $(this).data("province-id");
+    let controller_url = '/Reports/GetLCBOInventory';
+    let filename = 'Ontario Product Distribution - ';
+
+    if (province_id == 3) {
+        controller_url = '/Reports/GetMBLInventory';
+        filename = 'Manitoba Product Distribution - ';
+    }
+
+    
+   // return;
+    e.preventDefault();
+    $('body').css('cursor', 'wait');
+    $.ajax({
+        url: controller_url,
+        type: 'POST',
+        xhrFields: {
+            responseType: 'blob' // Required for file download
+        },
+        success: function (data) {
+            // console.log("data sucessed");
+
+            $('body').css('cursor', 'default');
+
+            const blob = new Blob([data], {
+                type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            });
+
+            const url = window.URL.createObjectURL(blob);
+
+            let reportDate = $("#sp_importdate").text().trim();
+            console.log("date: ", $("#sp_importdate").text());
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename + reportDate + '.xlsx'; // file name
+            document.body.appendChild(a);
+            a.click();
+
+            window.URL.revokeObjectURL(url); // cleanup
+
+        },
+        error: function (err) {
+            $('body').css('cursor', 'default');
+            // console.error('Download failed', err);
+        }
+    });
+});

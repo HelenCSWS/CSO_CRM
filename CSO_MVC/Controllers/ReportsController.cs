@@ -43,9 +43,14 @@ namespace CSO_MVC.Controllers
         public IActionResult LCBOProductsDistribution()
         {
             DAL_Reports dalReports = new DAL_Reports();
-     
-            DateTime lastDate = dalReports.Get_Lastest_LCBO_Distribution_Date();
+
+            
+            DateTime lastDate = dalReports.Get_Lastest_Distribution_Date();
             ViewBag.ImportDate = lastDate.ToString("yyyy-MM-dd");
+
+            DataTable reportDateInfo = dalReports.Get_LCBO_Fiscal_Week(lastDate);
+            ViewBag.reportWeek = reportDateInfo.Rows.Count > 0 ? reportDateInfo.Rows[0]["week"].ToString() : "";
+
 
 
             return View();
@@ -53,10 +58,11 @@ namespace CSO_MVC.Controllers
 
         public IActionResult MBLProductsDistribution()
         {
-            //DAL_Reports dalReports = new DAL_Reports();
+            DAL_Reports dalReports = new DAL_Reports();
 
-            //DateTime lastDate = dalReports.Get_Lastest_LCBO_Distribution_Date();
-           ViewBag.ImportDate = "2026-08-12";
+            DateTime lastDate = dalReports.Get_Lastest_Distribution_Date(3);
+           ViewBag.ImportDate = lastDate.ToString("yyyy-MM-dd");
+            ViewBag.reportWeek = CSHelper.GetWeekOfYear(lastDate).ToString();
 
 
             return View();
@@ -231,9 +237,9 @@ namespace CSO_MVC.Controllers
                 return Json(new { success = false, message = "No inventory data found." });
             }
 
-            DataTable dtDisplayProducts = dalOnReports.Get_LCBO_Distribution_Products();
+            DataTable dtDisplayProducts = dalOnReports.Get_Distribution_Products(5);
 
-            DateTime reportDate = dalOnReports.Get_Lastest_LCBO_Distribution_Date();
+            DateTime reportDate = dalOnReports.Get_Lastest_Distribution_Date();
 
             string reportDateString = reportDate.ToString("yyyy-MM-dd");
       
@@ -246,7 +252,7 @@ namespace CSO_MVC.Controllers
                               dtDisplayProducts);
 
 
-                balONReport.CreateSummaryHistorySheet(
+                balONReport.CreateLCBOSummaryHistorySheet(
                               workbook,
                               dtInventory,
                               dtDisplayProducts,
@@ -265,6 +271,55 @@ namespace CSO_MVC.Controllers
             }
 
         }
-      
+
+        [HttpPost]
+        public IActionResult GetMBLInventory()
+        {
+            BAL_ON_Reports balONReport = new BAL_ON_Reports();
+            DAL_Reports dalOnReports = new DAL_Reports();
+
+            DataTable dtInventory = dalOnReports.Get_InventoryDetails(3);
+
+            if (dtInventory.Rows.Count == 0)
+            {
+                return Json(new { success = false, message = "No inventory data found." });
+            }
+
+            DataTable dtDisplayProducts = dalOnReports.Get_Distribution_Products(3);
+
+            DateTime reportDate = dalOnReports.Get_Lastest_Distribution_Date(3);
+
+            string reportDateString = reportDate.ToString("yyyy-MM-dd");
+
+
+            using (var workbook = new XLWorkbook())
+            {
+                balONReport.CreateInventoryDetialsSheet(
+                              workbook,
+                              dtInventory,
+                              dtDisplayProducts,
+                              3);
+
+
+                balONReport.CreateSummaryHistorySheet(
+                              workbook,
+                              dtInventory,
+                              dtDisplayProducts,
+
+                              reportDate,3);
+
+                //balONReport.CreateFiscoCalendarSheet(workbook);
+                // Summary details
+
+
+                using (var stream = new MemoryStream())
+                {
+                    workbook.SaveAs(stream);
+                    return File(stream.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "ON Product Distribution server.xlsx");
+                }
+            }
+
+        }
+
     }
 }

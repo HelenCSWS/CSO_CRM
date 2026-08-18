@@ -246,7 +246,8 @@
     }
 
     /**** LCBO inverntory*/
-.LCBO-inventory {
+.store-distribution-container {
+    width: 935px;
     .download-container {
         margin: auto;
         margin-bottom: 30px;
@@ -262,7 +263,6 @@
     }
 
     .lcbo-dist-dowload-icon {
-        margin-left: 80px;
         margin-right: 10px;
     }
 
@@ -392,4 +392,16 @@
 
 .div-option-upload{
     padding-left:20px;
+}
+
+.date-info{
+    width:520px;
+}
+
+.report-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    margin-left: 48px;
+
 }

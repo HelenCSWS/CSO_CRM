@@ -1,4 +1,5 @@
 ﻿using CSO_MVC.BAL;
+using CSO_MVC.CSHelpers;
 using CSO_MVC.DAL;
 using CSO_MVC.Models;
 using DocumentFormat.OpenXml.Office2010.CustomUI;
@@ -246,13 +247,94 @@ WHERE co.invoice_number = @invoiceNo
             }
         }
 
-        public DataTable Get_LCBO_Distribution_Products()
+        public DataTable Get_InventoryDetails(int province_id=5)
         {
-            const string sql = "SELECT * FROM distribution_products where province_id =5 ORDER BY display_index";
+            try
+            {
+                string sqlCommand = @"
+                                    SELECT 
+                                        ol.*, 
+                                        c.billing_address_street address, 
+                                        c.billing_address_city city, 
+                                        c.district_no dist,
+                                        c.class,
+                                        u.first_name,
+                                        u.user_color
+                                    FROM on_lcbo_inventory ol
+                                    LEFT JOIN customers c 
+                                        ON ol.licensee_number = c.licensee_number
+                                        AND c.lkup_store_type_id = 25
+                                        AND c.deleted = 0
+                                    LEFT JOIN users_customers uc 
+                                        ON c.customer_id = uc.customer_id
+                                    LEFT JOIN users u 
+                                        ON uc.user_id = u.user_id
+     
+                                    WHERE ol.licensee_number <900
+                                    AND     ol.import_date = (
+                                        SELECT MAX(import_date)
+                                        FROM on_lcbo_inventory)
+      -- and ol.licensee_number =101  -- for test only
+                                    order by  CAST(ol.licensee_number AS UNSIGNED), sku
+                                    ";
+
+                if (province_id == 3)
+                {
+                     sqlCommand = @"
+                                    SELECT
+                                    dp.sku,
+                                    dp.product_name,
+                                    dp.display_index,
+                                    COALESCE(ol.bottle_on_hand, 0) AS bottle_on_hand,
+                                    ol.licensee_number,
+                                    c.billing_address_street AS address,
+                                    c.billing_address_city AS city
+                                FROM distribution_products dp
+                                LEFT JOIN mb_inventory ol
+                                    ON dp.sku = ol.sku
+                                    AND ol.import_date = (
+                                        SELECT MAX(import_date)
+                                        FROM mb_inventory
+                                    )
+                                LEFT JOIN customers c
+                                    ON ol.licensee_number = c.licensee_number
+                                    AND c.lkup_store_type_id = 15
+                                    AND c.deleted = 0
+                                WHERE dp.province_id = 3
+                                ORDER BY
+                                    CAST(ol.licensee_number AS UNSIGNED),
+                                    dp.display_index;
+                                                                    ";
+                }
+
+                DataTable dt = _dbConnector.GetDataFromDatabase(false, sqlCommand);
+                return dt;
+            }
+            catch (Exception ex)
+            {
+
+                return null;
+            }
+        }
+
+        public DataTable Get_Distribution_Products(int province_id =5)
+        {
+
+            string sqlCommand = "SELECT * FROM distribution_products where province_id =@province_id ORDER BY display_index";
+
+            
 
             try
             {
-                return _dbConnector.GetDataFromDatabase(false, sql);
+                Dictionary<string, string> parameters = new()
+                {
+                    { "province_id", province_id.ToString() }
+                };
+
+                return _dbConnector.GetDataFromDatabase(
+                    false,
+                    sqlCommand,
+                    parameters);
             }
             catch (Exception ex)
             {
@@ -264,11 +346,15 @@ WHERE co.invoice_number = @invoiceNo
         }
 
 
-        public DateTime Get_Lastest_LCBO_Distribution_Date()
+        public DateTime Get_Lastest_Distribution_Date(int province_id =5)
         {
             try
             {
                 string sqlCommand = "SELECT MAX(import_date) import_date FROM on_lcbo_inventory";
+                if(province_id == 3)
+                {
+                    sqlCommand = "SELECT MAX(import_date) import_date FROM MB_inventory";
+                }
 
                 DataTable dt = _dbConnector.GetDataFromDatabase(false, sqlCommand);
 
@@ -344,6 +430,7 @@ WHERE co.invoice_number = @invoiceNo
                 return null;
             }
         }
+
         public DataTable Get_LCBO_Inventory_Store_Counts(DateTime report_date)
         {
             try
@@ -493,6 +580,96 @@ string sqlCommand = @"
             }
         }
 
-              
+        public DataTable Get_Inventory_Report_Weeks(DateTime currentReportDate, int province_id=5)
+        {
+
+            DataTable reportDateInfo = null;
+            string fiscalWeekFilter = "";
+            string inventory_talbe = "on_lcbo_inventory";
+            string week_field = "fiscal_week";
+
+            if (province_id == 5)
+            {
+                reportDateInfo = Get_LCBO_Fiscal_Week(currentReportDate);
+                string? fiscal_week = reportDateInfo.Rows.Count > 0 ? reportDateInfo.Rows[0]["year_week"].ToString() : "0";
+
+                 fiscalWeekFilter = (int.Parse(fiscal_week) - 8).ToString();
+            }
+            else
+            {
+                
+                fiscalWeekFilter = DateTime.Now.ToString("yyyy") + (Convert.ToInt32(CSHelper.GetWeekOfYear(currentReportDate))-8).ToString();
+                inventory_talbe = "mb_inventory";
+                week_field = "year_week";
+
+            }  
+            try
+            {
+                string sqlCommand = @"
+                                    SELECT distinct import_date, year_week
+                                    FROM mb_inventory
+                                    where year_week > @fiscalWeekFilter
+                                    order by year_week desc";
+
+
+                Dictionary<string, string> parameters = new()
+                {
+                    { "fiscalWeekFilter", fiscalWeekFilter },
+                };
+
+                return _dbConnector.GetDataFromDatabase(
+                    false,
+                    sqlCommand,
+                    parameters);
+            }
+            catch (Exception ex)
+            {
+                // Log exception here
+                return null;
+            }
+        }
+        public DataTable Get_MBL_Inventory_Store_Counts_by_week(string report_week)
+        {
+            //string fiscal_week_str = fiscal_year.ToString() + fiscal_week.ToString("D2");
+            try
+            {
+
+                string sqlCommand = @"
+                              SELECT
+                                dp.sku,
+                                dp.product_name,
+                                COUNT(DISTINCT i.licensee_number) AS store_count,
+                                dp.display_index
+                            FROM distribution_products dp
+                            LEFT JOIN mb_inventory i
+                                ON dp.sku = i.sku
+                                AND i.year_week = @report_week
+                            WHERE dp.province_id = 3
+                            GROUP BY
+                                dp.sku,
+                                dp.product_name,
+                                dp.display_index
+                            ORDER BY
+                                dp.display_index;
+
+                                    ";
+                Dictionary<string, string> parameters = new()
+                {
+                    { "report_week",report_week },
+
+                };
+
+                DataTable dt = _dbConnector.GetDataFromDatabase(false, sqlCommand, parameters);
+
+                return dt;
+            }
+            catch (Exception ex)
+            {
+
+                return null;
+            }
+        }
+
+
     }
 }

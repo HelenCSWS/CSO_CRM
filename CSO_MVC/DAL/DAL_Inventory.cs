@@ -180,59 +180,30 @@ namespace CSO_MVC.DAL
 
             DAL_Reports dal_Reports = new DAL_Reports();
 
-            //string sqlCommand = @"INSERT INTO mb_inventory (
-            //                import_date,                                                     
-            //                sku, product_name, 
-            //                licensee_number,                        
-            //                case_on_hand,                        
-            //                bottle_on_hand,
-            //                year_week)                             
-            //                VALUES                        
-            //                (@import_date, @sku, @product_name, @licensee_number, @case_on_hand, @bottle_on_hand, @year_week)";
-                            //string sqlCommand = @"INSERT INTO mb_inventory (
-                            //                        import_date,
-                            //                        sku,
-                            //                        product_name,
-                            //                        licensee_number,
-                            //                        case_on_hand,
-                            //                        bottle_on_hand,
-                            //                        year_week
-                            //                    )
-                            //                    SELECT
-                            //                        @import_date,
-                            //                        @sku,
-                            //                        p.product_name,
-                            //                        @licensee_number,
-                            //                        @case_on_hand,
-                            //                        @bottle_on_hand,
-                            //                        @year_week
-                            //                    FROM distribution_products p
-                            //                    WHERE p.sku = @sku
-                            //                    and p.province_id =3";
-                                              string sqlCommand = @"INSERT INTO mb_inventory (
-                                                import_date,
-                                                sku,
-                                                product_name,
-                                                licensee_number,
-                                                case_on_hand,
-                                                bottle_on_hand,
-                                                year_week
-                                            )
-                                            VALUES (
-                                                @import_date,
-                                                @sku,
-                                                COALESCE(
-                                                    (SELECT product_name
-                                                     FROM distribution_products p
-                                                     WHERE sku = @sku
-                                                        and p.province_id=3),
-                                                    ''
-                                                ),
-                                                @licensee_number,
-                                                @case_on_hand,
-                                                @bottle_on_hand,
-                                                @year_week
-                                            );";
+            string sqlCommand = @"INSERT INTO mb_inventory (
+                                import_date,
+                                sku,
+                                product_name,
+                                licensee_number,
+                                case_on_hand,
+                                bottle_on_hand,
+                                year_week
+                            )
+                            VALUES (
+                                @import_date,
+                                @sku,
+                                COALESCE(
+                                    (SELECT product_name
+                                        FROM distribution_products p
+                                        WHERE sku = @sku
+                                        and p.province_id=3),
+                                    ''
+                                ),
+                                @licensee_number,
+                                @case_on_hand,
+                                @bottle_on_hand,
+                                @year_week
+                            );";
             // Use your working DB Connector to get a raw connection
             using (MySqlConnection conn = new DBConnector().GetConnection())
             {

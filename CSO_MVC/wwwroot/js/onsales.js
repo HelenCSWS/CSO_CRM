@@ -325,10 +325,7 @@ $("#btn_lcbo_products_distribution").on("click", function (e) {
 
 $('input[name="import_type"]').on('change', function () {
     if ($(this).is(':checked')) {
-        console.log(this.value + '1111 is selected');
-
-        console.log($('input[name="import_type"]:checked').val())
-
+     
         let importType = this.value;
 
         if (importType == 2)// upload files

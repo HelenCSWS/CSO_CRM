@@ -8,10 +8,14 @@
 <link rel="stylesheet" href="~/css/uploads.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/onsales.css" asp-append-version="true" />
 
-<div class="LCBO-inventory">
+<div class="store-distribution-container">
+    <div class="report-title">LCBO Store Distribution Report</div>
 <div class="download-container flex-container">
     <img src="~/image/icons/info-blue.svg" class="info-icon" />
-    <div>The latest LCBO Products Distribution import date: <span id="sp_importdate" class="latest-date">@ViewBag.ImportDate</span></div>
+        <div class="date-info">
+            The latest import date: <span id="sp_importdate" class="latest-date">@ViewBag.ImportDate</span>;
+            <span id="sp_report_week" class="latest-date"> Week: @ViewBag.reportWeek</span>
+        </div>
     @* <div>The latest LCBO Products Distribution import date: <span id="sp_importdate" class="latest-date">2026-06-21</span></div> *@
     <div class="flex-container download-link" id="btn_lcbo_products_distribution">
         <img src="~/image/icons/download-blue.svg" class="info-icon lcbo-dist-dowload-icon" />

@@ -37,25 +37,31 @@ namespace CSO_MVC.Controllers
             return View();
         }
 
-        public IActionResult LCBOInventory()
+        public IActionResult UploadLCBOInventory()
         {
             DAL_Reports dalReports = new DAL_Reports();
 
-            DateTime lastDate = dalReports.Get_Lastest_LCBO_Distribution_Date();
+            DateTime lastDate = dalReports.Get_Lastest_Distribution_Date();
             ViewBag.ImportDate = lastDate.ToString("yyyy-MM-dd");
+
+            DataTable reportDateInfo = dalReports.Get_LCBO_Fiscal_Week(lastDate);
+            ViewBag.reportWeek = reportDateInfo.Rows.Count > 0 ? reportDateInfo.Rows[0]["week"].ToString() : "";
+
+           // = dalReports.Get_LCBO_Fiscal_Week(lastDate);
 
 
             return View();
         }
 
-        public IActionResult MBLInventory()
+        public IActionResult UploadMBLInventory()
         {
-            //DAL_Reports dalReports = new DAL_Reports();
+            DAL_Reports dalReports = new DAL_Reports();
 
-            //DateTime lastDate = dalReports.Get_Lastest_LCBO_Distribution_Date();
-            //ViewBag.ImportDate = lastDate.ToString("yyyy-MM-dd");
+            DateTime lastDate = dalReports.Get_Lastest_Distribution_Date(3);
 
-            ViewBag.ImportDate = "2026-08-12";
+            ViewBag.reportWeek=CSHelper.GetWeekOfYear(DateTime.Today).ToString();
+            ViewBag.ImportDate = lastDate.ToString("yyyy-MM-dd");
+
 
 
             return View();

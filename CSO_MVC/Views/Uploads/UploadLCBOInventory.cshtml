@@ -7,14 +7,17 @@
 
 <link rel="stylesheet" href="~/css/onsales.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/uploads.css" asp-append-version="true" />
+<input hidden="" value="5" />
 
-<input hidden="" value="3" />
-<div class="LCBO-inventory">
+<div class="store-distribution-container">
     <div class="download-container flex-container"> 
         <img src="~/image/icons/info-blue.svg" class="info-icon" />
-        <div>The latest MBL Products Distribution import date: <span id="sp_importdate" class="latest-date">@ViewBag.ImportDate</span></div>
+        <div class="date-info">
+            The latest import date: <span id="sp_importdate" class="latest-date">@ViewBag.ImportDate</span>;
+            <span id="sp_report_week" class="latest-date"> Week: @ViewBag.reportWeek</span>
+        </div>
         @* <div>The lastest LCBO Products Distribution import date: <span id="sp_importdate" class="latest-date">2026-06-21</span></div> *@
-        <div class="flex-container download-link" id="btn_mbll_products_distribution">
+        <div class="flex-container download-link" id="btn_lcbo_products_distribution">
             <img src="~/image/icons/download-blue.svg" class="info-icon lcbo-dist-dowload-icon" />
             <a href="#"> Download the latest report </a>
         </div>
@@ -23,7 +26,7 @@
     <div class="upload-container">
         <div class="select-lcbo-period flex-container">
             <div class="bg-circle upload-icon"><img class="div-icon" src="/image/icons/upload-cloud.svg" /></div>
-            <div class="title-upload-dist">Upload MBL Inventory Distribution Document</div>
+            <div class="title-upload-dist">Upload LCBO Inventory Distribution Document</div>
         </div>
         <hr />
       
@@ -32,7 +35,7 @@
             <div class="bg-circle upload-file-icon"><img class="div-icon" src="/image/icons/upload-file.svg" /></div>
             <div class="info-drag">Drag & drop your file here  </div>
             <div class="info-browse">or <span class="browse-btn"> browse file </span></div>
-            <div class="info-accept">Accept files types: MBL formated .txt | Max file size:20MB</div>
+            <div class="info-accept">Accept files types:LCBO formated .dat, .zip | Max file size:20MB</div>
         </div>
 
         <!-- Hidden File Input (Kept outside drop-zone to prevent click looping) -->
@@ -45,7 +48,7 @@
         </div>
 
         <!-- Upload Button -->
-        <button type="button" id="upload-btn"  class="btn-upload" disabled data-report-type="32">
+        <button type="button" id="upload-btn"  class="btn-upload" disabled data-report-type="52">
             <img class="upload-btn-icon" src="~/image/icons/upload-white.svg" /> Upload File
         </button>
         
