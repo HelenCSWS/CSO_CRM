@@ -82,5 +82,10 @@ namespace CSO_MVC.Models
         public string report_week { get; set; }
 
         public int province_id { get; set; }
+
+        public int report_type
+        {
+            get; set;
+        }
     }
 }
