@@ -414,8 +414,8 @@ namespace CSO_MVC.Controllers
                     if (parsedRows.Count > 0)
                     {
                         DAL_Inventory dal = new DAL_Inventory();
-                        string ficalweek = dal.Get_LCBO_FiscalWeek(importDate);
-                        dal.clearInventory(ficalweek, 5); // clear temp table before inserting new data
+                        string fiscalweek = dal.Get_LCBO_FiscalWeek(importDate);
+                        dal.clearInventory(fiscalweek, 5); // clear temp table before inserting new data
 
                         dal.BulkInsertLCBOInventory(parsedRows, importDate);
                     }

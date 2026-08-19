@@ -40,7 +40,7 @@ namespace CSO_MVC.DAL
         public void clearInventory(string year_week, int province_id)
         {
             // yyyy-mm-dd ON
-            string sqlCommand = "DELETE FROM on_lcbo_inventory WHERE fical_week = @year_week";
+            string sqlCommand = "DELETE FROM on_lcbo_inventory WHERE fiscal_week = @year_week";
 
             if (province_id == 3) // MB
             {
