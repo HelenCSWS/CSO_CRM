@@ -137,10 +137,10 @@
 });
 
 function isValidImportForm() {
-
    
-    if (!isNumeric($("#lcbo_fiscal_week").val())) {
-        console.log("value my: ", $("#lcbo_fiscal_week").val());
+    if (!isNumeric($("#lcbo_fiscal_week").val()))
+    {
+      //  console.log("value my: ", $("#lcbo_fiscal_week").val());
         alert("Must be a number for fical week.")
         return false;
     }
@@ -148,9 +148,7 @@ function isValidImportForm() {
         alert("Wrong LCBO fical week.")
         return false;
     }
-    else {
-        console.log("valid form");
-    }
+    else {       // console.log("valid form");    }
 
     return true;
 }
@@ -279,8 +277,6 @@ $("#btn_get_lcbo_sales").on("click", function (e) {
     //     }
     // });
 });
-
-
 
 $("#btn_lcbo_products_distribution").on("click", function (e) {
     

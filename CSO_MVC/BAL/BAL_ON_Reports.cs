@@ -542,7 +542,9 @@ namespace CSO_MVC.BAL
             //DataTable reportDateInfo = dalOnReports.Get_LCBO_Fiscal_Week(reportDate);
             string reportWeek = "";
 
-            DataTable reportWeeks = _dalONReports.Get_LCBO_Report_Weeks(reportDate);
+           // DataTable reportWeeks = _dalONReports.Get_LCBO_Report_Weeks(reportDate);
+
+            DataTable reportWeeks = _dalONReports.Get_Inventory_Report_Weeks(reportDate, 5);
             // Summary details
             int row=1;
             int col = 1;
@@ -724,13 +726,14 @@ namespace CSO_MVC.BAL
             string reportWeek = "";
 
             DataTable reportWeeks = null;
-            if (province_id == 5)
-            { reportWeeks = _dalONReports.Get_LCBO_Report_Weeks(reportDate); }
-            else
-            {
-                reportWeeks = _dalONReports.Get_Inventory_Report_Weeks(reportDate, 3);
-            }
+            //if (province_id == 5)
+            //{ reportWeeks = _dalONReports.Get_LCBO_Report_Weeks(reportDate); }
+            //else
+            //{
+            //    reportWeeks = _dalONReports.Get_Inventory_Report_Weeks(reportDate, 3);
+            //}
 
+            reportWeeks = _dalONReports.Get_Inventory_Report_Weeks(reportDate, province_id);
             // Summary details
             int row = 1;
             int col = 1;
@@ -875,8 +878,6 @@ namespace CSO_MVC.BAL
                     tableRange.Style.Fill.BackgroundColor = XLColor.FromHtml("#F2F2F2");
                     tableRange.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
                     tableRange.Style.Border.OutsideBorderColor = XLColor.White;
-                    
-
 
                 row++;
                 

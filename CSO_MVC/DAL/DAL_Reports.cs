@@ -206,52 +206,15 @@ WHERE co.invoice_number = @invoiceNo
                 return null;
             }
         }
-        public DataTable Get_LCBOInventory()
-        {
-            try
-            { 
-                string sqlCommand = @"
-                                    SELECT 
-                                        ol.*, 
-                                        c.billing_address_street address, 
-                                        c.billing_address_city city, 
-                                        c.district_no dist,
-                                        c.class,
-                                        u.first_name,
-                                        u.user_color
-                                    FROM on_lcbo_inventory ol
-                                    LEFT JOIN customers c 
-                                        ON ol.licensee_number = c.licensee_number
-                                        AND c.lkup_store_type_id = 25
-                                        AND c.deleted = 0
-                                    LEFT JOIN users_customers uc 
-                                        ON c.customer_id = uc.customer_id
-                                    LEFT JOIN users u 
-                                        ON uc.user_id = u.user_id
-     
-                                    WHERE ol.licensee_number <900
-                                    AND     ol.import_date = (
-                                        SELECT MAX(import_date)
-                                        FROM on_lcbo_inventory)
-      -- and ol.licensee_number =101  -- for test only
-                                    order by  CAST(ol.licensee_number AS UNSIGNED), sku
-                                    ";
-
-                DataTable dt = _dbConnector.GetDataFromDatabase(false, sqlCommand);
-                return dt;
-            }
-            catch (Exception ex)
-            {
-
-                return null;
-            }
-        }
+      
 
         public DataTable Get_InventoryDetails(int province_id=5)
         {
+            string sqlCommand = "";
+
             try
             {
-                string sqlCommand = @"
+                 sqlCommand = @"
                                     SELECT 
                                         ol.*, 
                                         c.billing_address_street address, 
@@ -305,6 +268,35 @@ WHERE co.invoice_number = @invoiceNo
                                     CAST(ol.licensee_number AS UNSIGNED),
                                     dp.display_index;
                                                                     ";
+                }
+                else if(province_id == 5) //ON LCBO
+                {
+                    sqlCommand = @"
+                                    SELECT 
+                                        ol.*, 
+                                        c.billing_address_street address, 
+                                        c.billing_address_city city, 
+                                        c.district_no dist,
+                                        c.class,
+                                        u.first_name,
+                                        u.user_color
+                                    FROM on_lcbo_inventory ol
+                                    LEFT JOIN customers c 
+                                        ON ol.licensee_number = c.licensee_number
+                                        AND c.lkup_store_type_id = 25
+                                        AND c.deleted = 0
+                                    LEFT JOIN users_customers uc 
+                                        ON c.customer_id = uc.customer_id
+                                    LEFT JOIN users u 
+                                        ON uc.user_id = u.user_id
+     
+                                    WHERE ol.licensee_number <900
+                                    AND     ol.import_date = (
+                                        SELECT MAX(import_date)
+                                        FROM on_lcbo_inventory)
+      -- and ol.licensee_number =101  -- for test only
+                                    order by  CAST(ol.licensee_number AS UNSIGNED), sku
+                                    ";
                 }
 
                 DataTable dt = _dbConnector.GetDataFromDatabase(false, sqlCommand);
@@ -610,7 +602,13 @@ string sqlCommand = @"
                                     FROM mb_inventory
                                     where year_week > @fiscalWeekFilter
                                     order by year_week desc";
-
+                if (province_id == 5) {
+                    sqlCommand = @"
+                                    SELECT distinct import_date, fiscal_week
+                                    FROM on_lcbo_inventory
+                                    where fiscal_week > @fiscalWeekFilter
+                                    order by fiscal_week desc";
+                }
 
                 Dictionary<string, string> parameters = new()
                 {

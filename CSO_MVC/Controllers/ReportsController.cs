@@ -230,7 +230,7 @@ namespace CSO_MVC.Controllers
             BAL_ON_Reports balONReport= new BAL_ON_Reports();
             DAL_Reports dalOnReports = new DAL_Reports();
 
-            DataTable dtInventory = dalOnReports.Get_LCBOInventory();
+            DataTable dtInventory = dalOnReports.Get_InventoryDetails(5);
 
             if (dtInventory.Rows.Count == 0)
             {
@@ -308,7 +308,53 @@ namespace CSO_MVC.Controllers
 
                               reportDate,3);
 
-                //balONReport.CreateFiscoCalendarSheet(workbook);
+
+                using (var stream = new MemoryStream())
+                {
+                    workbook.SaveAs(stream);
+                    return File(stream.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "ON Product Distribution server.xlsx");
+                }
+            }
+
+        }
+
+
+        [HttpPost]
+        public IActionResult GetStoreDistributionData(int province_id)
+        {
+            BAL_ON_Reports balONReport = new BAL_ON_Reports();
+            DAL_Reports dalOnReports = new DAL_Reports();
+
+          //  DataTable dtInventory = dalOnReports.Get_LCBOInventory();
+            DataTable dtInventory = dalOnReports.Get_InventoryDetails(province_id);
+            if (dtInventory.Rows.Count == 0)
+            {
+                return Json(new { success = false, message = "No inventory data found." });
+            }
+
+            DataTable dtDisplayProducts = dalOnReports.Get_Distribution_Products(province_id);
+
+            DateTime reportDate = dalOnReports.Get_Lastest_Distribution_Date();
+
+            string reportDateString = reportDate.ToString("yyyy-MM-dd");
+
+
+            using (var workbook = new XLWorkbook())
+            {
+                balONReport.CreateLCBOInventoryDetialsSheet(
+                              workbook,
+                              dtInventory,
+                              dtDisplayProducts);
+
+
+                balONReport.CreateLCBOSummaryHistorySheet(
+                              workbook,
+                              dtInventory,
+                              dtDisplayProducts,
+
+                              reportDate);
+
+                balONReport.CreateFiscoCalendarSheet(workbook);
                 // Summary details
 
 
