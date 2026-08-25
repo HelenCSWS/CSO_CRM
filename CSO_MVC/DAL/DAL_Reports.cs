@@ -309,6 +309,28 @@ WHERE co.invoice_number = @invoiceNo
             }
         }
 
+
+        public DataTable Get_MB_Items()
+        {   
+            try
+            {
+                string sqlCommand = @"
+                                    SELECT * from mb_products_details order by listing ASC
+                                      
+                                    ";
+
+                
+
+                DataTable dt = _dbConnector.GetDataFromDatabase(false, sqlCommand);
+                return dt;
+            }
+            catch (Exception ex)
+            {
+
+                return null;
+            }
+        }
+
         public DataTable Get_Distribution_Products(int province_id =5)
         {
 
@@ -337,6 +359,27 @@ WHERE co.invoice_number = @invoiceNo
             }
         }
 
+        public DateTime Get_Lastest_ReportDate(int report_type = 33)
+        {
+            try
+            {
+                // mb items
+                string sqlCommand = "SELECT import_date FROM mb_products_details";
+              
+                DataTable dt = _dbConnector.GetDataFromDatabase(false, sqlCommand);
+
+                DateTime importDate = dt.Rows.Count > 0 && dt.Rows[0]["import_date"] != DBNull.Value
+                    ? DateTime.Parse(dt.Rows[0]["import_date"].ToString())
+                    : DateTime.Parse("2026-01-01");
+
+                return importDate;
+            }
+            catch (Exception ex)
+            {
+
+                return DateTime.Parse("2026-01-01"); ;
+            }
+        }
 
         public DateTime Get_Lastest_Distribution_Date(int province_id =5)
         {

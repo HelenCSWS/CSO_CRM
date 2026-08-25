@@ -14,11 +14,11 @@
 <input hidden="" value="5" />
 
 <div class="store-distribution-container">
-    @Html.Partial("~/Views/Shared/PartialViews/_StoreProductDistribution.cshtml", reportData)
-    @Html.Partial("~/Views/Shared/PartialViews/_UploadStorePrductsDistribution.cshtml", reportData)                        
+    @Html.Partial("~/Views/Shared/PartialViews/_downloadReportPanel.cshtml", reportData)
+    @Html.Partial("~/Views/Shared/PartialViews/_UploadStorePrductsDistribution.cshtml", reportData)
 </div>
 
 @section Scripts {
     <script src="~/js/sales.js"></script>
-    <script src="~/js/reports.js"></script>
+    
 }

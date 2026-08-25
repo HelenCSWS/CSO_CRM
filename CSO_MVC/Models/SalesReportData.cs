@@ -45,12 +45,12 @@ namespace CSO_MVC.Models
 
     public class MBItems
     {
-        public string item_number { get; set; }
+        public string sku { get; set; }
         public string status { get; set; }
         public int listing { get; set; }
-        public string format { get; set; }
+        public string bottle_size { get; set; }
         public decimal retail_price { get; set; }
-        public string desciption { get; set; }
+        public string product_name { get; set; }
 
         public int ava_cases { get; set; }
         public int ava_bottles { get; set; }

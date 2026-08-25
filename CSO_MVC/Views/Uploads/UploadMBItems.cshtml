@@ -1,6 +1,13 @@
 ﻿@{
-    ViewData["Title"] = "ON Upload LCBO Distribution";
+    ViewData["Title"] = "MB Items";
     Layout = "~/Views/Shared/_Layout.cshtml";
+
+    DistributionReportData reportData = new DistributionReportData();
+
+    reportData.report_date = ViewBag.ImportDate;
+    
+    reportData.province_id = 3;
+    reportData.report_type = 33;
 }
 
 @model dynamic
@@ -10,17 +17,12 @@
 
 
 <div class="store-distribution-container" id="mb_items_div">
-    <div class="download-container flex-container"> 
-        <img src="~/image/icons/info-blue.svg" class="info-icon" />
-        <div>The latest import date: <span id="sp_importdate" class="latest-date">@ViewBag.ImportDate</span></div>
-        @* <div>The lastest LCBO Products Distribution import date: <span id="sp_importdate" class="latest-date">2026-06-21</span></div> *@
-        <div class="flex-container download-link" id="btn_lcbo_products_distribution">
-            <img src="~/image/icons/download-blue.svg" class="info-icon lcbo-dist-dowload-icon" />
-            <a href="#"> Download the latest report </a>
-        </div>
-    </div>
+
+    @Html.Partial("~/Views/Shared/PartialViews/_downloadReportPanel.cshtml", reportData)
+
+    @Html.Partial("~/Views/Shared/PartialViews/_UploadStoreReportPanel.cshtml", reportData)
                         
-    <div class="upload-container">
+   @*  <div class="upload-container">
         <div class="select-lcbo-period flex-container">
             <div class="bg-circle upload-icon"><img class="div-icon" src="/image/icons/upload-cloud.svg" /></div>
             <div class="title-upload-dist">Upload MB Products Items Document</div>
@@ -45,7 +47,7 @@
         </div>
 
         <!-- Upload Button -->
-        <button type="button" id="upload-btn"  class="btn-upload" disabled data-report-type="31">
+        <button type="button" id="upload-btn"  class="btn-upload" disabled data-report-type="33">
             <img class="upload-btn-icon" src="~/image/icons/upload-white.svg" /> Upload File
         </button>
         
@@ -56,7 +58,7 @@
 
         <!-- Server Response Result -->
         <div id="upload-result" class="upload-result" style="display: none; margin-top:10px;"></div>
-    </div>
+    </div> *@
 </div>
 
 @section Scripts {

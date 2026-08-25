@@ -13,6 +13,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Net;
 using System.Net.Http.Headers;
+using System.Net.NetworkInformation;
 using System.Text;
 
 
@@ -67,9 +68,21 @@ namespace CSO_MVC.Controllers
             return View();
         }
 
+        public IActionResult UploadMBItems()
+        {
+            DAL_Reports dalReports = new DAL_Reports();
+
+   
+            DateTime lastDate = dalReports.Get_Lastest_ReportDate(33);
+            ViewBag.ImportDate = lastDate.ToString("yyyy-MM-dd");
+
+
+            return View();
+        }
 
 
         public async Task<byte[]?> DownloadLcboFile()
+
         {
             try
             {
@@ -586,6 +599,7 @@ namespace CSO_MVC.Controllers
                     string? line;
                     int lineNumber = 0;
 
+                    string agent_number = "";
                     while ((line = reader.ReadLine()) != null)
                     {
                         lineNumber++;
@@ -594,7 +608,7 @@ namespace CSO_MVC.Controllers
                         if (string.IsNullOrWhiteSpace(line))
                             continue;
 
-                        string[] columns = line.Split('\t');
+                        string[] columns = line.Split(',');
 
                         if (columns.Length != 34)
                         {
@@ -602,22 +616,38 @@ namespace CSO_MVC.Controllers
                                 $"Invalid file format. Line {lineNumber} contains {columns.Length} columns. Expected exactly 34 columns.");
                         }
 
+                        if (agent_number == "")
+                        {
+                            agent_number = CSHelper.GetStringFromTxt(columns, 0);
+                            if (agent_number != "74717")
+                            {
+                                return BadRequest($"Invalid file.");
+                            }
+                        }
+
+                        // skip status: D and T
+                        string sStatus = CSHelper.GetStringFromTxt(columns, 2).Trim('"');
+
+                        if (sStatus =="D"||sStatus =="T")
+                            continue;
+
+
                         try
                         {
                             MBItems record = new MBItems
-                            {
-                                item_number = CSHelper.GetStringFromTxt(columns, 1),
-                                status = CSHelper.GetStringFromTxt(columns, 2),
+                            {// start from 0
+                                sku = CSHelper.GetStringFromTxt(columns, 1),
+                                status = CSHelper.GetStringFromTxt(columns, 2).Trim('"'),
                                 listing = CSHelper.GetIntFromTxt(columns, 4),
-                                format = CSHelper.GetStringFromTxt(columns, 5),
+                                bottle_size = CSHelper.GetStringFromTxt(columns, 5),
                                 retail_price = CSHelper.GetDecimalFromTxt(columns, 6),
-                                desciption = CSHelper.GetStringFromTxt(columns, 11),
+                                product_name = CSHelper.GetStringFromTxt(columns, 11).Trim('"'),
                                 ava_cases = CSHelper.GetIntFromTxt(columns, 16),
                                 ava_bottles = CSHelper.GetIntFromTxt(columns, 17),
                                 cases_allocation = CSHelper.GetIntFromTxt(columns, 19),
                                 units_allocation = CSHelper.GetIntFromTxt(columns, 20),
                                 po_number = CSHelper.GetStringFromTxt(columns, 24),
-                                po_due = CSHelper.GetStringFromTxt(columns, 25),
+                                po_due = CSHelper.GetStringFromTxt(columns, 25).Trim('"'),
                                 po_total = CSHelper.GetIntFromTxt(columns, 26),
                                 total_on_order = CSHelper.GetIntFromTxt(columns, 33)
                             };
@@ -634,17 +664,25 @@ namespace CSO_MVC.Controllers
                     {
                         return BadRequest("The file does not contain any valid data.");
                     }
+
+                    if (parsedRows.Count > 0)
+                    {
+                        DAL_Inventory dal = new DAL_Inventory();
+                        //string ficalweek = 
+                        dal.clearItemsTable(); // truncate mb items table
+
+                        dal.BulkInsertItems(parsedRows);
+                    }
+                    else
+                    {
+                        // No valid parsed rows
+                        return BadRequest("No valid parsed rows");
+                    }
                 }
-
-
-
                 return Json(new
                 {
                     success = true,
-                    
                 });
-
-
             }
             catch (Exception ex)
             {

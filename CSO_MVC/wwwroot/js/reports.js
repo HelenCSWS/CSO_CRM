@@ -2,6 +2,8 @@
 // for details on configuring this project to bundle and minify static web assets.
 
 // Write your JavaScript code.
+console.log("loading the js file ...");
+
 
 function toDateInputValue(date) {
     const year = date.getFullYear();
@@ -61,8 +63,9 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
-$(function() {
-    var $province = $('#province_id');
+// need to be fixed when BC reports are on
+$(function () {
+     var $province = $('#province_id');
     var $year = $('#sale_year');
     var $month = $('#sale_month');
     var $reportType = $('#report_type');
@@ -181,15 +184,21 @@ $(function() {
 
 
 
-$("#products_distribution").on("click", function (e) {
+$("#download-report").on("click", function (e) {
   //  alert("click on me!");
-    let province_id = $(this).data("province-id");
+    let report_type = $(this).data("report-type");
     let controller_url = '/Reports/GetLCBOInventory';
     let filename = 'Ontario Product Distribution - ';
 
-    if (province_id == 3) {
+    console.log(report_type)
+    // mb store distribution
+    if (report_type == 32) {
         controller_url = '/Reports/GetMBLInventory';
         filename = 'Manitoba Product Distribution - ';
+    }
+    else if (report_type == 33) {
+        controller_url = '/Reports/GET_MB_Items_Report';
+        filename = 'Manitoba Items ';
     }
 
     

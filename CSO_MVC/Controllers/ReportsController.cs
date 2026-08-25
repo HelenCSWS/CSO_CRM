@@ -68,6 +68,18 @@ namespace CSO_MVC.Controllers
             return View();
         }
 
+        public IActionResult MBItemsReport()
+        {
+            DAL_Reports dalReports = new DAL_Reports();
+
+            DateTime lastDate = dalReports.Get_Lastest_ReportDate(33);
+            ViewBag.ImportDate = lastDate.ToString("yyyy-MM-dd");
+           
+           
+
+            return View();
+        }
+
         // Returns JSON array of years (or months if year provided) for a province
         [HttpGet]
         public IActionResult GetMarketSalePeriod(int provinceId, int? year)
@@ -362,6 +374,38 @@ namespace CSO_MVC.Controllers
                 {
                     workbook.SaveAs(stream);
                     return File(stream.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "ON Product Distribution server.xlsx");
+                }
+            }
+
+        }
+
+
+        [HttpPost]
+        public IActionResult GET_MB_Items_Report()
+        {
+            BAL_MB_Reports _balMBReports = new BAL_MB_Reports();
+
+            DAL_Reports _dalReports = new DAL_Reports();
+
+            DataTable dtDataSet = _dalReports.Get_MB_Items();
+
+            if (dtDataSet.Rows.Count == 0)
+            {
+                return Json(new { success = false, message = "No items data found." });
+            }
+
+       
+            using (var workbook = new XLWorkbook())
+            {
+                _balMBReports.Create_MB_Items_Detials_Sheet(
+                              workbook,
+                              dtDataSet                             
+                              );
+
+                using (var stream = new MemoryStream())
+                {
+                    workbook.SaveAs(stream);
+                    return File(stream.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "MB Items.xlsx");
                 }
             }
 

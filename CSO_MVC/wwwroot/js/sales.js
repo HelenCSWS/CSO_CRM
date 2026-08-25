@@ -104,13 +104,17 @@
                 formData.append("files", file);
             });
         }
-        else if (report_type === "52") {
+        else if (report_type === "52") { // lcbo products distribution
             formData.append("file", selectedFiles[0]);      
             $("#btn_lcbo_products_distribution").hide();
         }
-        else if (report_type === "32") {
+        else if (report_type === "32") { // mb products distribution
             formData.append("file", selectedFiles[0]);
             $("#btn_mbll_products_distribution").hide();
+        }
+        else if (report_type === "33") { // mb items
+            formData.append("file", selectedFiles[0]);
+           // $("#btn_mbll_products_distribution").hide();
         }
 
 
@@ -129,6 +133,9 @@
 
         if (report_type == 32)// MB inventory
             controllerlink = '/Uploads/UploadMBLInventory'; // 32
+
+        if (report_type == 33)// MB items
+            controllerlink = '/Uploads/UploadMBItems'; // 33
 
         console.log("controllerlink", controllerlink);
 

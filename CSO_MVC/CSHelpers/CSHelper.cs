@@ -113,5 +113,31 @@ namespace CSO_MVC.CSHelpers
 
             return null;
         }
+
+
+        public static string ExtractEscapedQuotedValue(string s)
+        {
+            return s.StartsWith("\\\"") && s.EndsWith("\\\"")
+                ? s.Substring(2, s.Length - 4)
+                : s;
+        }
+
+        public static int ConvertToIntegerForExcel(object value)
+        {
+            if (value == null || value == DBNull.Value)
+                return 0;
+
+            return int.TryParse(value.ToString(), out int result) ? result : 0;
+        }
+
+        public static float ConvertToFloatForExcel(object value)
+        {
+            if (value == null || value == DBNull.Value)
+                return 0f;
+
+            return float.TryParse(value.ToString(), out float result)
+                ? result
+                : 0f;
+        }
     }
 }

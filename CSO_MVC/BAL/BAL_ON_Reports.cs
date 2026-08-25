@@ -16,13 +16,17 @@ namespace CSO_MVC.BAL
 
             var detailsWorksheet = workbook.Worksheets.Add("LCBO Products Distribution");
 
-            detailsWorksheet.Style.Font.FontName = "Aptos Narrow";  // font for whole sheet
-            detailsWorksheet.Style.Font.FontSize = 9;
+            //detailsWorksheet.Style.Font.FontName = "Aptos Narrow";  // font for whole sheet
+            //detailsWorksheet.Style.Font.FontSize = 9;
+            //detailsWorksheet.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+            //detailsWorksheet.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
 
+            detailsWorksheet.Style.Font.SetFontSize(9)
+                            .Font.SetFontName("Aptos Narrow")
+                            .Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center)
+                            .Alignment.SetVertical(XLAlignmentVerticalValues.Center);
 
             // entire sheet Center align horizontally and vertically in row 1
-            detailsWorksheet.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-            detailsWorksheet.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
             detailsWorksheet.ShowGridLines = false;
 
             int endCol = 7 + dtDisplayProducts.Rows.Count - 1;
@@ -30,16 +34,12 @@ namespace CSO_MVC.BAL
 
             int row = 2;
 
-            detailsWorksheet.Cell(row, 1).Value = "ONTARIO PRODUCT DISTRIBUTION ";
-            detailsWorksheet.Cell(row, 1).Style.Font.FontSize = 24;
+            detailsWorksheet.Cell(row, 1).SetValue("ONTARIO PRODUCT DISTRIBUTION")
+                                         .Style.Font.SetFontSize(24);
+                        
             detailsWorksheet.Range(row, 1, row, 6).Merge();
-
             detailsWorksheet.Row(2).Height = 130;
-            // worksheet.Row(2).Style.Font.Bold = true;
-
-            detailsWorksheet.Range(row, 7, row, endCol).Style.Font.Bold = true;
-
-
+          //  detailsWorksheet.Range(row, 7, row, endCol).Style.Font.Bold = true;
 
             row = 2;
 
@@ -63,8 +63,11 @@ namespace CSO_MVC.BAL
             row = 3;
 
             detailsWorksheet.Row(3).Height = 50;
-            detailsWorksheet.Row(3).Style.Font.Bold = true;
-            detailsWorksheet.Row(3).Style.Font.FontSize = 10;
+
+            detailsWorksheet.Row(3).Style.Font.SetBold(true)
+                                         .Font.SetFontSize(10);
+                                         
+            
             detailsWorksheet.Range(row, 1, row, 6).Style.Fill.BackgroundColor = XLColor.FromHtml("#A6C9EC");
 
             var headers = new string[] { "Store", "Dist", "Class", "Address", "City", "Sales Rep" };
@@ -189,8 +192,9 @@ namespace CSO_MVC.BAL
 
             var usedRange = detailsWorksheet.RangeUsed();
 
-            usedRange.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
-            usedRange.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+            usedRange.Style.Border.SetOutsideBorder(XLBorderStyleValues.Thin)
+                           .Border.SetInsideBorder(XLBorderStyleValues.Thin);       
+
 
 
             // Summary details
@@ -209,32 +213,33 @@ namespace CSO_MVC.BAL
             var sheet_pre_headers = new string[] { "Store", "Dist", "Class", "Address", "City", "Sales Rep" };
 
             int product_start_col = 7;
-            
+            bool isWrapText = false;
+           
             if(province_id==3)
             {
                 work_sheet_name = "MBLL Products Distribution";
-                 report_title = "Manitoba PRODUCT DISTRIBUTION ";
+                report_title = "Manitoba PRODUCT DISTRIBUTION ";
                 sheet_pre_headers = new string[] { "Store",  "Address", "City"};
                 product_start_col = 4;
+                isWrapText = true;
             }
+
             var detailsWorksheet = workbook.Worksheets.Add(work_sheet_name);
-
-            detailsWorksheet.Style.Font.FontName = "Aptos Narrow";  // font for whole sheet
-            detailsWorksheet.Style.Font.FontSize = 9;
-
-
-            // entire sheet Center align horizontally and vertically in row 1
-            detailsWorksheet.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-            detailsWorksheet.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
-            detailsWorksheet.ShowGridLines = false;
+            detailsWorksheet.SetShowGridLines(false)
+                            .Style.Font.SetFontName("Aptos Narrow")
+                                 .Font.SetFontSize(9)
+                                 .Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center)
+                                 .Alignment.SetVertical(XLAlignmentVerticalValues.Center);
 
             int endCol = product_start_col + dtDisplayProducts.Rows.Count - 1;
 
 
             int row = 2;
 
-            detailsWorksheet.Cell(row, 1).Value = report_title;
-            detailsWorksheet.Cell(row, 1).Style.Font.FontSize = 24;
+            detailsWorksheet.Cell(row, 1).SetValue(report_title)
+                                        .Style.Font.SetFontSize(24)
+                                         .Alignment.SetWrapText(isWrapText);
+
             detailsWorksheet.Range(row, 1, row, product_start_col-1).Merge();
 
 
@@ -267,8 +272,9 @@ namespace CSO_MVC.BAL
             row = 3;
 
             detailsWorksheet.Row(3).Height = 50;
-            detailsWorksheet.Row(3).Style.Font.Bold = true;
-            detailsWorksheet.Row(3).Style.Font.FontSize = 10;
+
+            detailsWorksheet.Row(3).Style.Font.SetBold(true)
+                                         .Font.SetFontSize(10);
             detailsWorksheet.Range(row, 1, row, product_start_col-1).Style.Fill.BackgroundColor = XLColor.FromHtml("#A6C9EC");
 
            
@@ -296,10 +302,9 @@ namespace CSO_MVC.BAL
                 }
 
                 // Ensure Excel treats it as text
-                cell.Style.NumberFormat.Format = "@";
-
                 // Rotate text vertically
-                cell.Style.Alignment.TextRotation = 90;
+                cell.Style.NumberFormat.SetFormat("@")
+                          .Alignment.SetTextRotation(90);
 
                 col++;
             }
@@ -415,8 +420,8 @@ namespace CSO_MVC.BAL
 
             var usedRange = detailsWorksheet.RangeUsed();
 
-            usedRange.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
-            usedRange.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+            usedRange.Style.Border.SetOutsideBorder(XLBorderStyleValues.Thin)
+                            .Border.SetInsideBorder(XLBorderStyleValues.Thin);
 
 
             // Summary details
@@ -438,9 +443,10 @@ namespace CSO_MVC.BAL
             int row;
             var summarySheet = workbook.Worksheets.Add("Summary");
             row = 1;
-            summarySheet.Cell(row, 1).Value = "LCBO Store Distribution Summary";
-            summarySheet.Cell(row, 1).Style.Font.Bold = true;
-            summarySheet.Cell(row, 1).Style.Font.FontSize = 16;
+            summarySheet.Cell(row, 1).SetValue("LCBO Store Distribution Summary")
+                                    .Style.Font.SetBold(true)
+                                          .Font.SetFontSize(16);
+            
 
             row++;
             summarySheet.Cell(row, 1).Value = $"Week {reportWeek} of 2026 ( {reportDate:MMMM d,yyyy} )";
@@ -551,28 +557,21 @@ namespace CSO_MVC.BAL
             int endCol = 1;
             var summarySheet = workbook.Worksheets.Add("Summary");
 
-            summarySheet.Style.Font.FontName = "Aptos Narrow";  // font for whole sheet
-            summarySheet.Style.Font.FontSize = 11;
-
-
-            // entire sheet Center align horizontally and vertically in row 1
-            summarySheet.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-            summarySheet.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
-            
-           summarySheet.ShowGridLines = false;
-
-
-            summarySheet.Cell(row, 1).Value = "LCBO Store Distribution Summary";
-            summarySheet.Cell(row, 1).Style.Font.Bold = true;
-            summarySheet.Cell(row, 1).Style.Font.FontSize = 20;
+                summarySheet.SetShowGridLines(false)
+                            .Style.Font.SetFontName("Aptos Narrow")
+                                    .Font.SetFontSize(11)
+                                    .Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center)
+                                    .Alignment.SetVertical(XLAlignmentVerticalValues.Center);
+                
+            summarySheet.Cell(row, 1).SetValue("LCBO Store Distribution Summary")
+                                        .Style.Font.SetBold(true)
+                                              .Font.SetFontSize(20);
 
            
             summarySheet.Range(row, 1, row, 6).Merge();
             summarySheet.Row(row).Height = 38;
 
             summarySheet.Cell(row, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Left;
-
-           
 
             foreach (DataRow rpDT in reportWeeks.Rows)
             {
@@ -591,10 +590,10 @@ namespace CSO_MVC.BAL
                 summarySheet.Cell(row, 1).Style.Font.Italic = true;
                 summarySheet.Cell(row, 1).Style.Font.FontColor = XLColor.FromHtml("#C00000");
                 summarySheet.Range(row, 1, row, 6).Merge();
-                summarySheet.Range(row, 1, row, 6).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Left;
-                summarySheet.Range(row, 1, row, 6).Style.Alignment.Vertical = XLAlignmentVerticalValues.Bottom;
+                summarySheet.Range(row, 1, row, 6).Style.Alignment.SetHorizontal(XLAlignmentHorizontalValues.Left)
+                                                        .Alignment.SetVertical(XLAlignmentVerticalValues.Bottom);
 
-                // start table header
+                // start table headerS
                 row++;
                 
                 summarySheet.Cell(row, 1).Value = "Sales Consultant";
@@ -614,11 +613,14 @@ namespace CSO_MVC.BAL
                 endCol = col;
 
                 var tableRange = summarySheet.Range(row, 1, row, endCol-1);
-                tableRange.Style.Alignment.WrapText = true;
-                tableRange.Style.Fill.BackgroundColor = XLColor.FromHtml("#DCE6F1");
-                tableRange.Style.Font.Bold = true;
-                tableRange.Style.Border.OutsideBorder = XLBorderStyleValues.Thin; 
-                tableRange.Style.Border.OutsideBorderColor = XLColor.White;
+                tableRange.Style.Fill.SetBackgroundColor(XLColor.FromHtml("#DCE6F1"))
+                                .Font.SetBold(true)
+                                .Border.SetOutsideBorder(XLBorderStyleValues.Thin)
+                                .Border.SetOutsideBorderColor(XLColor.White);
+                
+                //tableRange.Style.Font.Bold = true;
+                //tableRange.Style.Border.OutsideBorder = XLBorderStyleValues.Thin; 
+                //tableRange.Style.Border.OutsideBorderColor = XLColor.White;
 
 
 
@@ -671,13 +673,11 @@ namespace CSO_MVC.BAL
                     }
 
                     tableRange = summarySheet.Range(row, 1, row, endCol-1);
-                    tableRange.Style.Fill.BackgroundColor = XLColor.FromHtml("#F2F2F2");
-                    tableRange.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
-                    tableRange.Style.Border.OutsideBorderColor = XLColor.White;
-
+                    tableRange.Style.Fill.SetBackgroundColor(XLColor.FromHtml("#F2F2F2"))
+                                    .Border.SetOutsideBorder(XLBorderStyleValues.Thin)
+                                    .Border.SetOutsideBorderColor(XLColor.White);
                     row++;
                 }
-
                 
                 sumEndRow = row-1;
                 // Place totals immediately after the last user row
@@ -696,10 +696,15 @@ namespace CSO_MVC.BAL
                 }
 
                 tableRange = summarySheet.Range(totalRow, 1, totalRow, endCol-1);
-                tableRange.Style.Fill.BackgroundColor = XLColor.FromHtml("#DCE6F1");
-                tableRange.Style.Font.Bold = true;
-                tableRange.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
-                tableRange.Style.Border.OutsideBorderColor = XLColor.White;
+                //tableRange.Style.Fill.BackgroundColor = XLColor.FromHtml("#DCE6F1");
+                //tableRange.Style.Font.Bold = true;
+                //tableRange.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                //tableRange.Style.Border.OutsideBorderColor = XLColor.White;
+
+                tableRange.Style.Fill.SetBackgroundColor(XLColor.FromHtml("#DCE6F1"))
+                                .Font.SetBold(true)
+                                   .Border.SetOutsideBorder(XLBorderStyleValues.Thin)
+                                   .Border.SetOutsideBorderColor(XLColor.White);
 
                 row = totalRow+1;
 
@@ -726,13 +731,7 @@ namespace CSO_MVC.BAL
             string reportWeek = "";
 
             DataTable reportWeeks = null;
-            //if (province_id == 5)
-            //{ reportWeeks = _dalONReports.Get_LCBO_Report_Weeks(reportDate); }
-            //else
-            //{
-            //    reportWeeks = _dalONReports.Get_Inventory_Report_Weeks(reportDate, 3);
-            //}
-
+        
             reportWeeks = _dalONReports.Get_Inventory_Report_Weeks(reportDate, province_id);
             // Summary details
             int row = 1;
@@ -743,32 +742,33 @@ namespace CSO_MVC.BAL
 
             summarySheet.Columns().AdjustToContents();
 
-            summarySheet.Style.Font.FontName = "Aptos Narrow";  // font for whole sheet
-            summarySheet.Style.Font.FontSize = 11;
+            summarySheet.SetShowGridLines(false)
+                        .Style.Font.SetFontName("Aptos Narrow")
+                              .Font.SetFontSize(11)
+                              .Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center)
+                              .Alignment.SetVertical(XLAlignmentVerticalValues.Center);
 
-
-            // entire sheet Center align horizontally and vertically in row 1
-            summarySheet.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-            summarySheet.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
-
-            summarySheet.ShowGridLines = false;
-
+            
             string sHeader = "LCBO Store Distribution Summary";
 
             if(province_id==3)//MB
             {
                 sHeader = "MBLL Store Distribution Summary";
+                summarySheet.Cell(row, 1).Style.Alignment.SetWrapText(true);
             }
 
-            summarySheet.Cell(row, 1).Value = sHeader;
-            summarySheet.Cell(row, 1).Style.Font.Bold = true;
-            summarySheet.Cell(row, 1).Style.Font.FontSize = 20;
+            summarySheet.Cell(row, 1).SetValue(sHeader)
+                                    .Style.Font.SetBold(true)
+                                    .Font.SetFontSize(20)
+                                    .Alignment.SetHorizontal(XLAlignmentHorizontalValues.Left);
+
+
 
 
             summarySheet.Range(row, 1, row, 6).Merge(); // merge for header text so 6 is fine
             summarySheet.Row(row).Height = 38;
 
-            summarySheet.Cell(row, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Left;
+           // summarySheet.Cell(row, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Left;
 
 
 
@@ -791,14 +791,22 @@ namespace CSO_MVC.BAL
                 summarySheet.Cell(row, 1).Value =
                     $"Week {reportWeek.Substring(4, 2)} of {reportWeek.Substring(0, 4)} ( {currentReportDate:MMMM d, yyyy} )";
 
-                summarySheet.Cell(row, 1).Style.Font.Bold = true;
+                
                 summarySheet.Row(row).Height = 30;
-                summarySheet.Cell(row, 1).Style.Font.FontSize = 11;
-                summarySheet.Cell(row, 1).Style.Font.Italic = true;
-                summarySheet.Cell(row, 1).Style.Font.FontColor = XLColor.FromHtml("#C00000");
-                summarySheet.Range(row, 1, row, 6).Merge();
-                summarySheet.Range(row, 1, row, 6).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Left;
-                summarySheet.Range(row, 1, row, 6).Style.Alignment.Vertical = XLAlignmentVerticalValues.Bottom;
+                //summarySheet.Cell(row, 1).Style.Font.Bold = true;
+                //summarySheet.Cell(row, 1).Style.Font.FontSize = 11;
+                //summarySheet.Cell(row, 1).Style.Font.Italic = true;
+                //summarySheet.Cell(row, 1).Style.Font.FontColor = XLColor.FromHtml("#C00000");
+
+                summarySheet.Cell(row, 1).Style.Font.SetBold(true)
+                                               .Font.SetFontSize(11)
+                                               .Font.SetItalic(true)
+                                               .Font.SetFontColor(XLColor.FromHtml("#C00000"));
+
+                summarySheet.Range(row, 1, row, 6).Merge()
+                                                .Style.Alignment.SetHorizontal(XLAlignmentHorizontalValues.Left)
+                                                        .Alignment.SetVertical(XLAlignmentVerticalValues.Bottom);
+                
 
                 // start table header
                 row++;
@@ -826,11 +834,16 @@ namespace CSO_MVC.BAL
                 endCol = col;
 
                 var tableRange = summarySheet.Range(row, 1, row, endCol - 1);
-                tableRange.Style.Alignment.WrapText = true;
-                tableRange.Style.Fill.BackgroundColor = XLColor.FromHtml("#DCE6F1");
-                tableRange.Style.Font.Bold = true;
-                tableRange.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
-                tableRange.Style.Border.OutsideBorderColor = XLColor.White;
+                tableRange.Style.Alignment.SetWrapText(true) //WrapText = true;
+                                .Fill.SetBackgroundColor(XLColor.FromHtml("#DCE6F1"))
+                                .Font.SetBold(true)
+                                .Border.SetOutsideBorder(XLBorderStyleValues.Thin)
+                                .Border.SetOutsideBorderColor(XLColor.White);
+
+                //tableRange.Style.Fill.BackgroundColor = ;
+                //tableRange.Style.Font.Bold = true;
+                //tableRange.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                //tableRange.Style.Border.OutsideBorderColor = XLColor.White;
                
 
 
@@ -842,9 +855,9 @@ namespace CSO_MVC.BAL
               
                 sumStartRow = row;
                     // write user name in first column
-                    summarySheet.Cell(row, 1).Value = "MBLL Store Count";
+                    summarySheet.Cell(row, 1).SetValue("MBLL Store Count")
 
-                    summarySheet.Cell(row, 1).Style.Font.Bold = true;
+                                            .Style.Font.SetBold(true);
 
                 // find all sku rows for this user
                 int count = dtSummary.Rows.Count;
@@ -875,11 +888,15 @@ namespace CSO_MVC.BAL
                     }
 
                     tableRange = summarySheet.Range(row, 1, row, endCol - 1);
-                    tableRange.Style.Fill.BackgroundColor = XLColor.FromHtml("#F2F2F2");
-                    tableRange.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
-                    tableRange.Style.Border.OutsideBorderColor = XLColor.White;
+                    //tableRange.Style.Fill.BackgroundColor = XLColor.FromHtml("#F2F2F2");
+                    //tableRange.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                    //tableRange.Style.Border.OutsideBorderColor = XLColor.White;
 
-                row++;
+                tableRange.Style.Fill.SetBackgroundColor(XLColor.FromHtml("#F2F2F2"))
+                                .Border.SetOutsideBorder(XLBorderStyleValues.Thin)
+                                .Border.SetBottomBorderColor(XLColor.White);
+
+            row++;
                 
                 sumEndRow = row - 1;
                 // Place totals immediately after the last user row
