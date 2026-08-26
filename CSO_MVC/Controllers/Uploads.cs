@@ -23,6 +23,8 @@ namespace CSO_MVC.Controllers
 {
     public class Uploads : Controller
     {
+        private DAL_Reports _dalReports = new DAL_Reports();
+
         public IActionResult Index()
         {
             return View();
@@ -40,94 +42,51 @@ namespace CSO_MVC.Controllers
 
         public IActionResult UploadLCBOInventory()
         {
-            DAL_Reports dalReports = new DAL_Reports();
 
-            DateTime lastDate = dalReports.Get_Lastest_Distribution_Date();
+            DateTime lastDate = _dalReports.Get_Lastest_Distribution_Date();
             ViewBag.ImportDate = lastDate.ToString("yyyy-MM-dd");
 
-            DataTable reportDateInfo = dalReports.Get_LCBO_Fiscal_Week(lastDate);
+            DataTable reportDateInfo = _dalReports.Get_LCBO_Fiscal_Week(lastDate);
             ViewBag.reportWeek = reportDateInfo.Rows.Count > 0 ? reportDateInfo.Rows[0]["week"].ToString() : "";
-
-           // = dalReports.Get_LCBO_Fiscal_Week(lastDate);
-
-
+            
             return View();
         }
 
         public IActionResult UploadMBLInventory()
         {
-            DAL_Reports dalReports = new DAL_Reports();
-
-            DateTime lastDate = dalReports.Get_Lastest_Distribution_Date(3);
+  
+            DateTime lastDate = _dalReports.Get_Lastest_Distribution_Date(3);
 
             ViewBag.reportWeek=CSHelper.GetWeekOfYear(DateTime.Today).ToString();
             ViewBag.ImportDate = lastDate.ToString("yyyy-MM-dd");
-
-
 
             return View();
         }
 
         public IActionResult UploadMBItems()
         {
-            DAL_Reports dalReports = new DAL_Reports();
-
-   
-            DateTime lastDate = dalReports.Get_Lastest_ReportDate(33);
+            DateTime lastDate = _dalReports.Get_Lastest_ReportDate(33);
             ViewBag.ImportDate = lastDate.ToString("yyyy-MM-dd");
-
 
             return View();
         }
-
-
-        public async Task<byte[]?> DownloadLcboFile()
-
+        public IActionResult ONCustomers()
         {
-            try
-            {
-                string f_year = Request.Form["lcbo_fiscal_year"].ToString() ?? string.Empty;
-                string f_week = Request.Form["lcbo_fiscal_week"].ToString() ?? string.Empty;
-
-                f_week = int.Parse(f_week).ToString("D2");
-
-
-                // URL with space encoded to %20 to avoid breakages
-                //  string url = @"https://sod.lcbo.com/api/download/Option%207b%20and%20Licensee%20Lookup%202025/allw027b.zip";
-
-
-                string url = "https://sod.lcbo.com/api/download/Option%207b%20and%20Licensee%20Lookup%20" + f_year.ToString() + "/allw" + f_week.ToString() + "7b.zip";
-
-                using (var client = new HttpClient())
-                {
-                    string auth = Convert.ToBase64String(Encoding.ASCII.GetBytes("XTCSW:ONCS3"));
-                    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", auth);
-
-                    var response = await client.GetAsync(url);
-
-                    if (!response.IsSuccessStatusCode)
-                        return null;
-
-                    return await response.Content.ReadAsByteArrayAsync();
-                }
-            }
-            catch (Exception ex)
-            {
-                // Log ex.Message here
-                Console.WriteLine(ex.Message);
-                return null;
-            }
+            return View();
         }
 
         [HttpPost]
         public async Task<IActionResult> DownloadLCBOSalesFromWeb()
         {
+            BAL_Upload _balUpload = new BAL_Upload();
             // 1. Await the downloaded file bytes
 //            byte[]? fileBytes = await DownloadLcboFile();
             string f_year = Request.Form["lcbo_fiscal_year"].ToString() ?? string.Empty;
             string f_week = Request.Form["lcbo_fiscal_week"].ToString() ?? string.Empty;
 
-            byte[]? fileBytes = await CSHelper.DownloadWebFileByLink(1, f_year, f_week);
+            //byte[]? fileBytes = await CSHelper.Download_LCBO_Sales_Data_By_Link(1, f_year, f_week);
+
+            byte[]? fileBytes = await _balUpload.Download_Web_Data_By_Link(1, f_year, f_week);
 
             if (fileBytes == null || fileBytes.Length == 0)
             {
@@ -233,11 +192,6 @@ namespace CSO_MVC.Controllers
             {
                 datFileStream?.Dispose();
             }
-        }
-
-        public IActionResult ONCustomers()
-        {
-            return View();
         }
 
        
@@ -466,6 +420,7 @@ namespace CSO_MVC.Controllers
         [HttpPost]
         public IActionResult UploadONSales(IFormFileCollection files)
         {
+            BAL_ON_Reports _bal_ON_Reports= new BAL_ON_Reports();
             try
             {
                 // Log request details
@@ -507,10 +462,12 @@ namespace CSO_MVC.Controllers
                 Console.WriteLine($"[UploadONSales] Processing file: {file.FileName}");
 
                 // Process each file
-                var result = ProcessSingleFile(file);
+                //var result = ProcessSingleFile(file);
 
-                // If there was an error, record it
-                if (result.Error != null)
+                    var result =_bal_ON_Reports.ProcessSingle_LCBO_Sales_File(file);
+
+                    // If there was an error, record it
+                    if (result.Error != null)
                 {
                     Console.WriteLine($"[UploadONSales] Error processing {file.FileName}: {result.Error}");
                     fileErrors.Add($"{file.FileName}: {result.Error}");
@@ -682,6 +639,7 @@ namespace CSO_MVC.Controllers
                 return Json(new
                 {
                     success = true,
+                    import_date = DateTime.Today.ToString("yyyy-MM-dd")
                 });
             }
             catch (Exception ex)
@@ -729,6 +687,7 @@ namespace CSO_MVC.Controllers
 
                 // Parse the .dat file
                 var parsedRows = new List<MBInventoryData>();
+               
 
                 using (var reader = new StreamReader(datFileStream))
                 {
@@ -761,6 +720,7 @@ namespace CSO_MVC.Controllers
                             }
                         }
 
+                      
                         try
                         {
                             if (current_year_week == "")
@@ -770,16 +730,13 @@ namespace CSO_MVC.Controllers
 
                             MBInventoryData record = new MBInventoryData
                             {
-
                                 sku = CSHelper.GetStringFromTxt(columns, 1),
                                 licensee_number = CSHelper.GetStringFromTxt(columns, 2),
-                                
 
                                 onhand_cases = CSHelper.GetIntFromTxt(columns, 4),
                                 onhand_bottles = CSHelper.GetIntFromTxt(columns, 5),
                                 import_date = DateTime.Today.ToString("yyyy-MM-dd"),
-                                year_week = DateTime.Now.ToString("yyyy")+CSHelper.GetWeekOfYear(DateTime.Today).ToString(),
-                               
+                                year_week = DateTime.Now.ToString("yyyy")+CSHelper.GetWeekOfYear(DateTime.Today).ToString(),                                                            
                             };
 
                             parsedRows.Add(record);
@@ -811,9 +768,11 @@ namespace CSO_MVC.Controllers
                    
                 }
 
+                
                 return Json(new
                 {
                     success = true,
+                    import_date = DateTime.Today.ToString("yyyy-MM-dd")
 
                 });
 

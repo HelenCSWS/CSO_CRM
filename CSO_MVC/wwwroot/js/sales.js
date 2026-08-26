@@ -1,4 +1,11 @@
-﻿document.addEventListener("DOMContentLoaded", function () {
+﻿
+const MAX_FILES = 5;
+let selectedFiles = [];
+
+// Trigger file selection window when clicking the drop zone box
+
+
+document.addEventListener("DOMContentLoaded", function () {
 
     const dropZone = document.getElementById("drop-zone");
     const fileInput = document.getElementById("file-input");

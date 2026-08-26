@@ -3,7 +3,9 @@ using CSO_MVC.CSHelpers;
 using CSO_MVC.DAL;
 
 using System.Data;
+using System.IO.Compression;
 using System.Net;
+using CSO_MVC.Models;
 
 namespace CSO_MVC.BAL
 {
@@ -943,6 +945,132 @@ namespace CSO_MVC.BAL
             }
 
             summarySheet.Columns().AdjustToContents();
+        }
+
+        public (string Error, NewCustomerProductResult? NewItems) ProcessSingle_LCBO_Sales_File(IFormFile file)
+        {
+            Stream? datFileStream = null;
+            string? datFileName = null;
+
+            try
+            {
+                // Check file extension - must be .dat or .zip
+                bool isZip = file.FileName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
+                bool isDat = file.FileName.EndsWith(".dat", StringComparison.OrdinalIgnoreCase);
+
+                if (!isZip && !isDat)
+                {
+                    return ("Please upload a correct .dat file.", null);
+                }
+
+                if (isZip)
+                {
+                    // Handle zip file
+                    using (var zipArchive = new ZipArchive(file.OpenReadStream(), ZipArchiveMode.Read))
+                    {
+                        // Find .dat file in the zip
+                        var datEntry = zipArchive.Entries.FirstOrDefault(e => e.Name.EndsWith(".dat", StringComparison.OrdinalIgnoreCase));
+
+                        if (datEntry == null)
+                        {
+                            return ("Please upload a correct .dat file.", new NewCustomerProductResult());
+                        }
+
+                        // Extract .dat file to memory stream
+                        datFileStream = new MemoryStream();
+                        using (var entryStream = datEntry.Open())
+                        {
+                            entryStream.CopyTo(datFileStream);
+                            datFileStream.Position = 0;
+                        }
+                        datFileName = datEntry.Name;
+                    }
+                }
+                else if (isDat)
+                {
+                    // Direct .dat file
+                    datFileStream = new MemoryStream();
+                    file.OpenReadStream().CopyTo(datFileStream);
+                    datFileStream.Position = 0;
+                    datFileName = file.FileName;
+                }
+
+                // Parse the .dat file
+                var parsedRows = new List<ONLCBOData>();
+
+                using (var reader = new StreamReader(datFileStream))
+                {
+                    string? line;
+                    while ((line = reader.ReadLine()) != null)
+                    {
+                        if (line.Length < 89) continue;
+
+                        string currentAgentCode = line.Substring(55, 4).Trim();
+
+                        // Validate currentAgentCode is numeric
+                        if (!int.TryParse(currentAgentCode, out _))
+                        {
+                            return ("Please upload a correct .dat file.", null);
+                        }
+
+                        if (currentAgentCode == "1019")
+                        {
+                            // Try parse numeric fields safely
+                            try
+                            {
+                                var record = new ONLCBOData
+                                {
+                                    licensee_number = line.Substring(0, 8).TrimStart('0'),
+                                    SKU = line.Substring(8, 7).TrimStart('0'),
+                                    product_name = line.Substring(15, 17).Trim(),
+                                    SetSubsetCode = line.Substring(32, 6),
+                                    SetSubsetName = line.Substring(38, 17).Trim(),
+                                    AgentCode = int.Parse(currentAgentCode),
+                                    AgentName = line.Substring(59, 13).Trim(),
+                                    units_sold = int.Parse(line.Substring(72, 7)),
+                                    parent_licensee_number = line.Substring(79, 4),
+                                    year_week = line.Substring(83, 6)
+                                };
+
+                                parsedRows.Add(record);
+                            }
+                            catch
+                            {
+                                return ("Please upload a correct .dat file.", null);
+                            }
+                        }
+                    }
+                }
+
+                // If validation passed and we have parsed rows, insert to temp and import
+                if (parsedRows.Count > 0)
+                {
+                    DAL_Sales dal = new DAL_Sales();
+                    dal.clearSaleTemp(); // clear temp table before inserting new data
+
+                    foreach (var r in parsedRows)
+                    {
+                        dal.Insert_To_SalesTemp(r);
+                    }
+
+                    var newItems = dal.importONLCBOSalesFromTemp(); // Move data from temp to ssds_sale_on table and get new customers/products
+
+                    return (null, newItems); // Success with results
+                }
+                else
+                {
+                    // No valid parsed rows
+                    return ("Please upload a correct .dat file.", null);
+                }
+            }
+            catch (Exception ex)
+            {
+                return ("Please upload a correct .dat file.", null);
+            }
+            finally
+            {
+                datFileStream?.Dispose();
+            }
         }
 
     }

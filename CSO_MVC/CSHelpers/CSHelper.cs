@@ -40,7 +40,7 @@ namespace CSO_MVC.CSHelpers
          * @param f_week The week for the file.
          * @return A task that represents the asynchronous operation and returns the downloaded file as a byte array, or null if the operation fails.
          */
-        public static async Task<byte[]?> DownloadWebFileByLink(int filetype, string f_year="", string f_week="")
+        public static async Task<byte[]?> Download_LCBO_Sales_Data_By_Link(int filetype, string f_year="", string f_week="")
         {
             try
             {
@@ -62,6 +62,32 @@ namespace CSO_MVC.CSHelpers
                     client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", auth);
 
                     var response = await client.GetAsync(url);
+
+                    if (!response.IsSuccessStatusCode)
+                        return null;
+
+                    return await response.Content.ReadAsByteArrayAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log ex.Message here
+                Console.WriteLine(ex.Message);
+                return null;
+            }
+        }
+
+
+        public static async Task<byte[]?> Download_Data_By_Link(string web_link)
+        {
+            try
+            {  
+                using (var client = new HttpClient())
+                {
+                    string auth = Convert.ToBase64String(Encoding.ASCII.GetBytes("XTCSW:ONCS3"));
+                    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", auth);
+
+                    var response = await client.GetAsync(web_link);
 
                     if (!response.IsSuccessStatusCode)
                         return null;
