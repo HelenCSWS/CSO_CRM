@@ -15,6 +15,10 @@
         {
             <div class="title-upload-dist">Upload MB Products Items Document</div>
         }
+        else if (@Model.report_type == 34)
+        {
+            <div class="title-upload-dist">Upload MB Sales Document</div>
+        }
     </div>
     <hr />
 
@@ -32,7 +36,7 @@
             <div class="info-accept">Accept files types:MBLL formated .txt | Max file size:20MB</div>
         }
         
-        else if (@Model.report_type == 33)
+        else if (@Model.report_type == 33 || @Model.report_type == 34)
         {
             <div class="info-accept">Accept files types:MBLL formated .txt | Max file size:20MB</div>
         }

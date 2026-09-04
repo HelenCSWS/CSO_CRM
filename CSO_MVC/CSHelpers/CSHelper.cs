@@ -5,8 +5,15 @@ using System.Text;
 
 namespace CSO_MVC.CSHelpers
 {
+    public class ProcessFileResult
+    {
+        public bool Success { get; set; }
+        public string Message { get; set; } = "";
+    }
+
     public class CSHelper
     {
+        
         public static int GetWeekOfYear(DateTime date)
         {
             CultureInfo culture = CultureInfo.CurrentCulture;

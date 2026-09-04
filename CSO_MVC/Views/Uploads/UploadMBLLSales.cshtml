@@ -1,0 +1,31 @@
+﻿@{
+    ViewData["Title"] = "Upload MB Store Sales";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    DistributionReportData reportData = new DistributionReportData();
+
+    reportData.report_date =  ViewBag.ImportDate;
+    reportData.report_week = ViewBag.reportWeek;
+
+    reportData.province_id = 3;
+    reportData.report_type = 34;
+}
+
+@model dynamic
+
+<link rel="stylesheet" href="~/css/onsales.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/uploads.css" asp-append-version="true" />
+
+
+<div class="store-distribution-container" id="mb_sales_div">
+
+    @Html.Partial("~/Views/Shared/PartialViews/_downloadReportPanel.cshtml", reportData)
+
+    @Html.Partial("~/Views/Shared/PartialViews/_UploadStoreReportPanel.cshtml", reportData)                        
+  
+</div>
+
+@section Scripts {
+    <script src="~/js/uploadreports.js"></script>
+   @*  <script src="~/js/onsales.js"></script> *@
+}

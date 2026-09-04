@@ -89,15 +89,13 @@
                 formData.append("files", file);
             });
         }
-        else if (report_type == 52) { // lcbo products distribution
+        else { // one file
             formData.append("file", selectedFiles[0]);
         }
-        else if (report_type == 32) { // mb products distribution
-            formData.append("file", selectedFiles[0]);
-        }
-        else if (report_type == 33) { // mb items
-            formData.append("file", selectedFiles[0]);
-        }
+        
+        // else if (report_type == 33) { // mb items
+        //     formData.append("file", selectedFiles[0]);
+        // }
 
         // prepare UI
         $("#upload-result").hide();
@@ -117,6 +115,9 @@
 
         if (report_type == 33) // MB items
             controllerlink = '/Uploads/UploadMBItems'; // 33
+
+        if (report_type == 34) // MB Store Sales
+            controllerlink = '/Uploads/UploadMBLStoreSales'; // 34
 
         $.ajax({
             url: controllerlink,

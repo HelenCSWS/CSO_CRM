@@ -200,6 +200,10 @@ $("#download-report").on("click", function (e) {
         controller_url = '/Reports/GET_MB_Items_Report';
         filename = 'Manitoba Items ';
     }
+    else if (report_type == 34) {
+        controller_url = '/Reports/GET_MB_Store_Sales_Report';
+        filename = 'Manitoba Store Sales ';
+    }
 
     
    // return;

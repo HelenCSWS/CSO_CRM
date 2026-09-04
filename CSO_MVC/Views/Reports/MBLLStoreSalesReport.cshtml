@@ -1,0 +1,19 @@
+﻿@{
+    ViewData["Title"] = "MBLL Items";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    DistributionReportData reportData = new DistributionReportData();
+
+    reportData.report_date = ViewBag.ImportDate;
+    reportData.report_week = ViewBag.reportWeek;
+    reportData.province_id = 3;
+    reportData.report_type = 34;
+}
+
+<link rel="stylesheet" href="~/css/uploads.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/onsales.css" asp-append-version="true" />
+
+<div class="store-distribution-container">
+    <div class="report-title">MBLL Items Report</div>
+    @Html.Partial("~/Views/Shared/PartialViews/_downloadReportPanel.cshtml", reportData)
+</div>

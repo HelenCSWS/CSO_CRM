@@ -33,7 +33,7 @@
                             <ul class="dropdown-menu" aria-labelledby="reportsDropdown">
 
                                 <li class="dropdown-submenu submenu">
-                                    <a class="dropdown-item" asp-area="">AB & BC Market <i class="caret"></i></a>
+                                    <a class="dropdown-item" asp-area="">AB & BC Market<i class="caret"></i></a>
                                     <ul class="dropdown-menu submenu">
                                  @*        <li><a class="dropdown-item" asp-area="" asp-controller="Reports" asp-action="ONSalesReport">ON Licensee Sales Reports</a></li>
                                         <li><a class="dropdown-item" asp-area="" asp-controller="Reports" asp-action="LCBOProductsDistribution">LCBO Store Distribution</a></li>
@@ -46,7 +46,7 @@
 
                               
                                 <li class="dropdown-submenu submenu">
-                                    <a class="dropdown-item" asp-area="">Ontario Market <i class="caret"></i></a>
+                                    <a class="dropdown-item" asp-area="">Ontario Market<i class="caret"></i></a>
                                         <ul class="dropdown-menu submenu">
                                         <li><a class="dropdown-item" asp-area="" asp-controller="Reports" asp-action="ONSalesReport">ON Licensee Sales Reports</a></li>
                                         <li><a class="dropdown-item" asp-area="" asp-controller="Reports" asp-action="LCBOProductsDistribution">LCBO Store Distribution</a></li>
@@ -54,8 +54,9 @@
                                 </li>
 
                                 <li class="dropdown-submenu submenu">
-                                    <a class="dropdown-item" asp-area="">Manitoba Market <i class="caret"></i></a>
+                                    <a class="dropdown-item" asp-area="">Manitoba Market<i class="caret"></i></a>
                                         <ul class="dropdown-menu submenu">
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Reports" asp-action="MBLLStoreSalesReport">MBLL Store Sales</a></li>
                                             <li><a class="dropdown-item" asp-area="" asp-controller="Reports" asp-action="MBLProductsDistribution">MBLL Store Distribution</a></li>
                                             <li><a class="dropdown-item" asp-area="" asp-controller="Reports" asp-action="MBItemsReport">MBLL Items Report</a></li>
                                        </ul>
@@ -67,7 +68,7 @@
                             <a class="nav-link dropdown-toggle text-dark" href="#" id="uploadDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">Uploads</a>
                             <ul class="dropdown-menu" aria-labelledby="reportsDropdown">
                                 <li class="dropdown-submenu submenu">
-                                    <a class="dropdown-item" asp-area="">Ontario Market <i class="caret"></i></a>
+                                    <a class="dropdown-item" asp-area="">Ontario Market<i class="caret"></i></a>
                                     <ul class="dropdown-menu submenu">
                                         <li><a class="dropdown-item" asp-area="" asp-controller="Uploads" asp-action="ONCustomers">On Licensee Customers</a></li>
                                         @* <li><a class="dropdown-item" asp-area="" asp-controller="Uploads" asp-action="ONSalesDownload">ON Sales Direct Importing</a></li> *@
@@ -77,8 +78,9 @@
                                 </li>
 
                                 <li class="dropdown-submenu submenu">
-                                    <a class="dropdown-item" asp-area="">Manitoba Market <i class="caret"></i></a>
+                                    <a class="dropdown-item" asp-area="">Manitoba Market<i class="caret"></i></a>
                                     <ul class="dropdown-menu submenu">
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Uploads" asp-action="UploadMBLLSales">MBLL Store Sales Upload</a></li>
                                         <li><a class="dropdown-item" asp-area="" asp-controller="Uploads" asp-action="UploadMBLInventory">MBLL Store Distribution Upload</a></li>
                                         <li><a class="dropdown-item" asp-area="" asp-controller="Uploads" asp-action="UploadMBItems">MBLL Items Upload</a></li>
                                     </ul>

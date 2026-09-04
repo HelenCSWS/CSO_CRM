@@ -80,6 +80,17 @@ namespace CSO_MVC.Controllers
             return View();
         }
 
+        public IActionResult MBLLStoreSalesReport()
+        {
+            DAL_Reports dalReports = new DAL_Reports();
+
+            DateTime lastDate = dalReports.Get_Lastest_ReportDate(34);
+            ViewBag.ImportDate = lastDate.ToString("yyyy-MM-dd");
+            ViewBag.reportWeek = CSHelper.GetWeekOfYear(lastDate).ToString();
+
+            return View();
+        }
+
         // Returns JSON array of years (or months if year provided) for a province
         [HttpGet]
         public IActionResult GetMarketSalePeriod(int provinceId, int? year)
@@ -303,7 +314,6 @@ namespace CSO_MVC.Controllers
 
             string reportDateString = reportDate.ToString("yyyy-MM-dd");
 
-
             using (var workbook = new XLWorkbook())
             {
                 balONReport.CreateInventoryDetialsSheet(
@@ -312,14 +322,11 @@ namespace CSO_MVC.Controllers
                               dtDisplayProducts,
                               3);
 
-
                 balONReport.CreateSummaryHistorySheet(
                               workbook,
                               dtInventory,
                               dtDisplayProducts,
-
                               reportDate,3);
-
 
                 using (var stream = new MemoryStream())
                 {
@@ -327,9 +334,7 @@ namespace CSO_MVC.Controllers
                     return File(stream.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "ON Product Distribution server.xlsx");
                 }
             }
-
         }
-
 
         [HttpPost]
         public IActionResult GetStoreDistributionData(int province_id)
@@ -410,6 +415,36 @@ namespace CSO_MVC.Controllers
             }
 
         }
+        
+        [HttpPost]
+        public IActionResult GET_MB_Store_Sales_Report()
+        {
+            BAL_MB_Reports _balMBReports = new BAL_MB_Reports();
 
+            DAL_Reports _dalReports = new DAL_Reports();
+
+            DataTable dtDataSet = _dalReports.Get_MB_Store_Sales();
+
+            if (dtDataSet.Rows.Count == 0)
+            {
+                return Json(new { success = false, message = "No Sales data found." });
+            }
+
+       
+            using (var workbook = new XLWorkbook())
+            {
+                _balMBReports.Create_MB_Store_Sales_Sheet(
+                              workbook,
+                              dtDataSet                             
+                              );
+
+                using (var stream = new MemoryStream())
+                {
+                    workbook.SaveAs(stream);
+                    return File(stream.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "MB Store Sales.xlsx");
+                }
+            }
+
+        }
     }
 }

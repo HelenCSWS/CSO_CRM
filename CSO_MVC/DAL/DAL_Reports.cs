@@ -331,6 +331,32 @@ WHERE co.invoice_number = @invoiceNo
             }
         }
 
+
+        public DataTable Get_MB_Store_Sales(string import_date = "")
+        {
+            try
+            {
+                string sqlCommand = @"
+                                    SELECT *
+                                        FROM mb_sales
+                                        WHERE import_date = (
+                                            SELECT MAX(import_date)
+                                            FROM mb_sales
+                                        );
+                                    ";
+
+
+
+                DataTable dt = _dbConnector.GetDataFromDatabase(false, sqlCommand);
+                return dt;
+            }
+            catch (Exception ex)
+            {
+
+                return null;
+            }
+        }
+
         public DataTable Get_Distribution_Products(int province_id =5)
         {
 
@@ -359,12 +385,18 @@ WHERE co.invoice_number = @invoiceNo
             }
         }
 
+        // 33- mb items no history
         public DateTime Get_Lastest_ReportDate(int report_type = 33)
         {
             try
             {
                 // mb items
                 string sqlCommand = "SELECT import_date FROM mb_products_details";
+
+                //mbll sales report
+                if (report_type == 34) {
+                    sqlCommand = "SELECT MAX(import_date) import_date FROM mb_sales";
+                }
               
                 DataTable dt = _dbConnector.GetDataFromDatabase(false, sqlCommand);
 

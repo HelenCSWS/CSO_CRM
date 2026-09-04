@@ -76,6 +76,18 @@ namespace CSO_MVC.Models
 
     }
 
+    public class MBLLSales
+    {
+        public string sku { get; set; }
+        public string customer_no { get; set; }
+        public string customer_name { get; set; }
+        public string import_date { get; set; }
+
+        public string year_week { get; set; }
+        public int[] p { get; set; }
+        
+    }
+
     public class DistributionReportData {
         public string report_date { get; set; }
 

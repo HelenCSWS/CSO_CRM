@@ -67,6 +67,14 @@ namespace CSO_MVC.Controllers
         {
             DateTime lastDate = _dalReports.Get_Lastest_ReportDate(33);
             ViewBag.ImportDate = lastDate.ToString("yyyy-MM-dd");
+            return View();
+        }
+
+        public IActionResult UploadMBLLSales()
+        {
+            DateTime lastDate = _dalReports.Get_Lastest_ReportDate(34);
+            ViewBag.ImportDate = lastDate.ToString("yyyy-MM-dd");
+            ViewBag.reportWeek = CSHelper.GetWeekOfYear(DateTime.Today).ToString();
 
             return View();
         }
@@ -83,7 +91,6 @@ namespace CSO_MVC.Controllers
 //            byte[]? fileBytes = await DownloadLcboFile();
             string f_year = Request.Form["lcbo_fiscal_year"].ToString() ?? string.Empty;
             string f_week = Request.Form["lcbo_fiscal_week"].ToString() ?? string.Empty;
-
             //byte[]? fileBytes = await CSHelper.Download_LCBO_Sales_Data_By_Link(1, f_year, f_week);
 
             byte[]? fileBytes = await _balUpload.Download_Web_Data_By_Link(1, f_year, f_week);
@@ -424,25 +431,15 @@ namespace CSO_MVC.Controllers
             try
             {
                 // Log request details
-                Console.WriteLine($"[UploadONSales] Received request with {files?.Count ?? 0} files");
-
                 if (files == null || files.Count == 0)
                 {
-                    Console.WriteLine("[UploadONSales] No files received");
                     return BadRequest(new { error = "Please upload a correct .dat file." });
                 }
 
                 // Enforce max 5 files
                 if (files.Count > 5)
                 {
-                    Console.WriteLine($"[UploadONSales] Too many files: {files.Count} > 5");
                     return BadRequest(new { error = "Maximum 5 files allowed." });
-                }
-
-                // Log each file
-                foreach (var f in files)
-                {
-                    Console.WriteLine($"[UploadONSales] File: {f.FileName}, Size: {f.Length} bytes");
                 }
 
                 // Aggregate results from all files
@@ -459,22 +456,15 @@ namespace CSO_MVC.Controllers
                     continue;
                 }
 
-                Console.WriteLine($"[UploadONSales] Processing file: {file.FileName}");
-
-                // Process each file
-                //var result = ProcessSingleFile(file);
-
-                    var result =_bal_ON_Reports.ProcessSingle_LCBO_Sales_File(file);
+                var result =_bal_ON_Reports.ProcessSingle_LCBO_Sales_File(file);
 
                     // If there was an error, record it
-                    if (result.Error != null)
+                if (result.Error != null)
                 {
-                    Console.WriteLine($"[UploadONSales] Error processing {file.FileName}: {result.Error}");
+          //          Console.WriteLine($"[UploadONSales] Error processing {file.FileName}: {result.Error}");
                     fileErrors.Add($"{file.FileName}: {result.Error}");
                     continue;
                 }
-
-                Console.WriteLine($"[UploadONSales] Successfully processed {file.FileName}");
 
                 // Aggregate successful results
                 if (result.NewItems != null)
@@ -509,8 +499,6 @@ namespace CSO_MVC.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"[UploadONSales] Exception: {ex.Message}");
-                Console.WriteLine($"[UploadONSales] Stack Trace: {ex.StackTrace}");
                 return BadRequest(new { error = $"Upload failed: {ex.Message}" });
             }
         }
@@ -668,7 +656,6 @@ namespace CSO_MVC.Controllers
             try
             {
                 // Check file extension - must be .dat or .zip
-
                 bool isDat = file.FileName.EndsWith(".txt", StringComparison.OrdinalIgnoreCase);
 
                 if (!isDat)
@@ -688,7 +675,6 @@ namespace CSO_MVC.Controllers
                 // Parse the .dat file
                 var parsedRows = new List<MBInventoryData>();
                
-
                 using (var reader = new StreamReader(datFileStream))
                 {
                     string? line;
@@ -719,8 +705,7 @@ namespace CSO_MVC.Controllers
                                 return BadRequest($"Invalid file.");
                             }
                         }
-
-                      
+                                              
                         try
                         {
                             if (current_year_week == "")
@@ -764,10 +749,8 @@ namespace CSO_MVC.Controllers
                     {
                         // No valid parsed rows
                         return BadRequest("Please upload a correct .dat file.");
-                    }
-                   
+                    }                 
                 }
-
                 
                 return Json(new
                 {
@@ -775,7 +758,6 @@ namespace CSO_MVC.Controllers
                     import_date = DateTime.Today.ToString("yyyy-MM-dd")
 
                 });
-
 
             }
             catch (Exception ex)
@@ -788,48 +770,29 @@ namespace CSO_MVC.Controllers
             }
         }
 
-        // Helper method to process a single file
-        //private (string Error, NewCustomerProductResult NewItems) ProcessSingleFile(IFormFile file)
-        private (string Error, NewCustomerProductResult? NewItems) ProcessSingleFile(IFormFile file)
+        [HttpPost]
+        public IActionResult UploadMBLStoreSales_org(IFormFile file)
         {
+            if (file == null || file.Length == 0)
+            {
+                return BadRequest("No valid file detected.");
+            }
+            var fileName = file.FileName;
+
             Stream? datFileStream = null;
             string? datFileName = null;
 
             try
             {
                 // Check file extension - must be .dat or .zip
-                bool isZip = file.FileName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
-                bool isDat = file.FileName.EndsWith(".dat", StringComparison.OrdinalIgnoreCase);
+                bool isDat = file.FileName.EndsWith(".txt", StringComparison.OrdinalIgnoreCase);
 
-                if (!isZip && !isDat)
+                if (!isDat)
                 {
-                    return ("Please upload a correct .dat file.", null);
+                    return BadRequest("Please upload a correct .txt file.");
                 }
 
-                if (isZip)
-                {
-                    // Handle zip file
-                    using (var zipArchive = new ZipArchive(file.OpenReadStream(), ZipArchiveMode.Read))
-                    {
-                        // Find .dat file in the zip
-                        var datEntry = zipArchive.Entries.FirstOrDefault(e => e.Name.EndsWith(".dat", StringComparison.OrdinalIgnoreCase));
-
-                        if (datEntry == null)
-                        {
-                            return ("Please upload a correct .dat file.", new NewCustomerProductResult());
-                        }
-
-                        // Extract .dat file to memory stream
-                        datFileStream = new MemoryStream();
-                        using (var entryStream = datEntry.Open())
-                        {
-                            entryStream.CopyTo(datFileStream);
-                            datFileStream.Position = 0;
-                        }
-                        datFileName = datEntry.Name;
-                    }
-                }
-                else if (isDat)
+                if (isDat)
                 {
                     // Direct .dat file
                     datFileStream = new MemoryStream();
@@ -839,76 +802,110 @@ namespace CSO_MVC.Controllers
                 }
 
                 // Parse the .dat file
-                var parsedRows = new List<ONLCBOData>();
+                var parsedRows = new List<MBLLSales>();
 
                 using (var reader = new StreamReader(datFileStream))
                 {
                     string? line;
+                    int lineNumber = 0;
+                    string agent_number = "";
+                    string current_year_week = "";
                     while ((line = reader.ReadLine()) != null)
                     {
-                        if (line.Length < 89) continue;
+                        lineNumber++;
 
-                        string currentAgentCode = line.Substring(55, 4).Trim();
+                        // Skip empty lines
+                        if (string.IsNullOrWhiteSpace(line))
+                            continue;
 
-                        // Validate currentAgentCode is numeric
-                        if (!int.TryParse(currentAgentCode, out _))
+                        string[] columns = line.Split(',');
+
+                        if (columns.Length != 17)
                         {
-                            return ("Please upload a correct .dat file.", null);
+                            return BadRequest(
+                                $"Invalid file format. Line {lineNumber} contains {columns.Length} columns. Expected exactly 6 columns.");
                         }
 
-                        if (currentAgentCode == "1019")
+                        if (agent_number == "")
                         {
-                            // Try parse numeric fields safely
-                            try
+                            agent_number = CSHelper.GetStringFromTxt(columns, 2);
+                            if (agent_number != "74717")
                             {
-                                var record = new ONLCBOData
-                                {
-                                    licensee_number = line.Substring(0, 8).TrimStart('0'),
-                                    SKU = line.Substring(8, 7).TrimStart('0'),
-                                    product_name = line.Substring(15, 17).Trim(),
-                                    SetSubsetCode = line.Substring(32, 6),
-                                    SetSubsetName = line.Substring(38, 17).Trim(),
-                                    AgentCode = int.Parse(currentAgentCode),
-                                    AgentName = line.Substring(59, 13).Trim(),
-                                    units_sold = int.Parse(line.Substring(72, 7)),
-                                    parent_licensee_number = line.Substring(79, 4),
-                                    year_week = line.Substring(83, 6)
-                                };
+                                return BadRequest($"Invalid file.");
+                            }
+                        }
 
-                                parsedRows.Add(record);
-                            }
-                            catch
+                        try
+                        {
+                            if (current_year_week == "")
                             {
-                                return ("Please upload a correct .dat file.", null);
+                                current_year_week = DateTime.Now.ToString("yyyy") + CSHelper.GetWeekOfYear(DateTime.Today).ToString();
                             }
+
+                            MBLLSales record = new MBLLSales()
+                            {
+
+                                customer_no = CSHelper.GetStringFromTxt(columns, 0).Trim('"'),
+                                customer_name = CSHelper.GetStringFromTxt(columns, 1).Trim('"'),
+                                
+                                sku = CSHelper.GetStringFromTxt(columns, 4),
+                                //p1 = CSHelper.GetIntFromTxt(columns, 9),
+                                //p2 = CSHelper.GetIntFromTxt(columns, 8),
+                                //p3 = CSHelper.GetIntFromTxt(columns, 7),
+                                //p4 = CSHelper.GetIntFromTxt(columns, 6),
+                                //p5 = CSHelper.GetIntFromTxt(columns, 5),
+                                //p6 = CSHelper.GetIntFromTxt(columns, 16),
+                                //p7 = CSHelper.GetIntFromTxt(columns, 15),
+                                //p8 = CSHelper.GetIntFromTxt(columns, 14),
+                                //p9 = CSHelper.GetIntFromTxt(columns, 13),
+                                //p10 = CSHelper.GetIntFromTxt(columns, 12),
+                                //p11 = CSHelper.GetIntFromTxt(columns, 11),
+                                //p12 = CSHelper.GetIntFromTxt(columns, 10),
+
+
+                                import_date = DateTime.Today.ToString("yyyy-MM-dd"),
+                                year_week = DateTime.Now.ToString("yyyy") + CSHelper.GetWeekOfYear(DateTime.Today).ToString(),
+                            };
+
+                            parsedRows.Add(record);
+                        }
+                        catch (Exception ex)
+                        {
+                            return BadRequest($"Error parsing line {lineNumber}: {ex.Message}");
                         }
                     }
-                }
 
-                // If validation passed and we have parsed rows, insert to temp and import
-                if (parsedRows.Count > 0)
-                {
-                    DAL_Sales dal = new DAL_Sales();
-                    dal.clearSaleTemp(); // clear temp table before inserting new data
-
-                    foreach (var r in parsedRows)
+                    if (parsedRows.Count == 0)
                     {
-                        dal.Insert_To_SalesTemp(r);
+                        return BadRequest("The file does not contain any valid data.");
                     }
 
-                    var newItems = dal.importONLCBOSalesFromTemp(); // Move data from temp to ssds_sale_on table and get new customers/products
+                    if (parsedRows.Count > 0)
+                    {
+                        DAL_Sales dal = new DAL_Sales();
+                        //string ficalweek = 
+                        dal.ClearSalesTable(current_year_week, 34); // clear mb_sales table before inserting new data
 
-                    return (null, newItems); // Success with results
+                        dal.BulkInsertMBLStoreSales(parsedRows);
+                    }
+                    else
+                    {
+                        // No valid parsed rows
+                        return BadRequest("Please upload a correct .dat file.");
+                    }
                 }
-                else
+
+                return Json(new
                 {
-                    // No valid parsed rows
-                    return ("Please upload a correct .dat file.", null);
-                }
+                    success = true,
+                    import_date = DateTime.Today.ToString("yyyy-MM-dd")
+
+                });
+
             }
             catch (Exception ex)
             {
-                return ("Please upload a correct .dat file.", null);
+                return BadRequest("Error processing the file: " + ex.Message);
             }
             finally
             {
@@ -916,6 +913,28 @@ namespace CSO_MVC.Controllers
             }
         }
 
-     
+        [HttpPost]
+        public IActionResult UploadMBLStoreSales(IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+            {
+                return BadRequest("No valid file detected.");
+            }
+
+            BAL_MB_Market _balMBMarket = new BAL_MB_Market();
+
+            var result = _balMBMarket.ProcessFile(file);
+
+            if (!result.Success)
+            {
+                return BadRequest(result.Message);
+            }
+
+            return Json(new
+            {
+                success = true,
+                import_date = DateTime.Today.ToString("yyyy-MM-dd")
+            });
+        }
     }
 }

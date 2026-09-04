@@ -37,6 +37,22 @@ namespace CSO_MVC.DAL
             _CSWSGlobalDAL.Exe_SQL(false, sqlCommand, parameters);
         }
 
+        public void ClearSalesTable(string yearWeek, int report_type)
+        {
+
+            string sqlCommand = "DELETE FROM ssds_sales_on WHERE year_week = @year_week";
+            if (report_type == 34) {
+                sqlCommand = "DELETE FROM mb_sales WHERE year_week = @year_week";
+            }
+
+            Dictionary<string, string> parameters = new()
+            {
+                { "year_week", yearWeek },
+            };
+
+            _CSWSGlobalDAL.Exe_SQL(false, sqlCommand, parameters);
+        }
+
         public string GetYearWeekFromTemp()
         {
             string sqlCommand = "SELECT on_sale_date FROM ssds_sales_temp LIMIT 1";
@@ -213,7 +229,86 @@ namespace CSO_MVC.DAL
 
         }
 
-        
+        public void BulkInsertMBLStoreSales(List<MBLLSales> list)
+        {
+            if (list == null || list.Count == 0) return;
+
+            DAL_Reports dal_Reports = new DAL_Reports();
+
+            string sqlCommand = @"INSERT INTO mb_sales (
+                                import_date,
+                                customer_no,
+                                customer_name,
+                                sku,
+                                P1,P2,P3,P4,P5,P6,P7,P8,P9,P10,P11,P12,
+                                
+                                year_week
+                            )
+                            VALUES (
+                                @import_date,
+                                @customer_no,
+                                @customer_name,
+                                @sku,
+                                @P1,@P2,@P3,@P4,@P5,@P6,@P7,@P8,@P9,@P10,@P11,@P12,
+                               
+                                @year_week
+                            );";
+            // Use your working DB Connector to get a raw connection
+            using (MySqlConnection conn = new DBConnector().GetConnection())
+            {
+                conn.Open();
+
+                // Start a Transaction. This is the magic key for speed.
+                using (MySqlTransaction transaction = conn.BeginTransaction())
+                {
+                    try
+                    {
+                        using (MySqlCommand cmd = new MySqlCommand(sqlCommand, conn, transaction))
+                        {
+                            cmd.Parameters.Add("@import_date", MySqlDbType.VarChar);
+                            cmd.Parameters.Add("@customer_no", MySqlDbType.VarChar);
+                            cmd.Parameters.Add("@customer_name", MySqlDbType.VarChar);
+                            cmd.Parameters.Add("@sku", MySqlDbType.VarChar);
+
+                            // Add p1 - p12
+                            for (int i = 1; i <= 12; i++)
+                            {
+                                cmd.Parameters.Add($"@p{i}", MySqlDbType.VarChar);
+                            }
+
+                            cmd.Parameters.Add("@year_week", MySqlDbType.VarChar);
+
+                            foreach (var item in list)
+                            {
+                                cmd.Parameters["@import_date"].Value = item.import_date ?? (object)DBNull.Value;
+                                cmd.Parameters["@sku"].Value = item.sku ?? (object)DBNull.Value;
+                                cmd.Parameters["@customer_no"].Value = item.customer_no ?? (object)DBNull.Value;
+                                cmd.Parameters["@customer_name"].Value = item.customer_name ?? (object)DBNull.Value;
+
+                                // Set p1 - p12 values
+                                for (int i = 1; i <= 12; i++)
+                                {
+                                    cmd.Parameters[$"@p{i}"].Value = item.p[i-1].ToString();  
+                                 }
+
+                                cmd.Parameters["@year_week"].Value = item.year_week ?? (object)DBNull.Value;
+
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
+
+                        // Commit all 5,000 records to the database at once
+                        transaction.Commit();
+                    }
+                    catch (Exception ex)
+                    {
+                        // If anything crashes, rollback so the database stays clean
+                        transaction.Rollback();
+                        throw;
+                    }
+                }
+            }
+        }
 
 
     }

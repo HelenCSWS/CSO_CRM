@@ -136,7 +136,8 @@
 
 });
 
-function isValidImportForm() {
+function isValidImportForm()
+{
    
     if (!isNumeric($("#lcbo_fiscal_week").val()))
     {
@@ -144,11 +145,13 @@ function isValidImportForm() {
         alert("Must be a number for fical week.")
         return false;
     }
-    else if (!isNumeric($("#lcbo_fiscal_week").val() > 53)) {
-        alert("Wrong LCBO fical week.")
+    else if (!isNumeric($("#lcbo_fiscal_week").val() > 53))
+    {
+        alert("Wrong LCBO fical week.");
         return false;
     }
-    else {       // console.log("valid form");    }
+    else {       // console.log("valid form");  
+    }
 
     return true;
 }
@@ -318,24 +321,27 @@ $("#btn_lcbo_products_distribution").on("click", function (e) {
 });
 
 
+    $('input[name="import_type"]').on('change', function () {
 
-$('input[name="import_type"]').on('change', function () {
-    if ($(this).is(':checked')) {
-     
-        let importType = this.value;
+        if ($(this).is(':checked')) {
 
-        if (importType == 2)// upload files
-        {
-            $(".upload-container").show();
-            $('.fiscal_info *').prop('disabled', true);
-            $("#frmLCBOFiscal").prop('disabled', true);
+            let importType = this.value;
+
+            if (importType == 2) { // Upload files
+
+                $(".upload-container").show();
+
+                $('.fiscal_info *').prop('disabled', true);
+                $("#frmLCBOFiscal").prop('disabled', true);
+
+            } else {
+
+                $(".upload-container").hide();
+
+                $('.fiscal_info *').prop('disabled', false);
+                $("#frmLCBOFiscal").prop('disabled', false);
+            }
         }
-        else {
-            $(".upload-container").hide();
-            $('.fiscal_info *').prop('disabled', false);
-            $("#frmLCBOFiscal").prop('disabled', false);
-        }
-    }
 
-});
+    });
 
