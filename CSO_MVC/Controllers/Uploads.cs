@@ -32,6 +32,15 @@ namespace CSO_MVC.Controllers
 
         public IActionResult ONSales()
         {
+            
+
+            DataTable reportDateInfo = _dalReports.Get_Lastest_LCBO_Fiscal_Week();
+            ViewBag.reportWeek = reportDateInfo.Rows.Count > 0 ? reportDateInfo.Rows[0]["import_date"].ToString() : "";
+
+            //  DateTime lastDate = _dalReports.Get_Lastest_ReportDate(51);
+
+            //    ViewBag.reportWeek = reportDateInfo.Rows.Count > 0 ? reportDateInfo.Rows[0]["week"].ToString() : "";
+
             return View();
         }
 
@@ -86,7 +95,7 @@ namespace CSO_MVC.Controllers
         [HttpPost]
         public async Task<IActionResult> DownloadLCBOSalesFromWeb()
         {
-            BAL_Upload _balUpload = new BAL_Upload();
+            BAL_ON_Market _balUpload = new BAL_ON_Market();
             // 1. Await the downloaded file bytes
 //            byte[]? fileBytes = await DownloadLcboFile();
             string f_year = Request.Form["lcbo_fiscal_year"].ToString() ?? string.Empty;
@@ -771,149 +780,6 @@ namespace CSO_MVC.Controllers
         }
 
         [HttpPost]
-        public IActionResult UploadMBLStoreSales_org(IFormFile file)
-        {
-            if (file == null || file.Length == 0)
-            {
-                return BadRequest("No valid file detected.");
-            }
-            var fileName = file.FileName;
-
-            Stream? datFileStream = null;
-            string? datFileName = null;
-
-            try
-            {
-                // Check file extension - must be .dat or .zip
-                bool isDat = file.FileName.EndsWith(".txt", StringComparison.OrdinalIgnoreCase);
-
-                if (!isDat)
-                {
-                    return BadRequest("Please upload a correct .txt file.");
-                }
-
-                if (isDat)
-                {
-                    // Direct .dat file
-                    datFileStream = new MemoryStream();
-                    file.OpenReadStream().CopyTo(datFileStream);
-                    datFileStream.Position = 0;
-                    datFileName = file.FileName;
-                }
-
-                // Parse the .dat file
-                var parsedRows = new List<MBLLSales>();
-
-                using (var reader = new StreamReader(datFileStream))
-                {
-                    string? line;
-                    int lineNumber = 0;
-                    string agent_number = "";
-                    string current_year_week = "";
-                    while ((line = reader.ReadLine()) != null)
-                    {
-                        lineNumber++;
-
-                        // Skip empty lines
-                        if (string.IsNullOrWhiteSpace(line))
-                            continue;
-
-                        string[] columns = line.Split(',');
-
-                        if (columns.Length != 17)
-                        {
-                            return BadRequest(
-                                $"Invalid file format. Line {lineNumber} contains {columns.Length} columns. Expected exactly 6 columns.");
-                        }
-
-                        if (agent_number == "")
-                        {
-                            agent_number = CSHelper.GetStringFromTxt(columns, 2);
-                            if (agent_number != "74717")
-                            {
-                                return BadRequest($"Invalid file.");
-                            }
-                        }
-
-                        try
-                        {
-                            if (current_year_week == "")
-                            {
-                                current_year_week = DateTime.Now.ToString("yyyy") + CSHelper.GetWeekOfYear(DateTime.Today).ToString();
-                            }
-
-                            MBLLSales record = new MBLLSales()
-                            {
-
-                                customer_no = CSHelper.GetStringFromTxt(columns, 0).Trim('"'),
-                                customer_name = CSHelper.GetStringFromTxt(columns, 1).Trim('"'),
-                                
-                                sku = CSHelper.GetStringFromTxt(columns, 4),
-                                //p1 = CSHelper.GetIntFromTxt(columns, 9),
-                                //p2 = CSHelper.GetIntFromTxt(columns, 8),
-                                //p3 = CSHelper.GetIntFromTxt(columns, 7),
-                                //p4 = CSHelper.GetIntFromTxt(columns, 6),
-                                //p5 = CSHelper.GetIntFromTxt(columns, 5),
-                                //p6 = CSHelper.GetIntFromTxt(columns, 16),
-                                //p7 = CSHelper.GetIntFromTxt(columns, 15),
-                                //p8 = CSHelper.GetIntFromTxt(columns, 14),
-                                //p9 = CSHelper.GetIntFromTxt(columns, 13),
-                                //p10 = CSHelper.GetIntFromTxt(columns, 12),
-                                //p11 = CSHelper.GetIntFromTxt(columns, 11),
-                                //p12 = CSHelper.GetIntFromTxt(columns, 10),
-
-
-                                import_date = DateTime.Today.ToString("yyyy-MM-dd"),
-                                year_week = DateTime.Now.ToString("yyyy") + CSHelper.GetWeekOfYear(DateTime.Today).ToString(),
-                            };
-
-                            parsedRows.Add(record);
-                        }
-                        catch (Exception ex)
-                        {
-                            return BadRequest($"Error parsing line {lineNumber}: {ex.Message}");
-                        }
-                    }
-
-                    if (parsedRows.Count == 0)
-                    {
-                        return BadRequest("The file does not contain any valid data.");
-                    }
-
-                    if (parsedRows.Count > 0)
-                    {
-                        DAL_Sales dal = new DAL_Sales();
-                        //string ficalweek = 
-                        dal.ClearSalesTable(current_year_week, 34); // clear mb_sales table before inserting new data
-
-                        dal.BulkInsertMBLStoreSales(parsedRows);
-                    }
-                    else
-                    {
-                        // No valid parsed rows
-                        return BadRequest("Please upload a correct .dat file.");
-                    }
-                }
-
-                return Json(new
-                {
-                    success = true,
-                    import_date = DateTime.Today.ToString("yyyy-MM-dd")
-
-                });
-
-            }
-            catch (Exception ex)
-            {
-                return BadRequest("Error processing the file: " + ex.Message);
-            }
-            finally
-            {
-                datFileStream?.Dispose();
-            }
-        }
-
-        [HttpPost]
         public IActionResult UploadMBLStoreSales(IFormFile file)
         {
             if (file == null || file.Length == 0)
@@ -923,7 +789,7 @@ namespace CSO_MVC.Controllers
 
             BAL_MB_Market _balMBMarket = new BAL_MB_Market();
 
-            var result = _balMBMarket.ProcessFile(file);
+            var result = _balMBMarket.ProcessMBSalesFile(file);
 
             if (!result.Success)
             {

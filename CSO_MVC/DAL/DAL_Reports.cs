@@ -397,7 +397,11 @@ WHERE co.invoice_number = @invoiceNo
                 if (report_type == 34) {
                     sqlCommand = "SELECT MAX(import_date) import_date FROM mb_sales";
                 }
-              
+                else if (report_type == 51)
+                {
+                    sqlCommand = "SELECT MAX(year_week) import_date FROM ssds_sales_on";
+                }
+
                 DataTable dt = _dbConnector.GetDataFromDatabase(false, sqlCommand);
 
                 DateTime importDate = dt.Rows.Count > 0 && dt.Rows[0]["import_date"] != DBNull.Value
@@ -438,6 +442,27 @@ WHERE co.invoice_number = @invoiceNo
             }
         }
 
+        public DataTable Get_Lastest_LCBO_Fiscal_Week()
+        {
+            try
+            {
+                string sqlCommand = @"
+                    SELECT max(year_week) as import_date
+                    FROM ssds_sales_on
+                    ";
+
+            
+                return _dbConnector.GetDataFromDatabase(
+                    false,
+                    sqlCommand,
+                    null);
+            }
+            catch (Exception ex)
+            {
+                // Log exception here
+                return null;
+            }
+        }
         //get single lcbo fiscal week by given reportDate
         public DataTable Get_LCBO_Fiscal_Week(DateTime reportDate)
         {

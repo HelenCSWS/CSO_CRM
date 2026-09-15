@@ -9,6 +9,8 @@ namespace CSO_MVC.CSHelpers
     {
         public bool Success { get; set; }
         public string Message { get; set; } = "";
+
+        public string import_date { get; set; } = "";
     }
 
     public class CSHelper
@@ -85,7 +87,7 @@ namespace CSO_MVC.CSHelpers
         }
 
 
-        public static async Task<byte[]?> Download_Data_By_Link(string web_link)
+        public static async Task<byte[]?> Download_Data_By_Link_org(string web_link)
         {
             try
             {  
@@ -106,6 +108,53 @@ namespace CSO_MVC.CSHelpers
             {
                 // Log ex.Message here
                 Console.WriteLine(ex.Message);
+                return null;
+            }
+        }
+
+        public static async Task<byte[]?> Download_Data_By_Link(string web_link)
+        {
+            try
+            {
+                var handler = new HttpClientHandler
+                {
+                    AllowAutoRedirect = false
+                };
+
+                using (var client = new HttpClient(handler))
+                {
+                    string auth = Convert.ToBase64String(
+                        Encoding.ASCII.GetBytes("XTCSW:ONCS3"));
+
+                    client.DefaultRequestHeaders.Authorization =
+                        new AuthenticationHeaderValue("Basic", auth);
+
+                    var response = await client.GetAsync(web_link);
+
+                    Console.WriteLine($"Status Code: {(int)response.StatusCode} {response.StatusCode}");
+                    Console.WriteLine($"Content Type: {response.Content.Headers.ContentType}");
+                    Console.WriteLine($"Content Length: {response.Content.Headers.ContentLength}");
+
+                    if (response.Headers.Location != null)
+                    {
+                        Console.WriteLine($"Redirect Location: {response.Headers.Location}");
+                    }
+
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        string errorContent = await response.Content.ReadAsStringAsync();
+
+                        Console.WriteLine($"Response: {errorContent}");
+
+                        return null;
+                    }
+
+                    return await response.Content.ReadAsByteArrayAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.ToString());
                 return null;
             }
         }

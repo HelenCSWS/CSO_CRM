@@ -6,12 +6,12 @@
   {
     "outputFile": "wwwroot/css/onsales.css",
     "inputFile": "wwwroot/css/SCSS/onsales.scss",
-    "sourceMap": true
+    "sourceMap": false
 
   },
   {
     "outputFile": "wwwroot/css/uploads.css",
     "inputFile": "wwwroot/css/SCSS/uploads.scss",
-    "sourceMap": true
+    "sourceMap": false
   }
 ]

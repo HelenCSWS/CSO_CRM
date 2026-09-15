@@ -61,7 +61,6 @@ namespace CSO_MVC.BAL
 
                 //detailsWorksheet.Cell(row, 5).Value ="$"+CSHelper.ConvertToFloatForExcel(dtRow["retail_price"].ToString());
                 detailsWorksheet.Cell(row, 5).Value = Math.Round(Convert.ToDecimal(dtRow["retail_price"]), 2);
-
                 detailsWorksheet.Cell(row, 5).Style.NumberFormat.Format = "$#,##0.00";
 
                 detailsWorksheet.Cell(row, 6).Value =dtRow["product_name"].ToString();
@@ -93,7 +92,6 @@ namespace CSO_MVC.BAL
                                                  DataTable dtItems
                                                  )
         {
-
             var detailsWorksheet = workbook.Worksheets.Add("MB Store Sales");
 
             detailsWorksheet.SetShowGridLines(false)
@@ -113,11 +111,7 @@ namespace CSO_MVC.BAL
                                                              .Border.SetOutsideBorderColor(XLColor.White)
                                                              .Border.SetInsideBorder(XLBorderStyleValues.Thin)
                                                              .Border.SetInsideBorderColor(XLColor.White);
-
-          //  var headers = new string[] { "Customer Number","Costumer Name", "Item Number", "P1",         // 
-          //  "P2"};
-
-              int currentMonth = DateTime.Now.Month;
+            int currentMonth = DateTime.Now.Month;
 
             int month = currentMonth;
 
@@ -134,18 +128,9 @@ namespace CSO_MVC.BAL
                 monthNumber[mIndex] = month;
                 month--;
 
-                if (month == 0)
+                if (month == 0)  
                     month = 12;
             }
-
-            //for (int mIndex = 0; mIndex < 12; mIndex++)
-            //{
-            //    monthNames[mIndex] =
-            //        new DateTime(2000, mIndex+1, 1).ToString("MMMM");
-
-
-            //}
-
             var headers = new[]
                                 {
                                     "Customer Number",
@@ -156,7 +141,6 @@ namespace CSO_MVC.BAL
                                 .ToArray();
 
             int i = 0;
-
 
             for (i = 0; i < headers.Length; i++)
             { 
@@ -177,14 +161,7 @@ namespace CSO_MVC.BAL
 
                 detailsWorksheet.Cell(row, 2).Value = dtRow["customer_name"].ToString();
                 detailsWorksheet.Cell(row, 3).Value = CSHelper.ConvertToIntegerForExcel(dtRow["sku"].ToString());
-                // detailsWorksheet.Cell(row, 4).Value = CSHelper.ConvertToIntegerForExcel(dtRow["P1"].ToString());
-
-                //for (int pIndex = 1; pIndex <= 12; pIndex++)
-                //{
-                //    detailsWorksheet.Cell(row, pIndex + 3).Value =
-                //        CSHelper.ConvertToIntegerForExcel(dtRow[$"P{pIndex}"].ToString());
-                //}
-
+             
                 for (int pIndex = 0; pIndex < 12; pIndex++)
                 {
                     detailsWorksheet.Cell(row, pIndex + 4).Value =
@@ -200,37 +177,6 @@ namespace CSO_MVC.BAL
 
                 row++;
             }
-
-
-
-            //foreach (DataRow dtRow in dtItems.Rows)
-            //{
-            //    detailsWorksheet.Cell(row, 1).Value = dtRow["customer_no"].ToString();
-            //    detailsWorksheet.Cell(row, 2).Value = dtRow["customer_name"].ToString();
-            //    detailsWorksheet.Cell(row, 3).Value =
-            //        CSHelper.ConvertToIntegerForExcel(dtRow["sku"].ToString());
-
-            //    month = currentMonth;
-
-            //    for (int j = 0; j < 12; j++)
-            //    {
-            //        int column = 5 + j;
-
-            //        detailsWorksheet.Cell(row, column).Value =
-            //            CSHelper.ConvertToIntegerForExcel(
-            //                dtRow[$"P{month}"].ToString()
-            //            );
-
-            //        month--;
-
-            //        if (month == 0)
-            //            month = 12;
-            //    }
-
-            //    // your other formatting...
-
-            //    row++;
-            //}
 
             detailsWorksheet.Columns().AdjustToContents();
 

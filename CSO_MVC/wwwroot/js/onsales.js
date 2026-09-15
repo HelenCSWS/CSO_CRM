@@ -6,9 +6,6 @@
 
         if(!isValidImportForm()) return;
 
-        
-
-
         $('body').css('cursor', 'wait');
         e.preventDefault(); // Prevents default form behavior
 
@@ -105,15 +102,15 @@
 
         container.style.display = 'block';
         console.log(newItems.newProducts);
-        // Populate customers list
-        if (newItems.newCustomers && newItems.newCustomers.length > 0) {
-            newItems.newCustomers.forEach(customer => {
-                const li = document.createElement('li');
-                li.textContent = customer;
-                li.style.marginBottom = '4px';
-                newCustomersList.appendChild(li);
-            });
-        }
+        // Populate customers list temp hide
+        // if (newItems.newCustomers && newItems.newCustomers.length > 0) {
+        //     newItems.newCustomers.forEach(customer => {
+        //         const li = document.createElement('li');
+        //         li.textContent = customer;
+        //         li.style.marginBottom = '4px';
+        //         newCustomersList.appendChild(li);
+        //     });
+        // }
 
         // Populate products list
         if (newItems.newProducts && newItems.newProducts.length > 0) {
