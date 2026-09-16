@@ -3,6 +3,9 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 
     string year_week=ViewBag.reportWeek;
+
+    string syear = year_week.Substring(0, 4);
+    string sweek = int.Parse(year_week.Substring(4, 2)).ToString();
 }
 
 @model dynamic
@@ -10,11 +13,10 @@
 <link rel="stylesheet" href="~/css/onsales.css" asp-append-version="true" />
 <div class="main-container on_sales_main_container">
 <div class="download-container flex-container on_sales_date_info">
-    <img src="~/image/icons/info-blue.svg" class="info-icon" />
+    <img src="~/image/icons/info-blue.svg" class="info-icon"/>
     <div class="date-info">
-        The latest LCBO sales report fiscal date: <span id="sp_importdate" class="latest-date"></span><span id="sp_report_week" class="latest-date">@year_week</span>
+        The latest LCBO sales report fiscal date: <span id="sp_importdate" class="latest-date">@syear</span> week: <span id="sp_report_week" class="latest-date">@sweek</span>
     </div>
-   
 </div>
 
 <div class="upload-onsales-container">
@@ -25,56 +27,44 @@
         </div>
          <div class="sub-title">Select fiscal year and week, then import sales date directly from LCBO.</div>
         <div id="form_holder" class="direct-panel fiscal_info">
-
-    @using (Html.BeginForm("DownloadLCBOSalesFromWeb", "Uploads", FormMethod.Post, new { id = "frmLCBOFiscal" }))
-    {
-                <div class="lcbo-date-selection fiscal-start">
-
-                    <div class="row lcbo-fical-info">
-                        
-                        <div class="col-md-3 select-col select-col-1 div-fiscal">
-                            <div class="period-date">Fiscal Year</div>
-                            <div class="select-with-icon div-direct-select">
-                                <select class="period-control" id="lcbo_fiscal_year" name="lcbo_fiscal_year">
-
-                                    <option select value="2026">2026</option>
-                                   @*  <option value="2025">2025</option>
-                                    <option value="2026">2026</option> *@ 
-                                </select>
+                @using (Html.BeginForm("DownloadLCBOSalesFromWeb", "Uploads", FormMethod.Post, new { id = "frmLCBOFiscal" }))
+                {
+                            <div class="lcbo-date-selection fiscal-start">
+                                <div class="row lcbo-fical-info">
+                                    <div class="col-md-3 select-col select-col-1 div-fiscal">
+                                        <div class="period-date">Fiscal Year</div>
+                                        <div class="select-with-icon div-direct-select">
+                                            <select class="period-control" id="lcbo_fiscal_year" name="lcbo_fiscal_year">
+                                                <option select value="2026">2026</option>
+                                               @*  <option value="2025">2025</option>
+                                                <option value="2026">2026</option> *@ 
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 select-col select-col-2">
+                                        <div class="period-date">Fiscal Week</div>
+                                        <div class="input-with-icon div-direct-input">
+                                            <input id="lcbo_fiscal_week" name="lcbo_fiscal_week" class="ficai-week direct-fiscal-week" value="1" min="1" max="53" step="1" type="number" placeholder="Fiscal Week" onkeydown="return blockInvalid(event)" />
+                                        </div>
+                                    </div>
+                                    <button type="button" id="import_lcbo_sales" class="btn-import-dirct btn-submit">
+                                        <img class="upload-btn-icon" src="~/image/icons/upload-cloud-white.svg" />Import LCBO Sales
+                                    </button>
+                                </div>
                             </div>
-                        </div>
-                        <div class="col-md-3 select-col select-col-2">
-                            <div class="period-date">Fiscal Week</div>
-                            <div class="input-with-icon div-direct-input">
-                                <input id="lcbo_fiscal_week" name="lcbo_fiscal_week" class="ficai-week direct-fiscal-week" value="1" min="1" max="53" step="1" type="number" placeholder="Fiscal Week" onkeydown="return blockInvalid(event)" />
-                            </div>
-                        </div>
-                        <button type="button" id="import_lcbo_sales" class="btn-import-dirct btn-submit">
-                            <img class="upload-btn-icon" src="~/image/icons/upload-cloud-white.svg" />Import LCBO Sales
-                        </button>
-                    </div>
-
-                </div>
-      
-
-    }
-
-
-            </div>
+                }
+        </div>
     </div>
 
     <div class="option-import-type div-option-upload">
-
         <input type="radio" id="optImportUpload" class="opt-import-type"  name="import_type" value="2">
         <label class="info-import"  for="optImprotType">Upload files to import</label><br>
         <div class="sub-title">Upload the LCBO sales document to import data</div>
     </div>
     <div class="upload-container upload-on-sales">
-
         <div class="select-lcbo-period flex-container">
             <div class="bg-circle upload-icon"><img class="div-icon" src="/image/icons/upload-cloud.svg" /></div>
             <div class="title-upload-dist">Upload LCBO Sales Document</div>
-            
         </div>
         <!-- Drag and Drop Zone -->
         <div id="drop-zone" class="drop-zone">
@@ -105,11 +95,8 @@
         </div>
 
         <!-- Server Response Result -->
-        <div id="upload-result" class="upload-result" style="display: none; margin-top:10px;"></div>
-
-    
+        <div id="upload-result" class="upload-result" style="display: none; margin-top:10px;"></div>    
     </div>
-
 
     <!-- Server Response Result -->
     <div id="upload-result" class="upload-result" style="display: none; margin-top:10px;"></div>

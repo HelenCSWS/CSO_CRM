@@ -15,6 +15,7 @@ namespace CSO_MVC.Controllers
     public class ReportsController : Controller
     {
         private readonly BAL_Reports _balReports = new BAL_Reports();
+        private readonly DAL_Reports _dalReports = new DAL_Reports();
 
         public IActionResult Index()
         {
@@ -37,6 +38,8 @@ namespace CSO_MVC.Controllers
 
         public IActionResult ONSalesReport()
         {
+            DataTable reportDateInfo = _dalReports.Get_Lastest_LCBO_Fiscal_Week();
+            ViewBag.reportWeek = reportDateInfo.Rows.Count > 0 ? reportDateInfo.Rows[0]["import_date"].ToString() : "";
             return View();
         }
 

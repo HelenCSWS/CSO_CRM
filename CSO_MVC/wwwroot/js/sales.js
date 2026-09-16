@@ -136,7 +136,7 @@ document.addEventListener("DOMContentLoaded", function () {
         let controllerlink = '/Uploads/UploadONSales'; // 51
 
         if (report_type == 52)
-            controllerlink = '/Uploads/UploadLDBOInventory'; // 52
+            controllerlink = '/Uploads/UploadLCBOInventory'; // 52
 
         if (report_type == 32)// MB inventory
             controllerlink = '/Uploads/UploadMBLInventory'; // 32
@@ -144,7 +144,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (report_type == 33)// MB items
             controllerlink = '/Uploads/UploadMBItems'; // 33
 
-        console.log("controllerlink", controllerlink);
+        //console.log("controllerlink", controllerlink);
 
 
         const xhr = new XMLHttpRequest();

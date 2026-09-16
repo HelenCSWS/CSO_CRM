@@ -295,20 +295,20 @@ namespace CSO_MVC.BAL
             int[] mt = new int[12];
 
             int columnIndex = 5;
-            int month = currentMonth;
+            int month = currentMonth - 1; // September (9) -> index 8
 
             for (int i = 0; i < 12; i++)
             {
-                mt[i] = CSHelper.GetIntFromTxt(columns, columnIndex);
+                mt[month] = CSHelper.GetIntFromTxt(columns, columnIndex);
 
                 columnIndex++;
-                //month--;
+                month--;
 
-                //if (month == 0)
-                //{
-                //    month = 12;
-                //}
-
+                // After January (index 0), go to December (index 11)
+                if (month < 0)
+                {
+                    month = 11;
+                }
             }
 
             return mt;

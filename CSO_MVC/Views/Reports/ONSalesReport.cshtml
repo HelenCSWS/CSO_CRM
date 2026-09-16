@@ -3,10 +3,22 @@
 *@
 @{
     ViewData["Title"] = "LCBO Sales Report";
+    string year_week = ViewBag.reportWeek;
+
+    string syear = year_week.Substring(0, 4);
+    string sweek = int.Parse(year_week.Substring(4, 2)).ToString();
 }
 
 <link rel="stylesheet" href="~/css/onsales.css" asp-append-version="true" />
 <div class="LCBO-sales">
+    <div class="download-container flex-container on_sales_date_info">
+        <img src="~/image/icons/info-blue.svg" class="info-icon" />
+        <div class="date-info ">
+            The latest LCBO sales report fiscal date: <span id="sp_importdate" class="latest-date">@syear</span> week:<span id="sp_report_week" class="latest-date">  @sweek</span>
+        </div>
+
+    </div>
+
     <div class="div-shadow">
        <div class="div-select-period">
     <div class="select-lcbo-period flex-container">
@@ -56,7 +68,7 @@
                 <div class="select-with-icon">
                     <select class="period-control" id="end_year" name="end_year">
 
-                        <option select value="2026">2026</option>
+                        <option select value="@syear">@syear</option>
                         <option value="2025">2025</option>
                     </select>
                 </div>
@@ -64,7 +76,7 @@
             <div class="col-md-3 select-col select-col-2">
                 <div class="period-date">Week</div>
                 <div class="input-with-icon">
-                    <input id="end_week" name="end_week" class="ficai-week" value="1" min="1" max="53" step="1" type="number" placeholder="Fiscal Week" onkeydown="return blockInvalid(event)" />
+                    <input id="end_week" name="end_week" class="ficai-week" value="@sweek" min="1" max="@sweek" step="1" type="number" placeholder="Fiscal Week" onkeydown="return blockInvalid(event)" />
                 </div>
             </div>
         </div>
@@ -87,9 +99,10 @@
     <div class="fiscal-link">
         <div>LCBO Fiscal Calendars</div>
         <ul>
-            <li><a href="/Resources/ON/LCBO_Fiscal_2024_2025.pdf" target="_blank">LCBO Fical Calendar: 2024 - 2025</a></li>
-            <li><a href="/Resources/ON/LCBO_Fiscal_2025_2026.pdf" target="_blank">LCBO Fical Calendar: 2025 - 2026</a></li>
-            <li><a href="/Resources/ON/LCBO_Fiscal_2026_2027.pdf" target="_blank">LCBO Fical Calendar: 2026 - 2027</a></li>
+            
+            <li><a href="https://www.christopherstewart.com/Media/CSReports/ON/LCBO_Fiscal_2024_2025.pdf" target="_blank">LCBO Fical Calendar: 2024 - 2025</a></li>
+            <li><a href="https://www.christopherstewart.com/Media/CSReports/ON/LCBO_Fiscal_2025_2026.pdf" target="_blank">LCBO Fical Calendar: 2025 - 2026</a></li>
+            <li><a href="https://www.christopherstewart.com/Media/CSReports/ON/LCBO_Fiscal_2026_2027.pdf" target="_blank">LCBO Fical Calendar: 2026 - 2027</a></li>
         </ul>
 
 

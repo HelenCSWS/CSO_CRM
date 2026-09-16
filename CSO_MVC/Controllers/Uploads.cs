@@ -37,10 +37,6 @@ namespace CSO_MVC.Controllers
             DataTable reportDateInfo = _dalReports.Get_Lastest_LCBO_Fiscal_Week();
             ViewBag.reportWeek = reportDateInfo.Rows.Count > 0 ? reportDateInfo.Rows[0]["import_date"].ToString() : "";
 
-            //  DateTime lastDate = _dalReports.Get_Lastest_ReportDate(51);
-
-            //    ViewBag.reportWeek = reportDateInfo.Rows.Count > 0 ? reportDateInfo.Rows[0]["week"].ToString() : "";
-
             return View();
         }
 
@@ -298,7 +294,7 @@ namespace CSO_MVC.Controllers
         }
 
         [HttpPost]
-        public IActionResult UploadLDBOInventory(IFormFile file)
+        public IActionResult UploadLCBOInventory(IFormFile file)
         {
             if (file == null || file.Length == 0)
             {

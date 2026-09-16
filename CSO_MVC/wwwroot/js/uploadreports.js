@@ -108,7 +108,7 @@
         let controllerlink = '/Uploads/UploadONSales'; // 51
 
         if (report_type == 52)
-            controllerlink = '/Uploads/UploadLDBOInventory'; // 52
+            controllerlink = '/Uploads/UploadLCBOInventory'; // 52
 
         if (report_type == 32) // MB inventory
             controllerlink = '/Uploads/UploadMBLInventory'; // 32
