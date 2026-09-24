@@ -11,6 +11,30 @@ function blockInvalid(e) {
     }
 }
 
+// A background request cannot navigate the browser when its login cookie expires.
+// Send the whole page to Login when such a request receives an authentication challenge.
+(function () {
+    function goToLogin(status) {
+        if (status === 401 && window.csoLoginUrl) {
+            window.location.assign(window.csoLoginUrl);
+        }
+    }
+
+    const send = XMLHttpRequest.prototype.send;
+    XMLHttpRequest.prototype.send = function (...args) {
+        this.addEventListener('loadend', () => goToLogin(this.status));
+        return send.apply(this, args);
+    };
+
+    if (window.fetch) {
+        const fetch = window.fetch.bind(window);
+        window.fetch = (...args) => fetch(...args).then(response => {
+            goToLogin(response.status);
+            return response;
+        });
+    }
+})();
+
 // menu
 
 //nav-link

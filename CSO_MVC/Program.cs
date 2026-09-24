@@ -1,5 +1,9 @@
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
+using CSO_MVC.DAL;
+using CSO_MVC.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +20,49 @@ builder.WebHost.ConfigureKestrel(serverOptions =>
 });
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton<DBConnector>();
+builder.Services.AddScoped<UserRepository>();
+builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+builder.Services.AddSingleton<IPasswordVerifier, LegacyPasswordVerifier>();
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.Cookie.Name = "CSO.Authentication";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+            ? CookieSecurePolicy.SameAsRequest
+            : CookieSecurePolicy.Always;
+        options.LoginPath = "/Account/Login";
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(10);
+        options.Events.OnValidatePrincipal = context =>
+        {
+            // Reissue the ticket on every authenticated request so ten minutes
+            // means ten minutes since the last request, not since sign-in.
+            var now = DateTimeOffset.UtcNow;
+            context.Properties.IssuedUtc = now;
+            context.Properties.ExpiresUtc = now.AddMinutes(10);
+            context.ShouldRenew = true;
+            return Task.CompletedTask;
+        };
+        options.Events.OnRedirectToLogin = context =>
+        {
+            if (!context.Request.Headers.Accept.ToString().Contains("text/html", StringComparison.OrdinalIgnoreCase))
+            {
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                return Task.CompletedTask;
+            }
+
+            context.Response.Redirect(context.RedirectUri);
+            return Task.CompletedTask;
+        };
+    });
+builder.Services.AddAuthorization(options =>
+{
+    options.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+});
 
 var app = builder.Build();
 
@@ -26,11 +73,12 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles(); // Login assets must remain available before authorization.
 app.UseRouting();
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
-app.UseStaticFiles(); // Serves default wwwroot assets
 
 // Ensure the external Resources directory exists before mounting the PhysicalFileProvider
 string resourcesPath = Path.Combine(builder.Environment.ContentRootPath, "Resources");
