@@ -34,14 +34,14 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
             ? CookieSecurePolicy.SameAsRequest
             : CookieSecurePolicy.Always;
         options.LoginPath = "/Account/Login";
-        options.ExpireTimeSpan = TimeSpan.FromMinutes(10);
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
         options.Events.OnValidatePrincipal = context =>
         {
             // Reissue the ticket on every authenticated request so ten minutes
             // means ten minutes since the last request, not since sign-in.
             var now = DateTimeOffset.UtcNow;
             context.Properties.IssuedUtc = now;
-            context.Properties.ExpiresUtc = now.AddMinutes(10);
+            context.Properties.ExpiresUtc = now.AddMinutes(30);
             context.ShouldRenew = true;
             return Task.CompletedTask;
         };
@@ -56,9 +56,17 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
             context.Response.Redirect(context.RedirectUri);
             return Task.CompletedTask;
         };
+        options.Events.OnRedirectToAccessDenied = context =>
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        };
     });
 builder.Services.AddAuthorization(options =>
 {
+    options.AddPolicy("UploadsAccess", policy => policy
+        .RequireAuthenticatedUser()
+        .RequireClaim("user_level_id", "1"));
     options.FallbackPolicy = new AuthorizationPolicyBuilder()
         .RequireAuthenticatedUser()
         .Build();

@@ -6,4 +6,5 @@ public sealed record AppUser(
     string FirstName,
     string? LastName,
     int UserLevelId,
-    int ProvinceId);
+    int ProvinceId
+    );

@@ -1,14 +1,6 @@
-﻿using CSO_MVC.BAL;
-using CSO_MVC.DAL;
-using CSO_MVC.Models;
-using DocumentFormat.OpenXml.Bibliography;
-using DocumentFormat.OpenXml.Spreadsheet;
-using DocumentFormat.OpenXml.Wordprocessing;
+﻿using CSO_MVC.Models;
 using MySqlConnector;
 using System.Data;
-using System.Reflection.Metadata.Ecma335;
-using System.Text;
-
 
 namespace CSO_MVC.DAL
 {
@@ -40,7 +32,6 @@ namespace CSO_MVC.DAL
         {
             // yyyy-mm-dd ON
             string sqlCommand = "truncate mb_products_details";
-
             _CSWSGlobalDAL.Exe_SQL(false, sqlCommand);
         }
 

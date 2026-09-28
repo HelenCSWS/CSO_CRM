@@ -3,6 +3,7 @@ using CSO_MVC.BAL;
 using CSO_MVC.CSHelpers;
 using CSO_MVC.DAL;
 using CSO_MVC.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -21,6 +22,7 @@ using System.Text;
 
 namespace CSO_MVC.Controllers
 {
+    [Authorize(Policy = "UploadsAccess")]
     public class Uploads : Controller
     {
         private DAL_Reports _dalReports = new DAL_Reports();

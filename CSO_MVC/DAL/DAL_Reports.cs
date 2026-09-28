@@ -257,6 +257,7 @@ WHERE co.invoice_number = @invoiceNo
                                     ON dp.sku = ol.sku
                                     AND ol.import_date = (
                                         SELECT MAX(import_date)
+                                    
                                         FROM mb_inventory
                                     )
                                 LEFT JOIN customers c
@@ -264,6 +265,7 @@ WHERE co.invoice_number = @invoiceNo
                                     AND c.lkup_store_type_id = 15
                                     AND c.deleted = 0
                                 WHERE dp.province_id = 3
+                             
                                 ORDER BY
                                     CAST(ol.licensee_number AS UNSIGNED),
                                     dp.display_index;
@@ -709,6 +711,7 @@ string sqlCommand = @"
                                     where fiscal_week > @fiscalWeekFilter
                                     order by fiscal_week desc";
                 }
+               
 
                 Dictionary<string, string> parameters = new()
                 {
