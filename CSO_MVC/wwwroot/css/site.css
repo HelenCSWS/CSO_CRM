@@ -50,3 +50,11 @@ body {
     background-color: #F2FAF6;
 }
 
+.btn-cs-logout {
+    background-color: #F2FaF6;
+    border: solid 1px #e5eaf2;
+}
+
+    .btn-cs-logout:hover {
+        background-color: #28a745;
+    }

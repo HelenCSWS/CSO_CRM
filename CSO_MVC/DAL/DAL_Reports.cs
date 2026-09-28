@@ -245,30 +245,33 @@ WHERE co.invoice_number = @invoiceNo
                 {
                      sqlCommand = @"
                                     SELECT
-                                    dp.sku,
-                                    dp.product_name,
-                                    dp.display_index,
-                                    COALESCE(ol.bottle_on_hand, 0) AS bottle_on_hand,
-                                    ol.licensee_number,
-                                    c.billing_address_street AS address,
-                                    c.billing_address_city AS city
-                                FROM distribution_products dp
-                                LEFT JOIN mb_inventory ol
-                                    ON dp.sku = ol.sku
-                                    AND ol.import_date = (
-                                        SELECT MAX(import_date)
-                                    
-                                        FROM mb_inventory
-                                    )
-                                LEFT JOIN customers c
-                                    ON ol.licensee_number = c.licensee_number
-                                    AND c.lkup_store_type_id = 15
-                                    AND c.deleted = 0
-                                WHERE dp.province_id = 3
-                             
-                                ORDER BY
-                                    CAST(ol.licensee_number AS UNSIGNED),
-                                    dp.display_index;
+                                        dp.sku,
+                                        dp.product_name,
+                                        dp.display_index,
+                                        COALESCE(ol.bottle_on_hand, 0) AS bottle_on_hand,
+                                        ol.licensee_number,
+                                        c.billing_address_street AS address,
+                                        c.billing_address_city AS city
+                                    FROM distribution_products dp
+
+                                    LEFT JOIN mb_inventory ol
+                                        ON dp.sku = ol.sku
+                                        AND ol.import_date = (
+                                            SELECT MAX(import_date)
+                                            FROM mb_inventory
+                                        )
+
+                                    INNER JOIN customers c
+                                        ON ol.licensee_number = c.licensee_number
+                                        AND c.lkup_store_type_id = 15
+                                        AND c.deleted = 0
+
+                                    WHERE
+                                        dp.province_id = 3
+
+                                    ORDER BY
+                                        CAST(ol.licensee_number AS UNSIGNED),
+                                        dp.display_index;
                                                                     ";
                 }
                 else if(province_id == 5) //ON LCBO
