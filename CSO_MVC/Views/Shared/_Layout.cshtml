@@ -46,7 +46,7 @@
                                  @*        <li><a class="dropdown-item" asp-area="" asp-controller="Reports" asp-action="ONSalesReport">ON Licensee Sales Reports</a></li>
                                         <li><a class="dropdown-item" asp-area="" asp-controller="Reports" asp-action="LCBOProductsDistribution">LCBO Store Distribution</a></li>
                                 *@
-                                        <li><a class="dropdown-item" asp-area="" asp-controller="Reports" asp-action="SalesReports">CSWS Products Sales Report</a></li>
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Reports" asp-action="CPGSalesReports">CSWS Products Sales Report</a></li>
                                         <li><a class="dropdown-item" asp-area="" asp-controller="Reports" asp-action="MarketSalesReport">Market Sales Reports</a></li>
 
                                     </ul>
@@ -103,9 +103,12 @@
                                         <li><a class="dropdown-item" asp-area="" asp-controller="Uploads" asp-action="UploadMBItems">MBLL Items Upload</a></li>
                                     </ul>
                                 </li>
+
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Uploads" asp-action="Convert">Convert</a></li>
                                 
                           </ul>
                         </li>
+                       
                         }
                     </ul>
                     @if (CurrentUser.User is { } signedInUser)

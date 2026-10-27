@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', function() {
     var cpFromEl = document.getElementById('cp_from');
     var cpToEl = document.getElementById('cp_to');
     if (cpFromEl && cpToEl) {
-        console.log('reports.js: SalesReports inputs found, setting default dates');
+      //  console.log('reports.js: SalesReports inputs found, setting default dates');
         const today = new Date();
         const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
         cpFromEl.value = toDateInputValue(firstDayOfMonth);
@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // register buttons only on SalesReports view
         var viewBtn = document.getElementById('view_report');
         if (viewBtn) {
-            console.log('reports.js: registering view_report click handler');
+       //     console.log('reports.js: registering view_report click handler');
             viewBtn.addEventListener('click', function () {
                 console.log('reports.js: view_report clicked');
                 const fromDate = document.getElementById('cp_from').value;
@@ -35,29 +35,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 window.location.href =
                     `/Reports/DownloadSalesReport?estate_id=${estateId}&fromDate=${fromDate}&toDate=${toDate}`;
-            });
-        }
-
-        var createBtn = document.getElementById('create_report');
-        if (createBtn) {
-            console.log('reports.js: registering create_report click handler');
-            createBtn.addEventListener('click', function () {
-                console.log('reports.js: create_report clicked');
-                const fromDate = document.getElementById('cp_from').value;
-                const toDate = document.getElementById('cp_to').value;
-                const estateId = document.getElementById('csws_products').value || 0;
-
-                fetch(`/Reports/CreateOrders?estate_id=${estateId}&fromDate=${fromDate}&toDate=${toDate}`)
-                    .then(r => r.json())
-                    .then(data => {
-                        console.log('reports.js: CreateOrders response', data);
-                        if (data && data.success) {
-                            alert(`Orders loaded: ${data.count}`);
-                        } else {
-                            alert('Failed to load orders');
-                        }
-                    })
-                    .catch((err) => { console.error('reports.js: CreateOrders fetch error', err); alert('Request error'); });
             });
         }
     }

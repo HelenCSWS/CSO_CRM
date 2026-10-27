@@ -1,0 +1,58 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+    ViewData["Title"] = "CSWS Products Sales Report Page";
+}
+<link rel="stylesheet" href="~/css/onsales.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/reports.css" asp-append-version="true" />
+
+<div class="div-shadow cpg-shadow">
+    <div class="report-container">
+       <div class="div-title">
+            <div class="select-lcbo-period flex-container">
+                <div class="bg-circle shadow-circle"><img class="div-icon" src="/image/icons/calendar.svg" /></div>
+                <div class="h2-select-period">CSWS Products Sales Report</div>
+            </div>
+        <hr>
+        </div>
+        <div class="report-filters">
+            <div class="filters-wrapper">
+                    <div class="filters-row">
+                        <div class="filter-item products">
+                            <label for="csws_products">Products</label>
+                            <select id="csws_products" name="csws_products" asp-items="ViewBag.CSWSProducts" class="csws-products">
+                                <option value="0">-- Select ALL --</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="filters-row">
+                        <div class="filter-item date-range">
+                            <label for="cp_from">From</label>
+                            <input type="date" id="cp_from" name="cpfrom" class="cs-date-input cpg-from" />
+
+                            <label for="cp_to">To</label>
+                            <input type="date" id="cp_to" name="cpto" class="cs-date-input cpg-to"/>
+                        </div>
+                    </div> 
+            </div>
+    </div> 
+
+   </div>
+
+      <div class="submit-pannel flex-container">
+     <div class="div-intro flex-container">
+         <img class="info-icon" src="/image/icons/info-fill.svg" />
+         <div>Select date range to view the sales report</div>
+     </div>
+     @* <button type="button" class="btn-submit" id="btn_get_lcbo_sales">Submit</button> *@
+       <button id="view_report" class="btn-submit cpg-submit" type="button">Submit</button>
+</div>
+</div>
+
+@section Scripts {
+    <script src="~/js/reports.js" asp-append-version="true"></script>
+}
+
+
+

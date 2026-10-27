@@ -22,7 +22,7 @@ namespace CSO_MVC.Controllers
             return View();
         }
 
-        public IActionResult SalesReports()
+        public IActionResult CPGSalesReports()
         {
             var products = _balReports.GetCSWSProductBrand();
 

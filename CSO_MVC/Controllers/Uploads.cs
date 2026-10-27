@@ -4,8 +4,10 @@ using CSO_MVC.CSHelpers;
 using CSO_MVC.DAL;
 using CSO_MVC.Models;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.VisualBasic.FileIO;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -26,16 +28,114 @@ namespace CSO_MVC.Controllers
     public class Uploads : Controller
     {
         private DAL_Reports _dalReports = new DAL_Reports();
+        private readonly IWebHostEnvironment _environment;
+
+        public Uploads(IWebHostEnvironment environment)
+        {
+            _environment = environment;
+        }
 
         public IActionResult Index()
         {
             return View();
         }
 
+        public IActionResult Convert()
+        {
+            string inputPath = Path.Combine(_environment.ContentRootPath, "Resources", "Input", "ImportInfo.csv");
+            string outputDirectory = Path.Combine(_environment.ContentRootPath, "Resources", "Output");
+            string outputPath = Path.Combine(outputDirectory, "OutputInfo.csv");
+
+            if (!System.IO.File.Exists(inputPath))
+            {
+                return NotFound("ImportInfo.csv was not found.");
+            }
+
+            Directory.CreateDirectory(outputDirectory);
+            string temporaryPath = Path.Combine(outputDirectory, $"OutputInfo.{Guid.NewGuid():N}.tmp");
+
+            try
+            {
+                using var parser = new TextFieldParser(inputPath, new UTF8Encoding(false, true))
+                {
+                    HasFieldsEnclosedInQuotes = true,
+                    TrimWhiteSpace = false
+                };
+                parser.SetDelimiters(",");
+
+                string[]? headers = parser.ReadFields();
+                if (headers == null)
+                {
+                    return BadRequest("ImportInfo.csv is empty.");
+                }
+
+                int numberIndex = Array.IndexOf(headers, "cc_number");
+                int digitCodeIndex = Array.IndexOf(headers, "cc_digit_code");
+                if (numberIndex < 0 || digitCodeIndex < 0)
+                {
+                    return BadRequest("ImportInfo.csv is missing a required column.");
+                }
+
+                using (var writer = new StreamWriter(temporaryPath, false, new UTF8Encoding(false)))
+                {
+                    WriteCsvRow(writer, headers);
+                    while (!parser.EndOfData)
+                    {
+                        string[]? fields = parser.ReadFields();
+                        if (fields == null || fields.Length != headers.Length)
+                        {
+                            return BadRequest("ImportInfo.csv contains a row with an incorrect number of columns.");
+                        }
+
+                        fields[numberIndex] = DecodeTwice(fields[numberIndex]);
+                        fields[digitCodeIndex] = DecodeTwice(fields[digitCodeIndex]);
+                        WriteCsvRow(writer, fields);
+                    }
+                }
+
+                System.IO.File.Move(temporaryPath, outputPath, true);
+                return View();
+            }
+            catch (FormatException)
+            {
+                return BadRequest("ImportInfo.csv contains an invalid encoded value.");
+            }
+            catch (DecoderFallbackException)
+            {
+                return BadRequest("ImportInfo.csv contains invalid UTF-8 text.");
+            }
+            catch (MalformedLineException)
+            {
+                return BadRequest("ImportInfo.csv contains malformed CSV data.");
+            }
+            finally
+            {
+                if (System.IO.File.Exists(temporaryPath))
+                {
+                    System.IO.File.Delete(temporaryPath);
+                }
+            }
+        }
+
+        private static string DecodeTwice(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                return value;
+            }
+
+            var utf8 = new UTF8Encoding(false, true);
+            string once = utf8.GetString(System.Convert.FromBase64String(value));
+            return utf8.GetString(System.Convert.FromBase64String(once));
+        }
+
+        private static void WriteCsvRow(StreamWriter writer, IEnumerable<string> fields)
+        {
+            writer.WriteLine(string.Join(",", fields.Select(field => $"\"{field.Replace("\"", "\"\"")}\"")));
+        }
+
         public IActionResult ONSales()
         {
-            
-
             DataTable reportDateInfo = _dalReports.Get_Lastest_LCBO_Fiscal_Week();
             ViewBag.reportWeek = reportDateInfo.Rows.Count > 0 ? reportDateInfo.Rows[0]["import_date"].ToString() : "";
 
@@ -49,7 +149,6 @@ namespace CSO_MVC.Controllers
 
         public IActionResult UploadLCBOInventory()
         {
-
             DateTime lastDate = _dalReports.Get_Lastest_Distribution_Date();
             ViewBag.ImportDate = lastDate.ToString("yyyy-MM-dd");
 
