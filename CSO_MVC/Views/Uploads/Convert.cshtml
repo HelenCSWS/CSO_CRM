@@ -8,17 +8,33 @@
 <link rel="stylesheet" href="~/css/uploads.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/onsales.css" asp-append-version="true" />
 
-<div>
-    convert
-<div/>
+<link rel="stylesheet" href="~/css/convert.css" asp-append-version="true" />
+
+<form asp-controller="Uploads" asp-action="ConvertFile" method="post">
+    <input type="submit" id="convert_file" value="Convert File">
+</form>
+
+<br /><br /><br />
+
+<form asp-controller="Uploads" asp-action="ConvertInfo" method="post">
+    <label for="cc_info">Input Info:</label>
+    <input type="text" id="cc_info" name="cc_info" class="input-info" value="@ViewData["InputInfo"]">
+    <input type="submit" id="convert_info" value="Convert Info">
+</form>
 
 
-<div class="message-info">
-
+<div class="output-info upload-result" id="converted_info">
+    @ViewData["DecodedInfo"]
 </div>
+
+@if (ViewData["ConversionMessage"] is string message)
+{
+    <div class="message-info upload-result @(ViewData["ConversionSucceeded"] is true ? "success" : "error")">
+        @message
+    </div>
+}
 
 
 @section Scripts {
-    <script src="~/js/sales.js"></script>
-    <script src="~/js/onsales.js"></script>
+    <script src="~/js/convert.js"></script>
 }

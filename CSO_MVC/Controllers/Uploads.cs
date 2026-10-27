@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.VisualBasic.FileIO;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -17,7 +16,6 @@ using System.Linq;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.NetworkInformation;
-using System.Text;
 
 
 
@@ -42,96 +40,45 @@ namespace CSO_MVC.Controllers
 
         public IActionResult Convert()
         {
-            string inputPath = Path.Combine(_environment.ContentRootPath, "Resources", "Input", "ImportInfo.csv");
-            string outputDirectory = Path.Combine(_environment.ContentRootPath, "Resources", "Output");
-            string outputPath = Path.Combine(outputDirectory, "OutputInfo.csv");
+            return View();
+        }
 
-            if (!System.IO.File.Exists(inputPath))
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult ConvertFile()
+        {
+            var result = new BAL_Convert().ProcessImportInfoCsv(_environment.ContentRootPath);
+            ViewData["ConversionMessage"] = result.Message;
+            ViewData["ConversionSucceeded"] = result.Success;
+            return View("Convert");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult ConvertInfo([FromForm] string? cc_info)
+        {
+            ViewData["InputInfo"] = cc_info;
+
+            if (string.IsNullOrWhiteSpace(cc_info))
             {
-                return NotFound("ImportInfo.csv was not found.");
+                ViewData["ConversionMessage"] = "Please enter a value to convert.";
+                return View("Convert");
             }
-
-            Directory.CreateDirectory(outputDirectory);
-            string temporaryPath = Path.Combine(outputDirectory, $"OutputInfo.{Guid.NewGuid():N}.tmp");
 
             try
             {
-                using var parser = new TextFieldParser(inputPath, new UTF8Encoding(false, true))
-                {
-                    HasFieldsEnclosedInQuotes = true,
-                    TrimWhiteSpace = false
-                };
-                parser.SetDelimiters(",");
-
-                string[]? headers = parser.ReadFields();
-                if (headers == null)
-                {
-                    return BadRequest("ImportInfo.csv is empty.");
-                }
-
-                int numberIndex = Array.IndexOf(headers, "cc_number");
-                int digitCodeIndex = Array.IndexOf(headers, "cc_digit_code");
-                if (numberIndex < 0 || digitCodeIndex < 0)
-                {
-                    return BadRequest("ImportInfo.csv is missing a required column.");
-                }
-
-                using (var writer = new StreamWriter(temporaryPath, false, new UTF8Encoding(false)))
-                {
-                    WriteCsvRow(writer, headers);
-                    while (!parser.EndOfData)
-                    {
-                        string[]? fields = parser.ReadFields();
-                        if (fields == null || fields.Length != headers.Length)
-                        {
-                            return BadRequest("ImportInfo.csv contains a row with an incorrect number of columns.");
-                        }
-
-                        fields[numberIndex] = DecodeTwice(fields[numberIndex]);
-                        fields[digitCodeIndex] = DecodeTwice(fields[digitCodeIndex]);
-                        WriteCsvRow(writer, fields);
-                    }
-                }
-
-                System.IO.File.Move(temporaryPath, outputPath, true);
-                return View();
+                ViewData["DecodedInfo"] = BAL_Convert.DecodeBase64Twice(cc_info);
             }
             catch (FormatException)
             {
-                return BadRequest("ImportInfo.csv contains an invalid encoded value.");
+                ViewData["ConversionMessage"] = "The value is not valid Base64 text.";
             }
-            catch (DecoderFallbackException)
+            catch (System.Text.DecoderFallbackException)
             {
-                return BadRequest("ImportInfo.csv contains invalid UTF-8 text.");
-            }
-            catch (MalformedLineException)
-            {
-                return BadRequest("ImportInfo.csv contains malformed CSV data.");
-            }
-            finally
-            {
-                if (System.IO.File.Exists(temporaryPath))
-                {
-                    System.IO.File.Delete(temporaryPath);
-                }
-            }
-        }
-
-        private static string DecodeTwice(string value)
-        {
-            if (string.IsNullOrEmpty(value))
-            {
-                return value;
+                ViewData["ConversionMessage"] = "The decoded value is not valid UTF-8 text.";
             }
 
-            var utf8 = new UTF8Encoding(false, true);
-            string once = utf8.GetString(System.Convert.FromBase64String(value));
-            return utf8.GetString(System.Convert.FromBase64String(once));
-        }
-
-        private static void WriteCsvRow(StreamWriter writer, IEnumerable<string> fields)
-        {
-            writer.WriteLine(string.Join(",", fields.Select(field => $"\"{field.Replace("\"", "\"\"")}\"")));
+            return View("Convert");
         }
 
         public IActionResult ONSales()
