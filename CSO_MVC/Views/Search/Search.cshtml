@@ -1,0 +1,100 @@
+@{
+    ViewData["Title"] = "Search";
+}
+
+<link rel="stylesheet" href="@Url.Action("Styles", "Search")" />
+
+<div class="search-page">
+    <header class="search-heading">
+        <span class="search-eyebrow">CS Online</span>
+        <h1>Search</h1>
+        <p>Choose what you want to find, then narrow your results.</p>
+    </header>
+
+    <form id="search-form" class="search-card" autocomplete="off">
+        <fieldset class="search-mode">
+            <legend>Search for</legend>
+            <div class="search-mode-options">
+                <label class="search-mode-option">
+                    <input type="radio" name="search-mode" value="customers" checked />
+                    <span>Customers</span>
+                </label>
+                <label class="search-mode-option">
+                    <input type="radio" name="search-mode" value="products" />
+                    <span>Products</span>
+                </label>
+            </div>
+        </fieldset>
+
+        <div id="customer-search" class="search-panel">
+            <div class="search-section-heading">
+                <h2>Customer search</h2>
+                <p>Use any of the filters below to focus your search.</p>
+            </div>
+
+            <div class="search-filter-grid">
+                <div class="search-filter">
+                    <label class="search-check" for="filter-store-type">
+                        <input id="filter-store-type" type="checkbox" data-enables="store-type" />
+                        <span>Store type</span>
+                    </label>
+                    <select id="store-type" name="store-type" aria-label="Store type" disabled>
+                        <option value="lrs">L.R.S.</option>
+                    </select>
+                </div>
+                <div class="search-filter">
+                    <label class="search-check" for="filter-assigned-to">
+                        <input id="filter-assigned-to" type="checkbox" data-enables="assigned-to" />
+                        <span>Assigned to</span>
+                    </label>
+                    <select id="assigned-to" name="assigned-to" aria-label="Assigned to" disabled>
+                        <option value="jorge-gama">Jorge Gama</option>
+                    </select>
+                </div>
+                <div class="search-filter search-filter-checks">
+                    <label class="search-check" for="starts-with">
+                        <input id="starts-with" name="starts-with" type="checkbox" />
+                        <span>Starts with</span>
+                    </label>
+                    <label class="search-check" for="out-of-business">
+                        <input id="out-of-business" name="out-of-business" type="checkbox" />
+                        <span>Out of business customers</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="search-query">
+                <label for="search-term">Search for</label>
+                <input id="search-term" name="search-term" type="search" placeholder="Enter a name or number" />
+            </div>
+
+            <fieldset class="search-fields">
+                <legend>Search by</legend>
+                <div class="search-field-grid">
+                    <label class="search-radio"><input type="radio" name="search-field" value="customer" checked /><span>Customer</span></label>
+                    <label class="search-radio"><input type="radio" name="search-field" value="contact" /><span>Contact name</span></label>
+                    <div class="search-field-with-select">
+                        <label class="search-radio"><input type="radio" name="search-field" value="invoice" /><span>Invoice number for</span></label>
+                        <select name="invoice-scope" aria-label="Invoice number scope">
+                            <option value="all">All</option>
+                        </select>
+                    </div>
+                    <label class="search-radio"><input type="radio" name="search-field" value="store-number" /><span>Store number</span></label>
+                    <label class="search-radio"><input type="radio" name="search-field" value="street-name" /><span>Street name</span></label>
+                    <label class="search-radio"><input type="radio" name="search-field" value="city" /><span>City</span></label>
+                </div>
+            </fieldset>
+
+            <div class="search-actions">
+                <button id="search-cancel" class="search-button search-button-secondary" type="reset">Cancel</button>
+                <button id="search-submit" class="search-button search-button-primary" type="button">Search</button>
+            </div>
+        </div>
+
+        <div id="product-search" class="search-panel search-panel-empty" hidden></div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="~/js/search.js" asp-append-version="true"></script>
+}

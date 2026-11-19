@@ -364,11 +364,8 @@ WHERE co.invoice_number = @invoiceNo
 
         public DataTable Get_Distribution_Products(int province_id =5)
         {
-
             string sqlCommand = "SELECT * FROM distribution_products where province_id =@province_id ORDER BY display_index";
-
             
-
             try
             {
                 Dictionary<string, string> parameters = new()
