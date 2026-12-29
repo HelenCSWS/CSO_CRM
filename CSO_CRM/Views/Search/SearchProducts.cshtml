@@ -1,0 +1,109 @@
+@model CSO_CRM.DAL.ProductCustomerSearchPage
+@{
+    ViewData["Title"] = "Search Result";
+    var query = Model.Query;
+    var productName = string.IsNullOrWhiteSpace(query.ProductName) ? query.CspcCode : query.ProductName;
+
+    string ResultUrl(string sortBy, bool descending, int page) => Url.Action("SearchProducts", "Search", new
+    {
+        productType = query.ProductType, provinceId = query.ProvinceId,
+        cspcCode = query.CspcCode, productName = query.ProductName,
+        year = query.Year, month = query.Month, isYtd = query.IsYtd,
+        storeTypeId = query.StoreTypeId, userId = query.UserId,
+        city = query.City, sortBy, descending, page
+    }) ?? "#";
+    string SortUrl(string column) => ResultUrl(column,
+        query.SortBy == column && !query.Descending, 1);
+    string SortMark(string column) => query.SortBy == column
+        ? (query.Descending ? "▼" : "▲") : string.Empty;
+    string SortState(string column) => query.SortBy == column
+        ? (query.Descending ? "descending" : "ascending") : "none";
+    string PageUrl(int page) => ResultUrl(query.SortBy, query.Descending, page);
+    var backUrl = Url.Action("Search", "Search", new
+    {
+        mode = "products", provinceId = query.ProvinceId,
+        productType = query.ProductType, cspcCode = query.CspcCode,
+        productName = query.ProductName, year = query.Year,
+        month = query.Month, isYtd = query.IsYtd,
+        storeTypeId = query.StoreTypeId, userId = query.UserId,
+        city = query.City
+    });
+}
+
+<link rel="stylesheet" href="@Url.Action("Styles", "Search")" />
+
+<section class="customer-results product-results" aria-labelledby="product-results-heading">
+    <header class="customer-results-heading">
+        <h1 id="product-results-heading">Search Result</h1>
+    </header>
+
+    <div class="customer-results-body">
+        <p class="product-results-summary">Customers who purchased “@productName”</p>
+        <div class="customer-results-table-wrap">
+            <table class="customer-results-table product-results-table">
+                <thead>
+                    <tr>
+                        <th scope="col" aria-sort="@SortState("customer")"><a href="@SortUrl("customer")">Customer Name @SortMark("customer")</a></th>
+                        <th scope="col" aria-sort="@SortState("address")"><a href="@SortUrl("address")">Address @SortMark("address")</a></th>
+                        <th scope="col" aria-sort="@SortState("city")"><a href="@SortUrl("city")">City @SortMark("city")</a></th>
+                        <th scope="col" aria-sort="@SortState("license")"><a href="@SortUrl("license")">License# @SortMark("license")</a></th>
+                        <th scope="col" aria-sort="@SortState("storeType")"><a href="@SortUrl("storeType")">Store Type @SortMark("storeType")</a></th>
+                        <th scope="col" aria-sort="@SortState("units")"><a href="@SortUrl("units")">Units @SortMark("units")</a></th>
+                        <th scope="col" aria-sort="@SortState("cases")"><a href="@SortUrl("cases")">Cases @SortMark("cases")</a></th>
+                        <th scope="col" aria-sort="@SortState("assigned")"><a href="@SortUrl("assigned")">Assigned Users @SortMark("assigned")</a></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var customer in Model.Customers)
+                    {
+                        <tr data-customer-id="@customer.CustomerId">
+                            <td>@customer.CustomerName</td>
+                            <td>@customer.Address</td>
+                            <td>@customer.City</td>
+                            <td>@customer.LicenseNumber</td>
+                            <td>@customer.StoreType</td>
+                            <td class="product-results-number">@customer.Units.ToString("N0")</td>
+                            <td class="product-results-number">@customer.Cases.ToString("0.##")</td>
+                            <td>@(string.IsNullOrWhiteSpace(customer.AssignedUsers) ? "Not Assigned" : customer.AssignedUsers)</td>
+                        </tr>
+                    }
+                    @if (Model.Customers.Count == 0)
+                    {
+                        <tr><td class="customer-results-empty" colspan="8">No customers found.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <nav class="customer-results-pager" aria-label="Search result pages">
+            <div class="customer-results-pager-buttons">
+                @if (Model.Page > 1)
+                {
+                    <a href="@PageUrl(1)">First page</a>
+                    <a href="@PageUrl(Model.Page - 1)">Previous</a>
+                }
+                else
+                {
+                    <span aria-disabled="true">First page</span>
+                    <span aria-disabled="true">Previous</span>
+                }
+                @if (Model.Page < Model.TotalPages)
+                {
+                    <a href="@PageUrl(Model.Page + 1)">Next &gt;</a>
+                    <a href="@PageUrl(Model.TotalPages)">Last page</a>
+                }
+                else
+                {
+                    <span aria-disabled="true">Next &gt;</span>
+                    <span aria-disabled="true">Last page</span>
+                }
+            </div>
+            <p>Page @Model.Page of @Model.TotalPages (@Model.TotalCount customers)</p>
+        </nav>
+
+        <div class="product-results-actions">
+            <a href="@backUrl">Back</a>
+            <a href="@Url.Action("Index", "Home")">Close</a>
+        </div>
+    </div>
+</section>

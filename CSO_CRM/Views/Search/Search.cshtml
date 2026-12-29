@@ -1,0 +1,229 @@
+@inject CSO_CRM.Services.ICurrentUser CurrentUser
+@inject CSO_CRM.DAL.DAL_Helpers Helpers
+@{
+    ViewData["Title"] = "Search";
+    var productMode = Context.Request.Query["mode"] == "products";
+    var requestedProvinceId = int.TryParse(Context.Request.Query["provinceId"].ToString(), out var selectedProvinceId)
+        ? selectedProvinceId : 0;
+    var provinceId = CurrentUser.User?.ProvinceId ?? 0;
+    if (provinceId == 0)
+    {
+        provinceId = requestedProvinceId > 0 ? requestedProvinceId : 1;
+    }
+    var storeTypes = Helpers.getStoreType(provinceId);
+    var scUsers = Helpers.getSCUsersByProvince(provinceId);
+    var salesYears = Helpers.getSalesYear(provinceId);
+    var salesMonths = salesYears.Count > 0 ? Helpers.getSalesMonth(salesYears[0], provinceId) : new List<int>();
+}
+
+<link rel="stylesheet" href="@Url.Action("Styles", "Search")" />
+
+<div id="search-content" data-results-url="@Url.Action("CustomerResults", "Search")" data-product-results-url="@Url.Action("SearchProducts", "Search")" data-options-url="@Url.Action("FilterOptions", "Search")" data-months-url="@Url.Action("SalesMonths", "Search")" data-product-suggestions-url="@Url.Action("ProductSuggestions", "Search")" data-search-url="@Url.Action("Search", "Search")">
+<div class="search-page">
+    <header class="search-heading">
+        <span class="search-eyebrow">CS Online</span>
+        <h1>Search</h1>
+        <p>Choose what you want to find, then narrow your results.</p>
+    </header>
+
+    <form id="search-form" class="search-card" autocomplete="off">
+        <fieldset class="search-mode">
+            <legend>Search for</legend>
+            <div class="search-mode-options">
+                <label class="search-mode-option">
+                    <input type="radio" name="search-mode" value="customers" checked="@(!productMode)" />
+                    <span>Customers</span>
+                </label>
+                <label class="search-mode-option">
+                    <input type="radio" name="search-mode" value="products" checked="@productMode" />
+                    <span>Products</span>
+                </label>
+            </div>
+        </fieldset>
+
+        <div id="customer-search" class="search-panel">
+            <div class="search-section-heading">
+                <h2>Customer search</h2>
+                <p>Use any of the filters below to focus your search.</p>
+            </div>
+
+            <div class="search-filter-grid">
+                <div class="search-filter">
+                    <label class="search-check" for="filter-store-type">
+                        <input id="filter-store-type" type="checkbox" data-enables="store-type" />
+                        <span>Store type</span>
+                    </label>
+                    <select id="store-type" name="store-type" aria-label="Store type" disabled>
+                        @foreach (var storeType in storeTypes)
+                        {
+                            <option value="@storeType.StoreTypeId">@storeType.LicenseName</option>
+                        }
+                    </select>
+                </div>
+                <div class="search-filter">
+                    <label class="search-check" for="filter-assigned-to">
+                        <input id="filter-assigned-to" type="checkbox" data-enables="user_id" />
+                        <span>Assigned to</span>
+                    </label>
+                    <select id="user_id" name="sc-user" aria-label="Assigned to" disabled>
+                        @foreach (var scUser in scUsers)
+                        {
+                            <option value="@scUser.UserId">@scUser.FullName</option>
+                        }
+                    </select>
+                </div>
+                <div class="search-filter search-filter-checks">
+                    <label class="search-check" for="starts-with">
+                        <input id="starts-with" name="starts-with" type="checkbox" />
+                        <span>Starts with</span>
+                    </label>
+                    <label class="search-check" for="out-of-business">
+                        <input id="out-of-business" name="out-of-business" type="checkbox" />
+                        <span>Out of business customers</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="search-query">
+                <label for="search-term">Search for</label>
+                <input id="search-term" name="search-term" type="search" placeholder="Enter a name or number" />
+            </div>
+
+            <fieldset class="search-fields">
+                <legend>Search by</legend>
+                <div class="search-field-grid">
+                    <label class="search-radio"><input type="radio" name="search-field" value="customer" checked /><span>Customer</span></label>
+                    @* <label class="search-radio"><input type="radio" name="search-field" value="contact" /><span>Contact name</span></label> *@
+                   @*  <div class="search-field-with-select">
+                        <label class="search-radio"><input type="radio" name="search-field" value="invoice" /><span>Invoice number for</span></label>
+                        <select name="invoice-scope" aria-label="Invoice number scope">
+                            <option value="all">All</option>
+                        </select>
+                    </div> *@
+                    <label class="search-radio"><input type="radio" name="search-field" value="store-number" /><span>Store number</span></label>
+                    <label class="search-radio"><input type="radio" name="search-field" value="street-name" /><span>Street name</span></label>
+                    <label class="search-radio"><input type="radio" name="search-field" value="city" /><span>City</span></label>
+                </div>
+            </fieldset>
+
+            <div class="search-actions">
+                <button id="search-cancel" class="search-button search-button-secondary" type="reset">Cancel</button>
+                <button id="search-submit" class="search-button search-button-primary" type="button">Search</button>
+            </div>
+        </div>
+
+        <div id="product-search" class="search-panel product-search-panel" hidden>
+            <div class="search-section-heading">
+                <h2>Product search</h2>
+                <p>Choose a product and sales period, then narrow the search.</p>
+            </div>
+
+            <div class="product-filter-grid">
+                <div class="product-field">
+                    <label for="product-type">Products</label>
+                    <select id="product-type" name="product-type">
+                        <option value="1">Wine</option>
+                        <option value="2">Liquor</option>
+                    </select>
+                </div>
+
+                <div class="product-period">
+                    <div class="product-field">
+                        <label for="product-month">Month</label>
+                        <select id="product-month" name="product-month" disabled="@(salesMonths.Count == 0)">
+                            @foreach (var month in salesMonths)
+                            {
+                                <option value="@month">@(new DateTime(2000, month, 1).ToString("MMMM", System.Globalization.CultureInfo.InvariantCulture))</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="product-field">
+                        <label for="product-year">Year</label>
+                        <select id="product-year" name="product-year" disabled="@(salesYears.Count == 0)">
+                            @foreach (var year in salesYears)
+                            {
+                                <option value="@year">@year</option>
+                            }
+                        </select>
+                    </div>
+                    <label class="search-check product-ytd" for="product-ytd">
+                        <input id="product-ytd" name="product-ytd" type="checkbox" />
+                        <span>YTD</span>
+                    </label>
+                </div>
+
+                <div class="product-field">
+                    <label for="product-store-type">Store type</label>
+                    <select id="product-store-type" name="product-store-type">
+                        <option value="">All</option>
+                        @foreach (var storeType in storeTypes)
+                        {
+                            <option value="@storeType.StoreTypeId">@storeType.LicenseName</option>
+                        }
+                    </select>
+                </div>
+                <div class="product-field">
+                    <label for="product-user-id">Assigned to</label>
+                    <select id="product-user-id" name="product-user-id">
+                        <option value="">All</option>
+                        @foreach (var scUser in scUsers)
+                        {
+                            <option value="@scUser.UserId">@scUser.FullName</option>
+                        }
+                    </select>
+                </div>
+                <div class="product-search-term-group">
+                    <div class="product-field">
+                        <div class="product-search-label-row">
+                            <label for="product-search-term">Search for</label>
+                            <label class="search-check product-starts-with" for="product-starts-with">
+                                <input id="product-starts-with" name="product-starts-with" type="checkbox" />
+                                <span>Starts with</span>
+                            </label>
+                        </div>
+                        <input id="product-search-term" name="product-search-term" type="search" maxlength="100" placeholder="Enter at least 3 characters" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="product-search-suggestions" aria-expanded="false" />
+                        <input id="product-cspc-code" type="hidden" />
+                        <ul id="product-search-suggestions" class="product-suggestions" role="listbox" hidden></ul>
+                    </div>
+                </div>
+            </div>
+
+            <fieldset class="search-fields product-search-fields">
+                <legend>Search by</legend>
+                <div class="product-search-choice">
+                    <label class="search-radio" for="product-purchased-mode">
+                        <input id="product-purchased-mode" type="radio" name="product-search-mode" value="purchased" checked />
+                        <span>Who has</span>
+                    </label>
+                    <select id="product-purchased" name="product-purchased" aria-label="Purchased" disabled>
+                        <option value="purchased">Purchased</option>
+                        <option value="not-purchased">Not purchased</option>
+                    </select>
+                    <label for="product-city">in</label>
+                    <input id="product-city" name="product-city" type="text" aria-label="City" placeholder="City" />
+                </div>
+                <div class="product-search-choice">
+                    <label class="search-radio" for="product-total-sales-mode">
+                        <input id="product-total-sales-mode" type="radio" name="product-search-mode" value="total-sales" />
+                        <span>Total sales by</span>
+                    </label>
+                    <select id="product-total-sales-by" name="product-total-sales-by" aria-label="Total sales by">
+                        <option value="sku">SKU/CSPC</option>
+                        <option value="product-name">Product name</option>
+                    </select>
+                </div>
+            </fieldset>
+
+            <p id="product-search-status" class="product-search-status" role="status" hidden></p>
+            <div class="search-actions">
+                <button id="product-search-cancel" class="search-button search-button-secondary" type="reset">Cancel</button>
+                <button id="product-search-submit" class="search-button search-button-primary" type="button">Search</button>
+            </div>
+        </div>
+    </form>
+</div>
+</div>
+
+@section Scripts {
+    <script src="~/js/search.js" asp-append-version="true"></script>
+}
