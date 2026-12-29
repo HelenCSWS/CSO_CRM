@@ -1,5 +1,6 @@
 ﻿<!DOCTYPE html>
 @inject CSO_MVC.Services.ICurrentUser CurrentUser
+@inject CSO_MVC.DAL.DAL_Helpers ProvinceHelper
 @{
     var currentUser = CurrentUser.User;
     bool IsProvincialMenu(int provinceId) =>
@@ -116,7 +117,26 @@
                     </ul>
                     @if (CurrentUser.User is { } signedInUser)
                     {
+                        var loginUserId = signedInUser.UserId;
+                        var loginProvinceId = signedInUser.ProvinceId;
+                        var loginProvinces = ProvinceHelper.getProvincesByUser(loginProvinceId);
+                        var selectedProvinceId = loginProvinces.Count > 1 && loginProvinces.Any(province => province.ProvinceId == 1)
+                            ? 1
+                            : loginProvinces.FirstOrDefault()?.ProvinceId;
+                        if (string.Equals(Context.Request.RouteValues["controller"]?.ToString(), "Search", StringComparison.OrdinalIgnoreCase) &&
+                            int.TryParse(Context.Request.Query["provinceId"].ToString(), out var requestedProvinceId) &&
+                            loginProvinces.Any(province => province.ProvinceId == requestedProvinceId))
+                        {
+                            selectedProvinceId = requestedProvinceId;
+                        }
                         <div class="login_user d-flex align-items-center gap-2">
+                            <label class="visually-hidden" for="login_province">Province</label>
+                            <select id="login_province" class="login-province form-select form-select-sm" data-user-id="@loginUserId">
+                                @foreach (var province in loginProvinces)
+                                {
+                                    <option value="@province.ProvinceId" selected="@(province.ProvinceId == selectedProvinceId)">@province.ShortName</option>
+                                }
+                            </select>
                             <span class="text-muted">@signedInUser.FirstName</span>
                             <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
                                 <button type="submit" class="btn btn-outline-secondary btn-sm btn-cs-logout">Log out</button>

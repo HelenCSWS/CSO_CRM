@@ -23,6 +23,9 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<DBConnector>();
 builder.Services.AddScoped<UserRepository>();
+builder.Services.AddScoped<DAL_Helpers>();
+builder.Services.AddScoped<DAL_Search>();
+builder.Services.AddScoped<CSO_MVC.BAL.BAL_Search>();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddSingleton<IPasswordVerifier, LegacyPasswordVerifier>();
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

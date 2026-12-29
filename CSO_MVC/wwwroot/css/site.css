@@ -55,6 +55,11 @@ body {
     border: solid 1px #e5eaf2;
 }
 
+.login-province {
+    width: auto;
+    min-width: 5rem;
+}
+
     .btn-cs-logout:hover {
         background-color: #28a745;
     }
